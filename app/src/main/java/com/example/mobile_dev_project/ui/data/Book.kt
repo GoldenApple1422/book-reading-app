@@ -1,0 +1,11 @@
+package com.example.mobile_dev_project.ui.data
+
+import androidx.annotation.DrawableRes
+import java.util.Date
+
+data class Book(
+    val title: String,
+    @DrawableRes val bookImageRes: Int,
+    val sampleText: String,
+    val lastAccessedAt: Date
+)
