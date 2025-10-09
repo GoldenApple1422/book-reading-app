@@ -1,27 +1,68 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.example.mobile_dev_project
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Compact
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Expanded
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Medium
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.ui.NavBarItems
+import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.screens.DownloadScreen
+import com.example.mobile_dev_project.ui.screens.HomeScreen
+import com.example.mobile_dev_project.ui.screens.ReadingScreen
+import com.example.mobile_dev_project.ui.screens.SearchScreen
+import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MobileDevProjectTheme {
+                val windowSize = calculateWindowSizeClass(this)
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    AdaptiveNavigationApp(
+                        windowSizeClass = windowSize.widthSizeClass,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -30,18 +71,146 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, widthDp = 1000)
 @Composable
 fun GreetingPreview() {
     MobileDevProjectTheme {
-        Greeting("Android")
+        AdaptiveNavigationApp(windowSizeClass = Expanded, modifier = Modifier)
     }
+}
+
+
+@Composable
+@ExperimentalMaterial3Api
+fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
+    val navController = rememberNavController()
+
+    val adaptiveNavigationType = when (windowSizeClass) {
+        Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
+        Medium -> AdaptiveNavigationType.NAVIGATION_RAIL
+        else -> AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER
+    }
+
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Adaptive Navigation illustration app") }) },
+        bottomBar = {
+            if (adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
+                BottomNavigationBar(navController = navController)
+            }
+        }
+    ) { paddingValues ->
+        Row(modifier = modifier.padding(paddingValues)) {
+            if (adaptiveNavigationType == AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER) {
+                PermanentNavigationDrawerComponent()
+            }
+            if (adaptiveNavigationType == AdaptiveNavigationType.NAVIGATION_RAIL) {
+                NavigationRailComponent(navController = navController)
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                NavHost(
+                    navController = navController,
+                    startDestination = NavRoutes.Home.route
+                ) {
+                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Download.route) { DownloadScreen() }
+                    composable(NavRoutes.Reading.route) { ReadingScreen() }
+                    composable(NavRoutes.Search.route) { SearchScreen() }
+                    composable(NavRoutes.TableOfContents.route) { TableOfContentsScreen() }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BottomNavigationBar(navController: NavHostController) {
+    NavigationBar {
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val currentRoutes = backStackEntry?.destination?.route
+        NavBarItems.BarItems.forEach { navItem ->
+            NavigationBarItem(
+                selected = currentRoutes == navItem.route,
+                onClick = {
+                    navController.navigate(navItem.route)
+                },
+                icon = {
+                    Icon(
+                        imageVector = navItem.image,
+                        contentDescription = navItem.title
+                    )
+                },
+                label = {
+                    Text(text = navItem.title)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+fun NavigationRailComponent(navController: NavController) {
+    NavigationRail {
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val currentRoutes = backStackEntry?.destination?.route
+        NavBarItems.BarItems.forEach { navItem ->
+            NavigationRailItem(
+                selected = currentRoutes == navItem.route,
+                onClick = { navController.navigate(navItem.route) },
+                icon = {
+                    Icon(navItem.image, contentDescription = navItem.title)
+                },
+                label = {
+                    Text(text = navItem.title)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun PermanentNavigationDrawerComponent() {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoutes = backStackEntry?.destination?.route
+    PermanentNavigationDrawer(
+        drawerContent = {
+            PermanentDrawerSheet {
+                Column {
+                    Spacer(Modifier.height(12.dp))
+                    NavBarItems.BarItems.forEach { navItem ->
+                        NavigationDrawerItem(
+                            selected = currentRoutes == navItem.route,
+                            onClick = {
+                                navController.navigate(navItem.route)
+                            },
+                            icon = {
+                                Icon(navItem.image, contentDescription = navItem.title)
+                            },
+                            label = { Text(text = navItem.title) }
+                        )
+                    }
+                }
+            }
+        },
+        content = {
+            Box(modifier = Modifier.fillMaxSize()) {
+                NavHost(
+                    navController = navController,
+                    startDestination = NavRoutes.Home.route
+                ) {
+                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Download.route) { DownloadScreen() }
+                    composable(NavRoutes.Reading.route) { ReadingScreen() }
+                    composable(NavRoutes.Search.route) { SearchScreen() }
+                    composable(NavRoutes.TableOfContents.route) { TableOfContentsScreen() }
+                }
+            }
+        }
+    )
 }
