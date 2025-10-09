@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.mobile_dev_project"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.mobile_dev_project"
