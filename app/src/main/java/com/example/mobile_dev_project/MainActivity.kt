@@ -1,13 +1,35 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.example.mobile_dev_project
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.PermanentNavigationDrawer
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Compact
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Expanded
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Medium
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,9 +38,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.ui.NavBarItems
+import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.screens.DownloadScreen
+import com.example.mobile_dev_project.ui.screens.HomeScreen
+import com.example.mobile_dev_project.ui.screens.ReadingScreen
+import com.example.mobile_dev_project.ui.screens.SearchScreen
+import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -89,7 +121,16 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                NavigationHost(navController = navController)
+                NavHost(
+                    navController = navController,
+                    startDestination = NavRoutes.Home.route
+                ) {
+                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Download.route) { DownloadScreen() }
+                    composable(NavRoutes.Reading.route) { ReadingScreen() }
+                    composable(NavRoutes.Search.route) { SearchScreen() }
+                    composable(NavRoutes.TableOfContents.route) { TableOfContentsScreen() }
+                }
             }
         }
     }
@@ -167,8 +208,16 @@ fun PermanentNavigationDrawerComponent() {
         },
         content = {
             Box(modifier = Modifier.fillMaxSize()) {
-                //The call to NavigationHost is necessary to display the screen based on the route
-                NavigationHost(navController = navController)
+                NavHost(
+                    navController = navController,
+                    startDestination = NavRoutes.Home.route
+                ) {
+                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Download.route) { DownloadScreen() }
+                    composable(NavRoutes.Reading.route) { ReadingScreen() }
+                    composable(NavRoutes.Search.route) { SearchScreen() }
+                    composable(NavRoutes.TableOfContents.route) { TableOfContentsScreen() }
+                }
             }
         }
     )
