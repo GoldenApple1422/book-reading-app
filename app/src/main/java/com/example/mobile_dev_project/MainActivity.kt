@@ -95,7 +95,7 @@ fun GreetingPreview() {
 @ExperimentalMaterial3Api
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
     val navController = rememberNavController()
-    val viewmodel: BookViewModel = viewModelInitialization()
+    val bookViewModel: BookViewModel = viewModelInitialization()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
         Medium -> AdaptiveNavigationType.NAVIGATION_RAIL
@@ -112,7 +112,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
     ) { paddingValues ->
         Row(modifier = modifier.padding(paddingValues)) {
             if (adaptiveNavigationType == AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER) {
-                PermanentNavigationDrawerComponent()
+                PermanentNavigationDrawerComponent(bookViewModel = bookViewModel)
             }
             if (adaptiveNavigationType == AdaptiveNavigationType.NAVIGATION_RAIL) {
                 NavigationRailComponent(navController = navController)
@@ -127,7 +127,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController ) }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -184,7 +184,7 @@ fun NavigationRailComponent(navController: NavController) {
 }
 
 @Composable
-fun PermanentNavigationDrawerComponent() {
+fun PermanentNavigationDrawerComponent(bookViewModel: BookViewModel) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoutes = backStackEntry?.destination?.route
@@ -214,7 +214,7 @@ fun PermanentNavigationDrawerComponent() {
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController) }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -232,13 +232,10 @@ fun viewModelInitialization(): BookViewModel {
     val book3Title = stringResource(R.string.book3)
     val chapters = stringArrayResource(R.array.chapters).toList()
     val bookImage = R.drawable.tempbookimage
-    val book1 = Book(book1Title, bookImage, chapters, null)
-    val book2 = Book(book2Title, bookImage, chapters, null)
-    val book3 = Book(book3Title, bookImage, chapters, null)
     val baseBooks = mutableListOf<Book>()
-    baseBooks.add(book1)
-    baseBooks.add(book2)
-    baseBooks.add(book3)
+    baseBooks.add(Book(book1Title, bookImage, chapters, null))
+    baseBooks.add(Book(book2Title, bookImage, chapters, null))
+    baseBooks.add(Book(book3Title, bookImage, chapters, null))
     val factory = viewModelFactory {
         initializer { BookViewModel(baseBooks)}
     }
