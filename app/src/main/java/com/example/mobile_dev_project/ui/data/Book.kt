@@ -6,6 +6,6 @@ import java.util.Date
 data class Book(
     val title: String,
     @DrawableRes val bookImageRes: Int,
-    val sampleText: String,
+    val sampleChapters: List<String>,
     val lastAccessedAt: Date
 )
