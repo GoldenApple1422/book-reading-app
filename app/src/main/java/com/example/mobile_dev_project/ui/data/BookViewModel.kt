@@ -12,6 +12,7 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
     var displayedBook by mutableStateOf<Book?>(null)
     var books = mutableStateListOf<Book>()
     var searchText by mutableStateOf<String>("")
+    var downloadText by mutableStateOf("")
     var currentChapterIndex by mutableIntStateOf(0)
 
     /**
@@ -21,6 +22,7 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
     fun setDisplayedBook(bookTitle: String){
         currentChapterIndex = 0
         searchText = ""
+        downloadText = ""
         val book = books.firstOrNull{it.title == bookTitle}
         if (book != null) {
             book.lastAccessedAt = LocalDateTime.now()
