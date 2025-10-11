@@ -8,5 +8,5 @@ data class Book(
     val title: String,
     @DrawableRes val bookImageRes: Int,
     val sampleChapters: List<String>,
-    var lastAccessedAt: LocalDateTime
+    var lastAccessedAt: LocalDateTime?
 )
