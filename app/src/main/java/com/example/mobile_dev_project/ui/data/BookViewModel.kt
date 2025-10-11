@@ -14,17 +14,37 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
     var searchText by mutableStateOf<String>("")
     var currentChapterIndex by mutableIntStateOf(0)
 
-/**
- * Find the book using title
- * Update displayed books last accessed
- **/
+    /**
+     * Find the book using title
+     * Update displayed books last accessed
+     **/
     fun setDisplayedBook(bookTitle: String){
+        currentChapterIndex = 0
+        searchText = ""
         val book = books.firstOrNull{it.title == bookTitle}
         if (book != null) {
             book.lastAccessedAt = LocalDateTime.now()
             displayedBook = book
         }else {
             displayedBook = null
+        }
+    }
+
+    /**
+     * Goes to the next chapter using an index value
+     **/
+    fun nextChapter(){
+        val chapters = displayedBook?.sampleChapters ?: return
+        if((currentChapterIndex + 1) < chapters.size){
+            currentChapterIndex ++
+        }
+    }
+    /**
+     * Goes to previous chapter using an index value
+     **/
+    fun previousChapter(){
+        if((currentChapterIndex - 1) >= 0){
+            currentChapterIndex --
         }
     }
     /**
