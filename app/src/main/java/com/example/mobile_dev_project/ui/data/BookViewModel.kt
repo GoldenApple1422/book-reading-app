@@ -32,6 +32,15 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
         }
     }
 
+    fun getCurrentChapter(): String?{
+        return displayedBook?.sampleChapters?.get(currentChapterIndex)
+    }
+    fun setCurrentChapter(newChapterIndex: Int){
+        val chapters = displayedBook?.sampleChapters ?: return
+        if(newChapterIndex >= 0 && newChapterIndex < chapters.size){
+            currentChapterIndex = newChapterIndex
+        }
+    }
     /**
      * Goes to the next chapter using an index value
      **/
