@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 class BookViewModel (baseBooks: List<Book>): ViewModel() {
     var displayedBook by mutableStateOf<Book?>(null)
@@ -31,6 +32,7 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
             displayedBook = null
         }
     }
+
 
     fun getCurrentChapter(): String?{
         return displayedBook?.sampleChapters?.get(currentChapterIndex)
