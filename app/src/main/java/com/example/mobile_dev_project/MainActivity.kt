@@ -34,15 +34,12 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
@@ -52,8 +49,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
-import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -119,15 +116,18 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
             }
 
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
+                modifier = Modifier.fillMaxSize()
             ) {
                 NavHost(
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController ) }
+                    composable(NavRoutes.Home.route) {
+                        HomeScreen(
+                            bookViewModel = bookViewModel,
+                            navController = navController
+                        )
+                    }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -214,7 +214,12 @@ fun PermanentNavigationDrawerComponent(bookViewModel: BookViewModel) {
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController) }
+                    composable(NavRoutes.Home.route) {
+                        HomeScreen(
+                            bookViewModel = bookViewModel,
+                            navController = navController
+                        )
+                    }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -237,7 +242,7 @@ fun viewModelInitialization(): BookViewModel {
     baseBooks.add(Book(book2Title, bookImage, chapters, null))
     baseBooks.add(Book(book3Title, bookImage, chapters, null))
     val factory = viewModelFactory {
-        initializer { BookViewModel(baseBooks)}
+        initializer { BookViewModel(baseBooks) }
     }
     return viewModel(factory = factory)
 }
