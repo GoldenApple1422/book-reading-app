@@ -34,8 +34,16 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -44,6 +52,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -85,7 +95,7 @@ fun GreetingPreview() {
 @ExperimentalMaterial3Api
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
     val navController = rememberNavController()
-
+    val bookViewModel: BookViewModel = viewModelInitialization()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
         Medium -> AdaptiveNavigationType.NAVIGATION_RAIL
@@ -102,7 +112,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
     ) { paddingValues ->
         Row(modifier = modifier.padding(paddingValues)) {
             if (adaptiveNavigationType == AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER) {
-                PermanentNavigationDrawerComponent()
+                PermanentNavigationDrawerComponent(bookViewModel = bookViewModel)
             }
             if (adaptiveNavigationType == AdaptiveNavigationType.NAVIGATION_RAIL) {
                 NavigationRailComponent(navController = navController)
@@ -117,7 +127,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController ) }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -174,7 +184,7 @@ fun NavigationRailComponent(navController: NavController) {
 }
 
 @Composable
-fun PermanentNavigationDrawerComponent() {
+fun PermanentNavigationDrawerComponent(bookViewModel: BookViewModel) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoutes = backStackEntry?.destination?.route
@@ -204,7 +214,7 @@ fun PermanentNavigationDrawerComponent() {
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen() }
+                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController) }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -213,4 +223,21 @@ fun PermanentNavigationDrawerComponent() {
             }
         }
     )
+}
+
+@Composable
+fun viewModelInitialization(): BookViewModel {
+    val book1Title = stringResource(R.string.book1)
+    val book2Title = stringResource(R.string.book2)
+    val book3Title = stringResource(R.string.book3)
+    val chapters = stringArrayResource(R.array.chapters).toList()
+    val bookImage = R.drawable.tempbookimage
+    val baseBooks = mutableListOf<Book>()
+    baseBooks.add(Book(book1Title, bookImage, chapters, null))
+    baseBooks.add(Book(book2Title, bookImage, chapters, null))
+    baseBooks.add(Book(book3Title, bookImage, chapters, null))
+    val factory = viewModelFactory {
+        initializer { BookViewModel(baseBooks)}
+    }
+    return viewModel(factory = factory)
 }
