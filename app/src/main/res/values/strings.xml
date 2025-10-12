@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Mobile-Dev-Project</string>
+
+
+    <string name="book1">Book 1</string>
+    <string name="book2">Book 2</string>
+    <string name="book3">Book 3</string>
+    <string-array name="chapters">
+        <item>CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1  CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 </item>
+        <item>Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 </item>
+        <item>Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 </item>
+    </string-array>
 </resources>
