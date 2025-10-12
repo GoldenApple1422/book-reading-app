@@ -17,4 +17,8 @@
     <dimen name="elevation_low">2dp</dimen>
     <dimen name="elevation_medium">4dp</dimen>
     <dimen name="elevation_high">8dp</dimen>
+
+    <!-- Sizes -->
+    <dimen name="loading_indicator_size">20dp</dimen>
+    <dimen name="loading_indicator_stroke">2dp</dimen>
 </resources>
