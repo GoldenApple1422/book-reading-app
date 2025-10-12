@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.R
@@ -52,7 +53,7 @@ fun DownloadScreen() {
     ) {
         // Screen Title
         Text(
-            text = "Download a New Book",
+            text = stringResource(R.string.download_a_new_book_title),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large)),
         )
@@ -61,7 +62,7 @@ fun DownloadScreen() {
         TextField(
             value = url,
             onValueChange = { url = it },
-            label = { Text("Book URL") },
+            label = { Text(stringResource(R.string.book_url)) },
             colors = TextFieldDefaults.colors(
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
@@ -73,7 +74,7 @@ fun DownloadScreen() {
 
         // Help Text
         Text(
-            text = "Paste the URL of an HTML book in the text field above to add it to your library.",
+            text = stringResource(R.string.download_screen_help_text),
             style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -94,7 +95,8 @@ fun DownloadScreen() {
                 kotlinx.coroutines.GlobalScope.launch {
                     kotlinx.coroutines.delay(1500)
                     isDownloading = false
-                    statusMessage = "Book downloaded successfully!"
+                    statusMessage =
+                        "Book downloaded successfully!"/* TODO: Change to string resource when download implemented */
                 }
             },
             enabled = url.isNotBlank(),
@@ -116,9 +118,9 @@ fun DownloadScreen() {
                             .size(dimensionResource(R.dimen.loading_indicator_size))
                             .padding(dimensionResource(R.dimen.spacing_xsmall)),
                     )
-                    Text("Downloading...")
+                    Text(stringResource(R.string.downloading))
                 } else {
-                    Text("Download Book")
+                    Text(stringResource(R.string.download_book))
                 }
             }
         }
@@ -135,9 +137,11 @@ fun DownloadScreen() {
 
         // Hint Text
         Text(
-            text = "Supported formats: HTML", style = MaterialTheme.typography.labelMedium.copy(
+            text = stringResource(R.string.supported_formats),
+            style = MaterialTheme.typography.labelMedium.copy(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
-            ), textAlign = TextAlign.Center
+            ),
+            textAlign = TextAlign.Center
         )
     }
 }
