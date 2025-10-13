@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,11 +10,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import com.example.mobile_dev_project.viewModelInitialization
 
 @Composable
 fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
@@ -48,3 +55,24 @@ fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
 
     }
 }
+@Composable
+fun ListLayout(bookViewModel: BookViewModel, navController: NavController){
+
+}
+@Composable
+fun GridLayout(bookViewModel: BookViewModel, navController: NavController){
+
+}
+@Composable
+fun BookCard(onCardClick: () -> Unit, book: Book){
+
+}
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Composable
+fun HomeScreenPreview(){
+    MobileDevProjectTheme {
+        HomeScreen(bookViewModel = viewModelInitialization(), navController = rememberNavController())
+    }
+}
+
