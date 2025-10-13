@@ -152,7 +152,12 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
-                    composable(NavRoutes.TableOfContents.route) { TableOfContentsScreen() }
+                    composable(NavRoutes.TableOfContents.route) {
+                        TableOfContentsScreen(bookViewModel) { chapterIndex ->
+                            bookViewModel.setCurrentChapter(chapterIndex)
+                            navController.navigate(NavRoutes.Reading.route)
+                        }
+                    }
                 }
             }
         }
@@ -244,7 +249,12 @@ fun PermanentNavigationDrawerComponent(bookViewModel: BookViewModel) {
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
-                    composable(NavRoutes.TableOfContents.route) { TableOfContentsScreen() }
+                    composable(NavRoutes.TableOfContents.route) {
+                        TableOfContentsScreen(bookViewModel) { chapterIndex ->
+                            bookViewModel.setCurrentChapter(chapterIndex)
+                            navController.navigate(NavRoutes.Reading.route)
+                        }
+                    }
                 }
             }
         }
