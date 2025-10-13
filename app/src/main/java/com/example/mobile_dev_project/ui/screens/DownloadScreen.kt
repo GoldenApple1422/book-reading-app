@@ -16,6 +16,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -42,106 +44,144 @@ fun DownloadScreen() {
     var url by rememberSaveable { mutableStateOf("") }
     var isDownloading by rememberSaveable { mutableStateOf(false) }
     var statusMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    val coroutineScope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = dimensionResource(R.dimen.spacing_large))
             .padding(top = dimensionResource(R.dimen.spacing_xlarge)),
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
+        verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Screen Title
-        Text(
-            text = stringResource(R.string.download_a_new_book_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large)),
-        )
-
-        // URL Input Field
-        TextField(
-            value = url,
-            onValueChange = { url = it },
-            label = { Text(stringResource(R.string.book_url)) },
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
-            ),
-            shape = MaterialTheme.shapes.medium,
+        Column(
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()
-        )
-
-        // Help Text
-        Text(
-            text = stringResource(R.string.download_screen_help_text),
-            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // Download Button
-        // Coroutines source: https://developer.android.com/kotlin/coroutines
-        Button(
-            onClick = {
-                /* TODO: Implement actual downloading functionality */
-
-                // Simulate download
-                isDownloading = true
-                statusMessage = null
-
-                // Simulated async delay
-                // We will replace with actual ViewModel
-                kotlinx.coroutines.GlobalScope.launch {
-                    kotlinx.coroutines.delay(1500)
-                    isDownloading = false
-                    statusMessage =
-                        "Book downloaded successfully!"/* TODO: Change to string resource when download implemented */
-                }
-            },
-            enabled = url.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = dimensionResource(R.dimen.spacing_small)),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (isDownloading) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = dimensionResource(R.dimen.loading_indicator_stroke),
-                        modifier = Modifier
-                            .size(dimensionResource(R.dimen.loading_indicator_size))
-                            .padding(dimensionResource(R.dimen.spacing_xsmall)),
-                    )
-                    Text(stringResource(R.string.downloading))
-                } else {
-                    Text(stringResource(R.string.download_book))
+            DownloadTitle()
+            DownloadUrlInput(url, isDownloading) { url = it }
+            DownloadHelpText()
+        }
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = dimensionResource(R.dimen.spacing_large))
+        ) {
+            DownloadActionButton(
+                url = url,
+                isDownloading = isDownloading,
+                onDownload = {
+                    // Simulate download
+
+                    // Simulated async delay
+                    // We will replace with actual ViewModel
+                    // Coroutines source: https://developer.android.com/kotlin/coroutines
+                    /* TODO: Implement actual downloading functionality */
+                    coroutineScope.launch {
+                        isDownloading = true
+                        statusMessage = null
+                        delay(1500)
+                        isDownloading = false
+                        statusMessage = "Book downloaded successfully!"
+                        /* TODO: Change to string resource when download is implemented */
+                    }
                 }
+            )
+            DownloadStatusMessage(statusMessage)
+            DownloadHintText()
+        }
+    }
+}
+
+@Composable
+private fun DownloadTitle() {
+    Text(
+        text = stringResource(R.string.download_a_new_book_title),
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large)),
+    )
+}
+
+@Composable
+private fun DownloadUrlInput(url: String, isDownloading: Boolean, onUrlChange: (String) -> Unit) {
+    TextField(
+        value = url,
+        onValueChange = onUrlChange,
+        label = { Text(stringResource(R.string.book_url)) },
+        enabled = !isDownloading,
+        colors = TextFieldDefaults.colors(
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent
+        ),
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun DownloadHelpText() {
+    Text(
+        text = stringResource(R.string.download_screen_help_text),
+        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload: () -> Unit) {
+    Button(
+        onClick = onDownload,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = dimensionResource(R.dimen.spacing_small)),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (isDownloading) {
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = dimensionResource(R.dimen.loading_indicator_stroke),
+                    modifier = Modifier
+                        .size(dimensionResource(R.dimen.loading_indicator_size))
+                        .padding(dimensionResource(R.dimen.spacing_xsmall)),
+                )
+                Text(stringResource(R.string.downloading))
+            } else {
+                Text(stringResource(R.string.download_book))
             }
         }
+    }
+}
 
-        // Status Message
-        // Scope function source: https://kotlinlang.org/docs/scope-functions.html#let
-        statusMessage?.let {
-            Text(
-                text = it, style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.primary
-                ), textAlign = TextAlign.Center
-            )
-        }
-
-        // Hint Text
+@Composable
+private fun DownloadStatusMessage(statusMessage: String?) {
+    // Scope function source: https://kotlinlang.org/docs/scope-functions.html#let
+    statusMessage?.let {
         Text(
-            text = stringResource(R.string.supported_formats),
-            style = MaterialTheme.typography.labelMedium.copy(
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            ),
-            textAlign = TextAlign.Center
+            text = it, style = MaterialTheme.typography.bodyMedium.copy(
+                color = MaterialTheme.colorScheme.primary
+            ), textAlign = TextAlign.Center
         )
     }
+}
+
+@Composable
+private fun DownloadHintText() {
+    Text(
+        text = stringResource(R.string.supported_formats),
+        style = MaterialTheme.typography.labelMedium.copy(
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        textAlign = TextAlign.Center
+    )
 }
