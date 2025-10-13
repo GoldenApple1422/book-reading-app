@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -99,11 +100,11 @@ private fun ToCHeader(bookTitle: String) {
     ) {
         Text(
             text = bookTitle,
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.headlineMedium
         )
         Text(
             text = stringResource(R.string.table_of_contents_label),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -120,6 +121,14 @@ private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
                 index = index,
                 onClick = { onChapterSelected(index) }
             )
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
+            if (index < chapters.lastIndex) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f),
+                    thickness = dimensionResource(R.dimen.thickness_xsmall),
+                    modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_small))
+                )
+            }
         }
     }
 }
@@ -133,15 +142,26 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable { onClick() }
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+        Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .padding(
                     vertical = dimensionResource(R.dimen.spacing_medium),
                     horizontal = dimensionResource(R.dimen.spacing_large)
                 )
-        )
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium
+            )
+            /* TODO: Replace with snippet from actual chapter later */
+            Text(
+                text = stringResource(R.string.chapter_text_placeholder),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+        }
     }
 }
