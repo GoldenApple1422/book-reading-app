@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.ui.screens
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -77,24 +78,50 @@ fun TableOfContentsScreen(
             .fillMaxSize()
             .padding(dimensionResource(R.dimen.spacing_medium))
     ) {
-        Text(
-            text = book.title,
-            style = MaterialTheme.typography.titleLarge
-        )
+        ToCHeader(book.title)
 
         Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
 
-        LazyColumn {
-            itemsIndexed(book.sampleChapters) { index, chapterTitle ->
-                Text(
-                    text = chapterTitle,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = dimensionResource(R.dimen.spacing_small))
-                        .clickable { onChapterSelected(index) }
-                )
-            }
+        ToCList(
+            chapters = book.sampleChapters,
+            onChapterSelected = onChapterSelected
+        )
+    }
+}
+
+@Composable
+private fun ToCHeader(bookTitle: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = dimensionResource(R.dimen.spacing_small))
+    ) {
+        Text(
+            text = bookTitle,
+            style = MaterialTheme.typography.headlineSmall
+        )
+        Text(
+            text = stringResource(R.string.table_of_contents_label),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
+    ) {
+        itemsIndexed(chapters) { index, chapterTitle ->
+            Text(
+                text = chapterTitle,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = dimensionResource(R.dimen.spacing_small))
+                    .clickable { onChapterSelected(index) }
+            )
         }
     }
 }
