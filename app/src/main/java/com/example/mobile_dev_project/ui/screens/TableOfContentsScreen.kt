@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -114,14 +115,33 @@ private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
     ) {
         itemsIndexed(chapters) { index, chapterTitle ->
-            Text(
-                text = chapterTitle,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = dimensionResource(R.dimen.spacing_small))
-                    .clickable { onChapterSelected(index) }
+            ToCListItem(
+                title = chapterTitle,
+                index = index,
+                onClick = { onChapterSelected(index) }
             )
         }
+    }
+}
+
+@Composable
+private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
+    Surface(
+        tonalElevation = dimensionResource(R.dimen.elevation_low),
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .padding(
+                    vertical = dimensionResource(R.dimen.spacing_medium),
+                    horizontal = dimensionResource(R.dimen.spacing_large)
+                )
+        )
     }
 }
