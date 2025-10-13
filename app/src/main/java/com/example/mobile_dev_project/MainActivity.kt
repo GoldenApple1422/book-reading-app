@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
@@ -25,6 +27,7 @@ import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Compact
@@ -33,16 +36,15 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
@@ -52,8 +54,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
-import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -103,7 +105,23 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Adaptive Navigation illustration app") }) },
+        topBar = {
+            TopAppBar(
+                title = {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Readroid App",
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors()
+            )
+        },
         bottomBar = {
             if (adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
                 BottomNavigationBar(navController = navController)
@@ -119,15 +137,18 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
             }
 
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
+                modifier = Modifier.fillMaxSize()
             ) {
                 NavHost(
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController ) }
+                    composable(NavRoutes.Home.route) {
+                        HomeScreen(
+                            bookViewModel = bookViewModel,
+                            navController = navController
+                        )
+                    }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -214,7 +235,12 @@ fun PermanentNavigationDrawerComponent(bookViewModel: BookViewModel) {
                     navController = navController,
                     startDestination = NavRoutes.Home.route
                 ) {
-                    composable(NavRoutes.Home.route) { HomeScreen(bookViewModel = bookViewModel, navController = navController) }
+                    composable(NavRoutes.Home.route) {
+                        HomeScreen(
+                            bookViewModel = bookViewModel,
+                            navController = navController
+                        )
+                    }
                     composable(NavRoutes.Download.route) { DownloadScreen() }
                     composable(NavRoutes.Reading.route) { ReadingScreen() }
                     composable(NavRoutes.Search.route) { SearchScreen() }
@@ -237,7 +263,7 @@ fun viewModelInitialization(): BookViewModel {
     baseBooks.add(Book(book2Title, bookImage, chapters, null))
     baseBooks.add(Book(book3Title, bookImage, chapters, null))
     val factory = viewModelFactory {
-        initializer { BookViewModel(baseBooks)}
+        initializer { BookViewModel(baseBooks) }
     }
     return viewModel(factory = factory)
 }
