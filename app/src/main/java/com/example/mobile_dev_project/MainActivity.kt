@@ -130,7 +130,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
     ) { paddingValues ->
         Row(modifier = modifier.padding(paddingValues)) {
             if (adaptiveNavigationType == AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER) {
-                PermanentNavigationDrawerComponent(bookViewModel = bookViewModel)
+                PermanentNavigationDrawerComponent(bookViewModel = bookViewModel, navController = navController)
             }
             if (adaptiveNavigationType == AdaptiveNavigationType.NAVIGATION_RAIL) {
                 NavigationRailComponent(navController = navController)
@@ -205,8 +205,7 @@ fun NavigationRailComponent(navController: NavController) {
 }
 
 @Composable
-fun PermanentNavigationDrawerComponent(bookViewModel: BookViewModel) {
-    val navController = rememberNavController()
+fun PermanentNavigationDrawerComponent(bookViewModel: BookViewModel, navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoutes = backStackEntry?.destination?.route
     PermanentNavigationDrawer(

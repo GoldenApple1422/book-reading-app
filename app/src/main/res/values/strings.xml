@@ -18,4 +18,11 @@
     <string name="download_book">Download Book</string>
     <string name="supported_formats">Supported formats: HTML</string>
     <string name="book_url">Book URL</string>
+
+    <!-- Home Screen  -->
+    <string name="bookshelf">Your Books</string>
+    <string name="home">Home</string>
+    <string name="app_information">Welcome to the Readroid App. Download books and enjoy reading!</string>
+    <string name="not_accessed">Not Read Yet</string>
+    <string name="last_read">Last read at</string>
 </resources>
