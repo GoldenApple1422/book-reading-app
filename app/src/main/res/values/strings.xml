@@ -6,9 +6,17 @@
     <string name="book2">Book 2</string>
     <string name="book3">Book 3</string>
     <string-array name="chapters">
-        <item>CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1  CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 </item>
-        <item>Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 </item>
-        <item>Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 </item>
+        <item>Chapter 1</item>
+        <item>Chapter 2</item>
+        <item>Chapter 3</item>
+        <item>Chapter 4</item>
+        <item>Chapter 5</item>
+        <item>Chapter 6</item>
+        <item>Chapter 7</item>
+        <item>Chapter 8</item>
+        <item>Chapter 9</item>
+        <item>Chapter 10</item>
+        <item>Chapter 11</item>
     </string-array>
 
     <!-- Download Screen -->
@@ -18,4 +26,8 @@
     <string name="download_book">Download Book</string>
     <string name="supported_formats">Supported formats: HTML</string>
     <string name="book_url">Book URL</string>
+
+    <!-- Table of Contents Screen -->
+    <string name="table_of_contents_label">Table of Contents</string>
+    <string name="no_book_selected">No book selected</string>
 </resources>
