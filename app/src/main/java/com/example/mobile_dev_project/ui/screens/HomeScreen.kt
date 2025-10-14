@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -38,63 +41,47 @@ import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.viewModelInitialization
 import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
+        Column(modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ){
+            Text(
+                text = stringResource(R.string.home),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = stringResource(R.string.app_information),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center
+            )
+//        https://developer.android.com/develop/ui/compose/components/divider
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.spacing_small)),
+                thickness = dimensionResource(R.dimen.loading_indicator_stroke),
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            BookShelfTitle()
+            ListLayout(bookViewModel = bookViewModel, navController = navController)
+        }
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ){
-        Text(
-            text = stringResource(R.string.home),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary)
-        Text(
-            text = stringResource(R.string.app_information),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        HorizontalDivider(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.spacing_small)),
-            thickness = dimensionResource(R.dimen.loading_indicator_stroke),
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-        BookShelfTitle(bookViewModel = bookViewModel)
-//        for(book in bookViewModel.books){
-////            Image(painter = painterResource(book.bookImageRes), contentDescription = null)
-//            Text(book.title +", Last Accessed at "+book.formatTime())
-//        }
-//        var book1Resource = stringResource(R.string.book1)
-//        Button(onClick = {bookViewModel.setDisplayedBook(book1Resource)}){
-//            Text("Click me to set displayed book to book1")
-//        }
-//        var book3Resource = stringResource(R.string.book3)
-//        Button(onClick = {bookViewModel.setDisplayedBook(book3Resource)} ){
-//            Text("Click me to set displayed book to book3")
-//        }
-//        Text(bookViewModel.displayedBook?.title ?: "no displayed book")
-//        Text(bookViewModel.displayedBook?.title ?: "no displayed book")
-//        Text(bookViewModel.getCurrentChapter() ?: "no current chapter")
-//        bookViewModel.previousChapter()
-//        Text(bookViewModel.getCurrentChapter() ?: "no current chapter")
-//        bookViewModel.nextChapter()
-//        bookViewModel.nextChapter()
-//        Text(bookViewModel.getCurrentChapter() ?: "no current chapter")
-//        bookViewModel.setCurrentChapter(1)
-//        Text(bookViewModel.getCurrentChapter() ?: "no current chapter")
 
-    }
+
 }
 @Composable
-fun BookShelfTitle(bookViewModel: BookViewModel){
+fun BookShelfTitle(){
     Row  (
         modifier = Modifier
             .padding(dimensionResource(R.dimen.spacing_large))
-            .fillMaxSize(),
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween){
         Text(
@@ -114,15 +101,18 @@ fun BookShelfTitle(bookViewModel: BookViewModel){
 }
 @Composable
 fun ListLayout(bookViewModel: BookViewModel, navController: NavController){
-
+    for(book in bookViewModel.books){
+        BookCard(onCardClick = {}, book = book)
+    }
 }
 @Composable
 fun GridLayout(bookViewModel: BookViewModel, navController: NavController){
-
 }
 @Composable
 fun BookCard(onCardClick: () -> Unit, book: Book){
-
+//    Card(){
+//
+//    }
 }
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
