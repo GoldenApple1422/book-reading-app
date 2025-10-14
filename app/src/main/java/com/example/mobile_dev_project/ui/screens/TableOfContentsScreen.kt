@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
@@ -38,11 +43,7 @@ fun TableOfContentsPreview() {
         title = "Sample Book Title",
         bookImageRes = R.drawable.tempbookimage,
         sampleChapters = listOf(
-            "Chapter 1",
-            "Chapter 2",
-            "Chapter 3",
-            "Chapter 4",
-            "Chapter 5"
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
         ),
         lastAccessedAt = LocalDateTime.now()
     )
@@ -53,41 +54,43 @@ fun TableOfContentsPreview() {
     MobileDevProjectTheme {
         TableOfContentsScreen(
             bookViewModel = mockViewModel,
-            onChapterSelected = { /* Callback stub for preview */ }
-        )
+            onChapterSelected = { /* Callback stub for preview */ },
+            onToggleImmersive = { /* Callback stub for preview */ })
     }
 }
 
 @Composable
 fun TableOfContentsScreen(
     bookViewModel: BookViewModel = viewModel(),
-    onChapterSelected: (Int) -> Unit
+    onChapterSelected: (Int) -> Unit,
+    onToggleImmersive: () -> Unit,
 ) {
     val book = bookViewModel.displayedBook
 
     if (book == null) {
         Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
         ) {
             Text(text = stringResource(R.string.no_book_selected))
         }
         return
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(dimensionResource(R.dimen.spacing_medium))
-    ) {
-        ToCHeader(book.title)
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable { onToggleImmersive() })
 
-        Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
-
-        ToCList(
-            chapters = book.sampleChapters,
-            onChapterSelected = onChapterSelected
-        )
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(dimensionResource(R.dimen.spacing_medium))
+        ) {
+            ToCHeader(book.title)
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+            ToCList(chapters = book.sampleChapters, onChapterSelected = onChapterSelected)
+        }
     }
 }
 
@@ -100,13 +103,31 @@ private fun ToCHeader(bookTitle: String) {
     ) {
         Text(
             text = bookTitle,
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(
+                top = dimensionResource(R.dimen.spacing_small),
+                start = dimensionResource(R.dimen.spacing_xsmall)
+            )
         )
-        Text(
-            text = stringResource(R.string.table_of_contents_label),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xsmall)),
+            modifier = Modifier.padding(
+                top = dimensionResource(R.dimen.spacing_small),
+                start = dimensionResource(R.dimen.spacing_xsmall)
+            )
+        ) {
+            Text(
+                text = stringResource(R.string.table_of_contents_label),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f)
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Default.ArrowForward,
+                contentDescription = stringResource(R.string.navigate_forward),
+                tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f)
+            )
+        }
     }
 }
 
@@ -117,10 +138,7 @@ private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
     ) {
         itemsIndexed(chapters) { index, chapterTitle ->
             ToCListItem(
-                title = chapterTitle,
-                index = index,
-                onClick = { onChapterSelected(index) }
-            )
+                title = chapterTitle, index = index, onClick = { onChapterSelected(index) })
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
             if (index < chapters.lastIndex) {
                 HorizontalDivider(
@@ -136,12 +154,11 @@ private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
 @Composable
 private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
     Surface(
-        tonalElevation = dimensionResource(R.dimen.elevation_low),
+        tonalElevation = dimensionResource(R.dimen.elevation_high),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-    ) {
+            .clickable { onClick() }) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -151,16 +168,14 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
                 )
         ) {
             Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium
-            )
-            /* TODO: Replace with snippet from actual chapter later */
+                text = title, style = MaterialTheme.typography.titleMedium
+            )/* TODO: Replace with snippet from actual chapter later */
             Text(
                 text = stringResource(R.string.chapter_text_placeholder),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
