@@ -3,7 +3,6 @@ package com.example.mobile_dev_project.ui.screens
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,29 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.automirrored.sharp.List
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardDefaults.cardElevation
-import androidx.compose.material3.CardElevation
-import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,10 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.viewModelInitialization
 import java.time.LocalDateTime
 
 @Composable
@@ -123,6 +108,7 @@ fun ListLayout(books: List<Book>,bookViewModel: BookViewModel, navController: Na
                 bookViewModel.setDisplayedBook(book.title)
                 navController.navigate(NavRoutes.TableOfContents.route)
             }, book = book)
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
         }
     }
 
@@ -132,8 +118,8 @@ fun BookCard(onCardClick: () -> Unit, book: Book){
     //From https://developer.android.com/develop/ui/compose/components/card
     Card(
         modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)).clickable { onCardClick() },
-        elevation = cardElevation(dimensionResource(R.dimen.elevation_medium)),
-        shape = MaterialTheme.shapes.small,
+        elevation = cardElevation(dimensionResource(R.dimen.elevation_high)),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     ){
         Row(
