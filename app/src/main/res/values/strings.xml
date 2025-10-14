@@ -31,4 +31,8 @@
     <!-- Table of Contents Screen -->
     <string name="table_of_contents_label">Table of Contents</string>
     <string name="no_book_selected">No book selected</string>
+
+    <!-- Image Descriptions -->
+    <string name="navigate_forward">Navigate forward</string>
+    <string name="navigate_back">Navigate back</string>
 </resources>
