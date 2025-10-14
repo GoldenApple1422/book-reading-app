@@ -124,27 +124,27 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
             val currentRoute = backStackEntry?.destination?.route
             TopAppBar(
                 title = {
-                if (currentRoute == NavRoutes.Home.route) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            textAlign = TextAlign.Center
-                        )
+                    if (currentRoute == NavRoutes.Home.route) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
-                }
-            }, navigationIcon = {
-                if (currentRoute != NavRoutes.Home.route) {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.navigate_back)
-                        )
+                }, navigationIcon = {
+                    if (currentRoute != NavRoutes.Home.route) {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                                contentDescription = stringResource(R.string.navigate_back)
+                            )
+                        }
                     }
-                }
-            }, colors = TopAppBarDefaults.topAppBarColors()
+                }, colors = TopAppBarDefaults.topAppBarColors()
             )
         }
     }, bottomBar = {
@@ -299,7 +299,7 @@ private fun NavHostContainer(
             navController = navController, startDestination = NavRoutes.Home.route
         ) {
             composable(NavRoutes.Home.route) {
-                HomeScreen(bookViewModel, navController)
+                HomeScreen(bookViewModel, navController, onToggleImmersive = toggleImmersive)
             }
             composable(NavRoutes.Download.route) { DownloadScreen() }
             composable(NavRoutes.Search.route) { SearchScreen() }
