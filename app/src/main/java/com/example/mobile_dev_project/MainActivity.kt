@@ -277,3 +277,30 @@ fun viewModelInitialization(): BookViewModel {
     }
     return viewModel(factory = factory)
 }
+
+
+@Composable
+fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
+    val view = LocalView.current
+    val activity = view.context as? Activity
+    val window = activity?.window
+    val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+
+    var isImmersive by remember { mutableStateOf(false) }
+
+    val toggleImmersive = {
+        if (isImmersive) {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        isImmersive = !isImmersive
+    }
+
+    LaunchedEffect(Unit) {
+        controller?.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    return isImmersive to toggleImmersive
+}
