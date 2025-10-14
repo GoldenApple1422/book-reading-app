@@ -304,7 +304,11 @@ private fun NavHostContainer(
             composable(NavRoutes.Download.route) { DownloadScreen() }
             composable(NavRoutes.Search.route) { SearchScreen() }
             composable(NavRoutes.Reading.route) {
-                ReadingScreen(onToggleImmersive = toggleImmersive)
+                ReadingScreen(
+                    bookViewModel = bookViewModel,
+                    onSearchButtonClick = { navController.navigate(NavRoutes.Search.route) },
+                    onToggleImmersive = toggleImmersive
+                )
             }
             composable(NavRoutes.TableOfContents.route) {
                 TableOfContentsScreen(
