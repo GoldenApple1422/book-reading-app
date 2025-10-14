@@ -57,9 +57,10 @@ import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.viewModelInitialization
 
 @Composable
-fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
+fun HomeScreen(bookViewModel: BookViewModel, navController: NavController, onToggleImmersive: () -> Unit) {
         Column(modifier = Modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .clickable { onToggleImmersive() },
             horizontalAlignment = Alignment.CenterHorizontally
         ){
             Text(
@@ -157,6 +158,6 @@ fun BookCard(onCardClick: () -> Unit, book: Book){
 @Composable
 fun HomeScreenPreview(){
     MobileDevProjectTheme {
-        HomeScreen(bookViewModel = viewModelInitialization(), navController = rememberNavController())
+        HomeScreen(bookViewModel = viewModelInitialization(), navController = rememberNavController(), onToggleImmersive = {})
     }
 }

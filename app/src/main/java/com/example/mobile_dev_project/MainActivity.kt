@@ -299,7 +299,7 @@ private fun NavHostContainer(
             navController = navController, startDestination = NavRoutes.Home.route
         ) {
             composable(NavRoutes.Home.route) {
-                HomeScreen(bookViewModel, navController)
+                HomeScreen(bookViewModel, navController, onToggleImmersive = toggleImmersive)
             }
             composable(NavRoutes.Download.route) { DownloadScreen() }
             composable(NavRoutes.Search.route) { SearchScreen() }
