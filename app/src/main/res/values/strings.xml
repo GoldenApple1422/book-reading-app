@@ -26,6 +26,13 @@
     <string name="search">Search</string>
     <string name="search_icon">Search Icon</string>
 
+    <!-- Search Screen -->
+    <string name="search_title">Search Within %s</string>
+    <string name="search_subtitle">Find Words, Phrases, or Topics</string>
+    <string name="search_label">Enter text to search</string>
+    <string name="search_button">Find in Book</string>
+    <string name="clear">Clear Query</string>
+
     <!-- Download Screen -->
     <string name="download_a_new_book_title">Download a New Book</string>
     <string name="download_screen_help_text">Paste the URL of an HTML book in the text field above to add it to your library.</string>
