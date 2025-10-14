@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.ui.screens
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardDefaults.cardElevation
 import androidx.compose.material3.CardElevation
@@ -127,32 +129,45 @@ fun BookCard(onCardClick: () -> Unit, book: Book){
     Card(
         modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)).clickable { onCardClick() },
         elevation = cardElevation(dimensionResource(R.dimen.elevation_medium)),
-        shape = MaterialTheme.shapes.small
+        shape = MaterialTheme.shapes.small,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     ){
         Row(
             modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)),
             verticalAlignment = Alignment.CenterVertically,
-        ){
-            Image(
-                painter = painterResource(book.bookImageRes), contentDescription = "Cover",
-                modifier = Modifier
-                    .size(dimensionResource(R.dimen.image_size_medium))
-                    .clip(MaterialTheme.shapes.medium),
-                contentScale = ContentScale.Crop
-            )
+        ) {
+            CardImage(book = book)
             Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_medium)))
-            Column(modifier = Modifier
-                .fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween
-            ){
-                Text(text = book.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis
-                )
-                val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
-                Text(text = stringResource(R.string.last_read) + " "+ accessedString, style = MaterialTheme.typography.titleSmall)
-            }
+            CardTitleDate(book = book)
         }
     }
 }
+
+@Composable
+fun CardImage(book: Book){
+    Image(
+        painter = painterResource(book.bookImageRes), contentDescription = "Cover",
+        modifier = Modifier
+            .size(dimensionResource(R.dimen.image_size_medium))
+            .clip(MaterialTheme.shapes.medium),
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+fun CardTitleDate(book: Book){
+        Column(modifier = Modifier
+            .fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceEvenly
+        ){
+            Text(text = book.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
+            Text(text = stringResource(R.string.last_read) + " "+ accessedString, style = MaterialTheme.typography.titleSmall)
+        }
+}
+
+
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
