@@ -20,6 +20,12 @@
     </string-array>
     <string name="chapter_text_placeholder">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</string>
 
+    <!-- Reading Screen -->
+    <string name="no_book_found">No Book Found</string>
+    <string name="no_chapter_found">No Chapter Found</string>
+    <string name="search">Search</string>
+    <string name="search_icon">Search Icon</string>
+
     <!-- Download Screen -->
     <string name="download_a_new_book_title">Download a New Book</string>
     <string name="download_screen_help_text">Paste the URL of an HTML book in the text field above to add it to your library.</string>
