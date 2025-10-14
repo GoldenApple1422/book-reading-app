@@ -1,15 +1,24 @@
 <resources>
-    <string name="app_name">Mobile-Dev-Project</string>
+    <string name="app_name">Readroid App</string>
 
 
     <string name="book1">Book 1</string>
     <string name="book2">Book 2</string>
     <string name="book3">Book 3</string>
     <string-array name="chapters">
-        <item>CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1  CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 CHAPTER 1 </item>
-        <item>Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 Chapter 2 </item>
-        <item>Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 Chapter 3 </item>
+        <item>Chapter 1</item>
+        <item>Chapter 2</item>
+        <item>Chapter 3</item>
+        <item>Chapter 4</item>
+        <item>Chapter 5</item>
+        <item>Chapter 6</item>
+        <item>Chapter 7</item>
+        <item>Chapter 8</item>
+        <item>Chapter 9</item>
+        <item>Chapter 10</item>
+        <item>Chapter 11</item>
     </string-array>
+    <string name="chapter_text_placeholder">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</string>
 
     <!-- Download Screen -->
     <string name="download_a_new_book_title">Download a New Book</string>
@@ -18,11 +27,18 @@
     <string name="download_book">Download Book</string>
     <string name="supported_formats">Supported formats: HTML</string>
     <string name="book_url">Book URL</string>
-
     <!-- Home Screen  -->
     <string name="bookshelf">Your Books</string>
     <string name="home">Home</string>
     <string name="app_information">Welcome to the Readroid App. Download books and enjoy reading!</string>
     <string name="not_accessed">Not Read Yet</string>
     <string name="last_read">Last read at</string>
+
+    <!-- Table of Contents Screen -->
+    <string name="table_of_contents_label">Table of Contents</string>
+    <string name="no_book_selected">No book selected</string>
+
+    <!-- Image Descriptions -->
+    <string name="navigate_forward">Navigate forward</string>
+    <string name="navigate_back">Navigate back</string>
 </resources>

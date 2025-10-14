@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.sharp.List
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -36,28 +38,27 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
-import com.example.mobile_dev_project.viewModelInitialization
 import androidx.compose.material3.Icon
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.viewModelInitialization
 
 @Composable
 fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
         Column(modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ){
             Text(
                 text = stringResource(R.string.home),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary)
             Text(
                 text = stringResource(R.string.app_information),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
@@ -70,7 +71,7 @@ fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             BookShelfTitle()
-            ListLayout(bookViewModel = bookViewModel, navController = navController)
+            ListLayout(books = bookViewModel.books, navController = navController)
         }
 
 
@@ -82,37 +83,45 @@ fun BookShelfTitle(){
         modifier = Modifier
             .padding(dimensionResource(R.dimen.spacing_large))
             .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween){
+        verticalAlignment = Alignment.CenterVertically){
         Text(
             text = stringResource(R.string.bookshelf),
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.secondary
+            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f),
         )
-        Button(
-            onClick = {}
-        ){
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.List,
-                contentDescription = "List Layout"
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+            contentDescription = "Forward Arrow"
             )
+
+    }
+}
+@Composable
+fun ListLayout(books: List<Book>, navController: NavController){
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .verticalScroll(rememberScrollState())
+    ){
+        for(book in books){
+            BookCard(onCardClick = {}, book = book)
         }
     }
-}
-@Composable
-fun ListLayout(bookViewModel: BookViewModel, navController: NavController){
-    for(book in bookViewModel.books){
-        BookCard(onCardClick = {}, book = book)
-    }
-}
-@Composable
-fun GridLayout(bookViewModel: BookViewModel, navController: NavController){
+
 }
 @Composable
 fun BookCard(onCardClick: () -> Unit, book: Book){
-//    Card(){
-//
-//    }
+    Card(
+    ){
+        Row(){
+            Image(
+                painter = painterResource(book.bookImageRes), contentDescription = null,
+            )
+            Row(){
+                Text(text = book.title)
+                Text(text = ""+book.lastAccessedAt)
+            }
+        }
+    }
 }
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
@@ -122,4 +131,3 @@ fun HomeScreenPreview(){
         HomeScreen(bookViewModel = viewModelInitialization(), navController = rememberNavController())
     }
 }
-
