@@ -2,13 +2,16 @@ package com.example.mobile_dev_project.ui.screens
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -24,6 +27,9 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardDefaults.cardElevation
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +47,10 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.viewModelInitialization
@@ -111,14 +120,30 @@ fun ListLayout(books: List<Book>, navController: NavController){
 @Composable
 fun BookCard(onCardClick: () -> Unit, book: Book){
     Card(
+        modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)).clickable { onCardClick() },
+        elevation = cardElevation(dimensionResource(R.dimen.elevation_medium)),
+        shape = MaterialTheme.shapes.small
     ){
-        Row(){
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)),
+            verticalAlignment = Alignment.CenterVertically,
+        ){
             Image(
-                painter = painterResource(book.bookImageRes), contentDescription = null,
+                painter = painterResource(book.bookImageRes), contentDescription = "Cover",
+                modifier = Modifier
+                    .size(dimensionResource(R.dimen.image_size_medium))
+                    .clip(MaterialTheme.shapes.medium),
+                contentScale = ContentScale.Crop
             )
-            Row(){
-                Text(text = book.title)
-                Text(text = ""+book.lastAccessedAt)
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_medium)))
+            Column(modifier = Modifier
+                .fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ){
+                Text(text = book.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
+                val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
+                Text(text = ""+accessedString, style = MaterialTheme.typography.titleSmall)
             }
         }
     }
