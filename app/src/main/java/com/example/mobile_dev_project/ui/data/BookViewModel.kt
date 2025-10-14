@@ -31,6 +31,10 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
         }else {
             displayedBook = null
         }
+}
+
+    fun getDisplayedBookTitle(): String? {
+        return displayedBook?.title
     }
 
 
