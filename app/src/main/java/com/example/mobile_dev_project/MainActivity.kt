@@ -304,3 +304,31 @@ fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
 
     return isImmersive to toggleImmersive
 }
+
+@Composable
+private fun NavHostContainer(
+    navController: NavHostController, bookViewModel: BookViewModel, toggleImmersive: () -> Unit
+) {
+    Box(Modifier.fillMaxSize()) {
+        NavHost(
+            navController = navController, startDestination = NavRoutes.Home.route
+        ) {
+            composable(NavRoutes.Home.route) {
+                HomeScreen(bookViewModel, navController)
+            }
+            composable(NavRoutes.Download.route) { DownloadScreen() }
+            composable(NavRoutes.Search.route) { SearchScreen() }
+            composable(NavRoutes.Reading.route) {
+                ReadingScreen(onToggleImmersive = toggleImmersive)
+            }
+            composable(NavRoutes.TableOfContents.route) {
+                TableOfContentsScreen(
+                    bookViewModel = bookViewModel, onChapterSelected = { index ->
+                        bookViewModel.setCurrentChapter(index)
+                        navController.navigate(NavRoutes.Reading.route)
+                    }, onToggleImmersive = toggleImmersive
+                )
+            }
+        }
+    }
+}
