@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.viewModelInitialization
+import java.time.LocalDateTime
 
 @Composable
 fun HomeScreen(bookViewModel: BookViewModel, navController: NavController, onToggleImmersive: () -> Unit) {
@@ -176,11 +178,21 @@ fun CardInformation(book: Book){
 }
 
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
 fun HomeScreenPreview(){
+    val sampleBook = Book(
+        title = "Sample Book Title",
+        bookImageRes = R.drawable.tempbookimage,
+        sampleChapters = listOf(
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+        ),
+        lastAccessedAt = LocalDateTime.now()
+    )
+    val mockViewModel = BookViewModel(listOf(sampleBook))
     MobileDevProjectTheme {
-        HomeScreen(bookViewModel = viewModelInitialization(), navController = rememberNavController(), onToggleImmersive = {})
+        HomeScreen(bookViewModel = mockViewModel, navController = rememberNavController(), onToggleImmersive = {})
     }
 }
