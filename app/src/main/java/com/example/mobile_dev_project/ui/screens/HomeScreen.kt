@@ -104,7 +104,8 @@ fun BookShelfTitle(){
         )
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-            contentDescription = "Forward Arrow"
+            contentDescription = "Forward Arrow",
+            tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f)
             )
 
     }
@@ -126,6 +127,7 @@ fun ListLayout(books: List<Book>,bookViewModel: BookViewModel, navController: Na
 }
 @Composable
 fun BookCard(onCardClick: () -> Unit, book: Book){
+    //From https://developer.android.com/develop/ui/compose/components/card
     Card(
         modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)).clickable { onCardClick() },
         elevation = cardElevation(dimensionResource(R.dimen.elevation_medium)),
@@ -138,7 +140,7 @@ fun BookCard(onCardClick: () -> Unit, book: Book){
         ) {
             CardImage(book = book)
             Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_medium)))
-            CardTitleDate(book = book)
+            CardInformation(book = book)
         }
     }
 }
@@ -155,13 +157,19 @@ fun CardImage(book: Book){
 }
 
 @Composable
-fun CardTitleDate(book: Book){
+fun CardInformation(book: Book){
         Column(modifier = Modifier
             .fillMaxSize(),
             verticalArrangement = Arrangement.SpaceEvenly
         ){
-            Text(text = book.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis
+            Text(
+                text = book.title,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2, overflow = TextOverflow.Ellipsis
             )
+            Text(
+                text = stringResource(R.string.number_of_chapters) +" "+ book.sampleChapters.size,
+                style = MaterialTheme.typography.titleMedium)
             val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
             Text(text = stringResource(R.string.last_read) + " "+ accessedString, style = MaterialTheme.typography.titleSmall)
         }
