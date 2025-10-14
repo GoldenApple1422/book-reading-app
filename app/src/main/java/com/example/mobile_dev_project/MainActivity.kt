@@ -320,7 +320,15 @@ private fun NavHostContainer(
                 HomeScreen(bookViewModel, navController, onToggleImmersive = toggleImmersive)
             }
             composable(NavRoutes.Download.route) { DownloadScreen() }
-            composable(NavRoutes.Search.route) { SearchScreen() }
+            composable(NavRoutes.Search.route) {
+                SearchScreen(
+                    bookViewModel = bookViewModel,
+                    onSearch = { query ->
+                        // TODO: ADD SEARCH FUNCTIONALITY
+                        navController.navigate(NavRoutes.Reading.route)
+                    }
+                )
+            }
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
