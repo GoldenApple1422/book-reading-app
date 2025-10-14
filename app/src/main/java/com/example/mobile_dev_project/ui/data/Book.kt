@@ -11,8 +11,8 @@ data class Book(
     val sampleChapters: List<String>,
     var lastAccessedAt: LocalDateTime?
 ){
-    fun formatTime() : String{
+    fun formatTime() : String?{
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-        return lastAccessedAt?.format(formatter) ?: "Not accessed Yet"
+        return lastAccessedAt?.format(formatter)
     }
 }
