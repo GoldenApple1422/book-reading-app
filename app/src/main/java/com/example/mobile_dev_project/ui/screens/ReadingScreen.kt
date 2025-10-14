@@ -63,61 +63,75 @@ fun ReadingScreenPreview() {
 }
 
 @Composable
-fun ReadingScreen(
+fun ReadingScreen (
     bookViewModel: BookViewModel,
     onSearchButtonClick: () -> Unit,
     onToggleImmersive: () -> Unit
 ) {
-    Column(
+    Column (
         modifier = Modifier
             .clickable { onToggleImmersive() }
             .fillMaxSize()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                // https://stackoverflow.com/questions/68592618/how-to-add-border-on-bottom-only-in-jetpack-compose
-                .background(MaterialTheme.colorScheme.outline)
-                .padding(bottom = 1.dp)
-                .background(MaterialTheme.colorScheme.background),
-            // Taken from week 3 lecture
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        BookInfoBar (
+            bookViewModel = bookViewModel,
+            onSearchButtonClick = onSearchButtonClick
+        )
+        BookTextSection()
+    }
+}
+
+@Composable
+private fun BookInfoBar (
+    bookViewModel: BookViewModel,
+    onSearchButtonClick: () -> Unit,
+) {
+    Row (
+        modifier = Modifier
+            .fillMaxWidth()
+            // https://stackoverflow.com/questions/68592618/how-to-add-border-on-bottom-only-in-jetpack-compose
+            .background(MaterialTheme.colorScheme.outline)
+            .padding(bottom = 1.dp)
+            .background(MaterialTheme.colorScheme.background),
+        // Taken from week 3 lecture
+        horizontalArrangement = Arrangement.SpaceAround,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text (
+            text = bookViewModel.getDisplayedBookTitle() ?: stringResource(R.string.no_book_found),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text (
+            text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Button ( onClick = onSearchButtonClick ) {
             Text(
-                text = bookViewModel.getDisplayedBookTitle() ?: stringResource(R.string.no_book_found),
-                style = MaterialTheme.typography.titleMedium
+                text = stringResource(R.string.search),
+                style = MaterialTheme.typography.titleSmall
             )
-            Text(
-                text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
-                style = MaterialTheme.typography.titleMedium
-            )
-            Button (
-                onClick = onSearchButtonClick
-            ) {
-                Text(
-                    text = stringResource(R.string.search),
-                    style = MaterialTheme.typography.titleSmall
-                )
-                Icon(
-                    // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
-                    imageVector = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.search_icon),
-                )
-            }
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-        ) {
-            Text (
-                textAlign = TextAlign.Justify,
-                text = stringResource(R.string.chapter_text_placeholder),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier
-                    .padding(dimensionResource(R.dimen.spacing_medium))
+            Icon (
+                // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
+                imageVector = Icons.Filled.Search,
+                contentDescription = stringResource(R.string.search_icon),
             )
         }
+    }
+}
+
+@Composable
+private fun BookTextSection () {
+    Column (
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Text (
+            textAlign = TextAlign.Justify,
+            text = stringResource(R.string.chapter_text_placeholder),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .padding(dimensionResource(R.dimen.spacing_medium))
+        )
     }
 }
