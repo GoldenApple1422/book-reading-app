@@ -32,7 +32,7 @@
     <string name="home">Home</string>
     <string name="app_information">Welcome to the Readroid App. Download books and enjoy reading!</string>
     <string name="not_accessed">Not Read Yet</string>
-    <string name="last_read">Last read at</string>
+    <string name="last_read">Last read at: </string>
 
     <!-- Table of Contents Screen -->
     <string name="table_of_contents_label">Table of Contents</string>

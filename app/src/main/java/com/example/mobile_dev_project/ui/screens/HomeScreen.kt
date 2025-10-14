@@ -52,6 +52,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.viewModelInitialization
 
@@ -80,7 +81,7 @@ fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             BookShelfTitle()
-            ListLayout(books = bookViewModel.books, navController = navController)
+            ListLayout(books = bookViewModel.books,bookViewModel = bookViewModel, navController = navController)
         }
 
 
@@ -106,13 +107,16 @@ fun BookShelfTitle(){
     }
 }
 @Composable
-fun ListLayout(books: List<Book>, navController: NavController){
+fun ListLayout(books: List<Book>,bookViewModel: BookViewModel, navController: NavController){
     Column(modifier = Modifier
         .fillMaxSize()
         .verticalScroll(rememberScrollState())
     ){
         for(book in books){
-            BookCard(onCardClick = {}, book = book)
+            BookCard(onCardClick = {
+                bookViewModel.setDisplayedBook(book.title)
+                navController.navigate(NavRoutes.TableOfContents.route)
+            }, book = book)
         }
     }
 
@@ -143,7 +147,7 @@ fun BookCard(onCardClick: () -> Unit, book: Book){
                 Text(text = book.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
-                Text(text = ""+accessedString, style = MaterialTheme.typography.titleSmall)
+                Text(text = stringResource(R.string.last_read) + " "+ accessedString, style = MaterialTheme.typography.titleSmall)
             }
         }
     }
