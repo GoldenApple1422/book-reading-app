@@ -153,7 +153,8 @@ fun CardInformation(book: Book){
             Text(
                 text = book.title,
                 style = MaterialTheme.typography.titleLarge,
-                maxLines = 2, overflow = TextOverflow.Ellipsis
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
             Text(
                 text = stringResource(R.string.number_of_chapters) +" "+ book.sampleChapters.size,
@@ -163,7 +164,7 @@ fun CardInformation(book: Book){
         }
 }
 
-
+//https://developer.android.com/develop/ui/compose/tooling/previews#ui-mode
 @SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
