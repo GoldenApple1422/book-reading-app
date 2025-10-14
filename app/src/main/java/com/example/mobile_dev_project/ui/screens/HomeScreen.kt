@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -139,7 +140,7 @@ fun CardImage(book: Book){
         painter = painterResource(book.bookImageRes), contentDescription = "Cover",
         modifier = Modifier
             .size(dimensionResource(R.dimen.image_size_medium))
-            .clip(MaterialTheme.shapes.medium),
+            .clip(MaterialTheme.shapes.small),
         contentScale = ContentScale.Crop
     )
 }
