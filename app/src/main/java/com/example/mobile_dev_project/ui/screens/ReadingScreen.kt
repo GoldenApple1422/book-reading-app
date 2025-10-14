@@ -54,7 +54,6 @@ fun ReadingScreenPreview() {
     MobileDevProjectTheme {
             ReadingScreen(
                 bookViewModel = mockViewModel,
-                onSearchButtonClick = { /* Callback stub for preview */ },
                 onToggleImmersive = { /* Callback stub for preview */ }
         )
     }
@@ -63,7 +62,6 @@ fun ReadingScreenPreview() {
 @Composable
 fun ReadingScreen (
     bookViewModel: BookViewModel,
-    onSearchButtonClick: () -> Unit,
     onToggleImmersive: () -> Unit
 ) {
     Column (
@@ -71,19 +69,13 @@ fun ReadingScreen (
             .clickable { onToggleImmersive() }
             .fillMaxSize()
     ) {
-        BookInfoBar (
-            bookViewModel = bookViewModel,
-            onSearchButtonClick = onSearchButtonClick
-        )
+        BookInfoBar (bookViewModel = bookViewModel)
         BookTextSection(bookViewModel = bookViewModel)
     }
 }
 
 @Composable
-private fun BookInfoBar (
-    bookViewModel: BookViewModel,
-    onSearchButtonClick: () -> Unit,
-) {
+private fun BookInfoBar (bookViewModel: BookViewModel) {
     Row (
         modifier = Modifier
             .fillMaxWidth()
@@ -103,17 +95,6 @@ private fun BookInfoBar (
             text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
             style = MaterialTheme.typography.titleMedium
         )
-        Button ( onClick = onSearchButtonClick ) {
-            Text(
-                text = stringResource(R.string.search),
-                style = MaterialTheme.typography.titleSmall
-            )
-            Icon (
-                // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
-                imageVector = Icons.Filled.Search,
-                contentDescription = stringResource(R.string.search_icon),
-            )
-        }
     }
 }
 

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -144,7 +146,23 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                             )
                         }
                     }
-                }, colors = TopAppBarDefaults.topAppBarColors()
+                }, actions = {
+                    // Search button only appears on reading screen
+                    if (currentRoute == NavRoutes.Reading.route) {
+                        Button ( onClick = { navController.navigate(NavRoutes.Search.route) }) {
+                            Text(
+                                text = stringResource(R.string.search),
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Icon (
+                                // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = stringResource(R.string.search_icon),
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors()
             )
         }
     }, bottomBar = {
@@ -306,7 +324,6 @@ private fun NavHostContainer(
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
-                    onSearchButtonClick = { navController.navigate(NavRoutes.Search.route) },
                     onToggleImmersive = toggleImmersive
                 )
             }
