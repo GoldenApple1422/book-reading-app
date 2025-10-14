@@ -2,14 +2,23 @@ package com.example.mobile_dev_project.ui.screens
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -20,15 +29,26 @@ import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.viewModelInitialization
+import androidx.compose.material3.Icon
 
 @Composable
 fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
 
     Column(modifier = Modifier
         .fillMaxSize()
-        .verticalScroll(rememberScrollState())
+        .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
     ){
-        Text("Home Screen")
+        Text(
+            text = stringResource(R.string.home),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary)
+        Text(
+            text = stringResource(R.string.app_information),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        BookShelfTitle(bookViewModel = bookViewModel)
 //        for(book in bookViewModel.books){
 ////            Image(painter = painterResource(book.bookImageRes), contentDescription = null)
 //            Text(book.title +", Last Accessed at "+book.formatTime())
@@ -52,6 +72,29 @@ fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
 //        bookViewModel.setCurrentChapter(1)
 //        Text(bookViewModel.getCurrentChapter() ?: "no current chapter")
 
+    }
+}
+@Composable
+fun BookShelfTitle(bookViewModel: BookViewModel){
+    Row  (
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_large))
+            .fillMaxSize(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween){
+        Text(
+            text = stringResource(R.string.bookshelf),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.secondary
+        )
+        Button(
+            onClick = {}
+        ){
+            Icon(
+                imageVector = Icons.Default.List,
+                contentDescription = "List Layout"
+            )
+        }
     }
 }
 @Composable
