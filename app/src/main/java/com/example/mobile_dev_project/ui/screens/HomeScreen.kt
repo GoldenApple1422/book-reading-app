@@ -13,6 +13,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.BookViewModel
 
 @Composable
@@ -45,6 +46,6 @@ fun HomeScreen(bookViewModel: BookViewModel, navController: NavController) {
         Text(bookViewModel.getCurrentChapter() ?: "no current chapter")
         bookViewModel.setCurrentChapter(1)
         Text(bookViewModel.getCurrentChapter() ?: "no current chapter")
-
+        Button(onClick = { navController.navigate(NavRoutes.TableOfContents.route)}) { Text("Table of Contents") }
     }
 }
