@@ -15,18 +15,19 @@ class TableOfContentsScreenKtTest {
     @get: Rule
     val composeTestRule = createComposeRule()
 
-    @Before
-    fun setUP() {
-        val sampleBook = Book(
-            title = "Sample Book Title",
-            bookImageRes = R.drawable.tempbookimage,
-            sampleChapters = listOf(
-                "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-            ),
-            lastAccessedAt = LocalDateTime.now()
-        )
-        val mockViewModel = BookViewModel(listOf(sampleBook))
+    private lateinit var mockViewModel: BookViewModel
+    private val sampleBook = Book(
+        title = "Sample Book Title",
+        bookImageRes = R.drawable.tempbookimage,
+        sampleChapters = listOf(
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+        ),
+        lastAccessedAt = LocalDateTime.now()
+    )
 
+    @Before
+    fun setUp() {
+        mockViewModel = BookViewModel(listOf(sampleBook))
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 TableOfContentsScreen(
@@ -41,7 +42,6 @@ class TableOfContentsScreenKtTest {
 
 
     @Test
-    fun tableOfContentsScreen() {
 
     }
 }
