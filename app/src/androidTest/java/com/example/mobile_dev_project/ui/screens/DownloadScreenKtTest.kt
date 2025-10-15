@@ -71,6 +71,8 @@ class DownloadScreenKtTest {
             .onNodeWithTag("DownloadBottomSection")
             .onChildren()
             .assertCountEquals(3)
+
+        composeTestRule.onNodeWithTag("DownloadStatusMessage").assertExists().assertIsDisplayed()
     }
 
     @Test
