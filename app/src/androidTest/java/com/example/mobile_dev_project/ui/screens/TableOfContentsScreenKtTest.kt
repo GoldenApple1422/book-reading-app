@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
@@ -65,5 +66,13 @@ class TableOfContentsScreenKtTest {
             .assertCountEquals(5)
     }
 
+    @Test
+    fun chapterItemClickable() {
+        // Check chapters can are clickable.
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCListItem_0")
+            .assertExists()
+            .assertIsDisplayed()
+            .performClick()
     }
 }
