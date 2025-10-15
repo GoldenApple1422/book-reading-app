@@ -1,9 +1,9 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
@@ -91,5 +91,15 @@ class TableOfContentsScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
             .performClick()
+    }
+
+    @Test
+    fun tocHeaderDisplaysBookTitle() {
+        // Check book title is displayed.
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCBookTitle")
+            .assertExists()
+            .assertIsDisplayed()
+            .assertTextContains(sampleBook.title)
     }
 }
