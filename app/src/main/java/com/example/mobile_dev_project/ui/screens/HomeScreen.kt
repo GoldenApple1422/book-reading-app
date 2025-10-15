@@ -80,9 +80,6 @@ fun HomeScreen(modifier: Modifier, bookViewModel: BookViewModel, navController: 
             BookShelfTitle()
             ListLayout(books = bookViewModel.books,bookViewModel = bookViewModel, navController = navController)
         }
-
-
-
 }
 @Composable
 fun BookShelfTitle(){
