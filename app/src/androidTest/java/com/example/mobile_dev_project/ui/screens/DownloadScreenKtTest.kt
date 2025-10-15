@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.ui.screens
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onChildren
@@ -94,5 +95,16 @@ class DownloadScreenKtTest {
         composeTestRule.onNodeWithTag("DownloadButton").performClick()
 
         composeTestRule.onNodeWithTag("DownloadProgress").assertExists().assertIsDisplayed()
+    }
+
+    @Test
+    fun textFieldDisabledWhileDownloading() {
+        val url = "https://example.com/book.html"
+
+        composeTestRule.onNodeWithTag("DownloadTextField").performTextInput(url)
+
+        composeTestRule.onNodeWithTag("DownloadButton").performClick()
+
+        composeTestRule.onNodeWithTag("DownloadTextField").assertIsNotEnabled()
     }
 }
