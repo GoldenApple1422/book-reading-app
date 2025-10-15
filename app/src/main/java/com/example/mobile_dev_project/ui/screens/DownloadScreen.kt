@@ -41,7 +41,7 @@ fun DownloadScreenPreview() {
 }
 
 @Composable
-fun DownloadScreen() {
+fun DownloadScreen(modifier: Modifier = Modifier) {
     var url by rememberSaveable { mutableStateOf("") }
     var isDownloading by rememberSaveable { mutableStateOf(false) }
     var statusMessage by rememberSaveable { mutableStateOf<String?>(null) }
