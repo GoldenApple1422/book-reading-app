@@ -61,6 +61,7 @@ fun TableOfContentsPreview() {
 
 @Composable
 fun TableOfContentsScreen(
+    modifier: Modifier = Modifier,
     bookViewModel: BookViewModel = viewModel(),
     onChapterSelected: (Int) -> Unit,
     onToggleImmersive: () -> Unit,
