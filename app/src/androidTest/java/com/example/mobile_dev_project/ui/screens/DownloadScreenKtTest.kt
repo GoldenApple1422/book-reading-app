@@ -117,4 +117,13 @@ class DownloadScreenKtTest {
         composeTestRule.onNodeWithTag("DownloadButton").assertTextContains("Downloading…")
     }
 
+    @Test
+    fun progressNotVisibleInitially() {
+        composeTestRule.onNodeWithTag("DownloadProgress").assertDoesNotExist()
+    }
+
+    @Test
+    fun statusMessageHiddenInitially() {
+        composeTestRule.onNodeWithTag("DownloadStatusMessage").assertDoesNotExist()
+    }
 }
