@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -102,7 +103,9 @@ private fun DownloadTitle() {
     Text(
         text = stringResource(R.string.download_a_new_book_title),
         style = MaterialTheme.typography.headlineMedium,
-        modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large)),
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_large))
+            .testTag("DownloadTitle"),
     )
 }
 
@@ -119,7 +122,9 @@ private fun DownloadUrlInput(url: String, isDownloading: Boolean, onUrlChange: (
             disabledIndicatorColor = Color.Transparent
         ),
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("DownloadTextField")
     )
 }
 
@@ -129,7 +134,9 @@ private fun DownloadHelpText() {
         text = stringResource(R.string.download_screen_help_text),
         style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("DownloadHelpText")
     )
 }
 
@@ -137,7 +144,9 @@ private fun DownloadHelpText() {
 private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload: () -> Unit) {
     Button(
         onClick = onDownload,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("DownloadButton"),
         shape = MaterialTheme.shapes.medium
     ) {
         Row(
@@ -170,7 +179,8 @@ private fun DownloadStatusMessage(statusMessage: String?) {
         Text(
             text = it, style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.primary
-            ), textAlign = TextAlign.Center
+            ), textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("DownloadStatusMessage")
         )
     }
 }
@@ -182,6 +192,7 @@ private fun DownloadHintText() {
         style = MaterialTheme.typography.labelMedium.copy(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         ),
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
+        modifier = Modifier.testTag("DownloadHintText")
     )
 }
