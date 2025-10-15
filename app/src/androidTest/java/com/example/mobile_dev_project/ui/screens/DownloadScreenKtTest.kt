@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Before
@@ -44,5 +45,16 @@ class DownloadScreenKtTest {
 
         composeTestRule.onNodeWithTag("DownloadTextField").assertIsDisplayed()
             .assertTextContains("https://example.com/book.html")
+    }
+
+    @Test
+    fun downloadButtonShowsProgress() {
+        val url = "https://example.com/book.html"
+
+        composeTestRule.onNodeWithTag("DownloadTextField").performTextInput(url)
+
+        composeTestRule.onNodeWithTag("DownloadButton").performClick()
+
+        composeTestRule.onNodeWithTag("DownloadProgress").assertExists().assertIsDisplayed()
     }
 }
