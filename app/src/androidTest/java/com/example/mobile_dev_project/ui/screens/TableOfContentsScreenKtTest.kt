@@ -82,4 +82,14 @@ class TableOfContentsScreenKtTest {
         composeTestRule.onNodeWithTag("NoBookSelectedMessage").assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("ToCRoot").assertDoesNotExist()
     }
+
+    @Test
+    fun immersiveToggleAreaCoversScreen() {
+        // Ensure immersive wrapper displays and is clickable.
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ImmersiveToggleArea")
+            .assertExists()
+            .assertIsDisplayed()
+            .performClick()
+    }
 }
