@@ -30,6 +30,7 @@ class DownloadScreenKtTest {
 
     @Test
     fun allElementsAreDisplayed() {
+        // Main sections and components are present and visible.
         composeTestRule.onNodeWithTag("DownloadRoot").assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("DownloadTopSection").assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("DownloadBottomSection").assertExists().assertIsDisplayed()
@@ -42,6 +43,7 @@ class DownloadScreenKtTest {
 
     @Test
     fun downloadRootHasTwoChildren() {
+        // Layout structure: the root column contains exactly two main sections (top + bottom).
         composeTestRule
             .onNodeWithTag("DownloadRoot")
             .onChildren()
@@ -50,6 +52,7 @@ class DownloadScreenKtTest {
 
     @Test
     fun downloadTopSectionHasThreeChildren() {
+        // Layout structure: title + url input + help text.
         composeTestRule
             .onNodeWithTag("DownloadTopSection")
             .onChildren()
@@ -58,21 +61,22 @@ class DownloadScreenKtTest {
 
     @Test
     fun downloadBottomSectionHasThreeChildrenAfterPress() {
-        // Initially 2 children
+        // Precondition: bottom section initially has only the button + hint (no status yet).
         composeTestRule
             .onNodeWithTag("DownloadBottomSection")
             .onChildren()
             .assertCountEquals(2)
 
-        // Press Download
+        // Action: simulate user starting a download.
         composeTestRule.onNodeWithTag("DownloadButton").performClick()
 
-        // Now 3 children (Button + StatusMessage + Hint)
+        // Expectation: a status message appears, increasing children to 3.
         composeTestRule
             .onNodeWithTag("DownloadBottomSection")
             .onChildren()
             .assertCountEquals(3)
 
+        // The status message is visible to the user.
         composeTestRule.onNodeWithTag("DownloadStatusMessage").assertExists().assertIsDisplayed()
     }
 
@@ -80,8 +84,10 @@ class DownloadScreenKtTest {
     fun canEnterUrlInTextField() {
         val url = "https://example.com/book.html"
 
+        // User can type a URL into the input field.
         composeTestRule.onNodeWithTag("DownloadTextField").performTextInput(url)
 
+        // The typed value is rendered back to the user.
         composeTestRule.onNodeWithTag("DownloadTextField").assertIsDisplayed()
             .assertTextContains("https://example.com/book.html")
     }
@@ -90,10 +96,13 @@ class DownloadScreenKtTest {
     fun downloadButtonShowsProgress() {
         val url = "https://example.com/book.html"
 
+        // Provide a URL before clicking download.
         composeTestRule.onNodeWithTag("DownloadTextField").performTextInput(url)
 
+        // Start the download.
         composeTestRule.onNodeWithTag("DownloadButton").performClick()
 
+        // Visual feedback: progress indicator appears.
         composeTestRule.onNodeWithTag("DownloadProgress").assertExists().assertIsDisplayed()
     }
 
@@ -101,29 +110,33 @@ class DownloadScreenKtTest {
     fun textFieldDisabledWhileDownloading() {
         val url = "https://example.com/book.html"
 
+        // Provide a URL and start download.
         composeTestRule.onNodeWithTag("DownloadTextField").performTextInput(url)
-
         composeTestRule.onNodeWithTag("DownloadButton").performClick()
 
+        // Input should be disabled to prevent edits mid-download.
         composeTestRule.onNodeWithTag("DownloadTextField").assertIsNotEnabled()
     }
 
     @Test
     fun downloadButtonTextChangesWhenDownloading() {
+        // Idle state label confirms initial state.
         composeTestRule.onNodeWithTag("DownloadButton").assertTextContains("Download Book")
 
+        // Start download → label updates to in-progress.
         composeTestRule.onNodeWithTag("DownloadButton").performClick()
-
         composeTestRule.onNodeWithTag("DownloadButton").assertTextContains("Downloading…")
     }
 
     @Test
     fun progressNotVisibleInitially() {
+        // Loading spinner should not be visible before any interaction.
         composeTestRule.onNodeWithTag("DownloadProgress").assertDoesNotExist()
     }
 
     @Test
     fun statusMessageHiddenInitially() {
+        // Status text should not exist before starting a download.
         composeTestRule.onNodeWithTag("DownloadStatusMessage").assertDoesNotExist()
     }
 }
