@@ -48,7 +48,7 @@ import com.example.mobile_dev_project.ui.data.Book
 import java.time.LocalDateTime
 
 @Composable
-fun HomeScreen(bookViewModel: BookViewModel, navController: NavController, onToggleImmersive: () -> Unit) {
+fun HomeScreen(modifier: Modifier, bookViewModel: BookViewModel, navController: NavController, onToggleImmersive: () -> Unit) {
         Column(modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggleImmersive() }
@@ -195,6 +195,6 @@ fun HomeScreenPreview(){
     )
     val mockViewModel = BookViewModel(listOf(sampleBook))
     MobileDevProjectTheme {
-        HomeScreen(bookViewModel = mockViewModel, navController = rememberNavController(), onToggleImmersive = {})
+        HomeScreen(modifier = Modifier,bookViewModel = mockViewModel, navController = rememberNavController(), onToggleImmersive = {})
     }
 }

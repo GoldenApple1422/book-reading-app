@@ -1,11 +1,14 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.rememberNavController
@@ -20,11 +23,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDateTime
 
+@RunWith(AndroidJUnit4::class)
 class HomeScreenKtTest {
+
+  @get: Rule
   val composeTestRule = createComposeRule()
 
   @Before
-  fun setUpTest(){
+  fun setUp(){
    val sampleBook = Book(
     title = "Sample Book Title",
     bookImageRes = R.drawable.tempbookimage,
@@ -36,13 +42,19 @@ class HomeScreenKtTest {
    val mockViewModel = BookViewModel(listOf(sampleBook))
    composeTestRule.setContent{
      MobileDevProjectTheme {
-       HomeScreen(bookViewModel = mockViewModel, navController = rememberNavController(), onToggleImmersive = {})
+       HomeScreen(modifier = Modifier, bookViewModel = mockViewModel, navController = rememberNavController(), onToggleImmersive = {})
      }
    }
   }
 
   @Test
-   fun homeScreen() {}
+   fun homeScreen() {
+       composeTestRule.onNodeWithTag("homeScreenColumn")
+           .assertExists()
+           .assertIsDisplayed()
+           .onChildren()
+           .assertCountEquals(5)
+   }
 
   @Test
    fun bookShelfTitle() {}
