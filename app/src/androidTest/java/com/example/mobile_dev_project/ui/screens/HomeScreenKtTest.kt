@@ -117,7 +117,20 @@ class HomeScreenKtTest {
    }
 
   @Test
-   fun listLayout() {}
+   fun listLayoutDisplayTest() {
+      composeTestRule.onNodeWithTag("bookListColumn", useUnmergedTree = true)
+          .assertExists().assertIsDisplayed().onChildren().assertCountEquals(2)
+      composeTestRule.onNode(
+          hasTestTag("bookListCard") and
+                  hasParent(hasTestTag("bookListColumn")),
+          useUnmergedTree = true
+      ).assertExists().assertIsDisplayed()
+      composeTestRule.onNode(
+          hasTestTag("bookListSpacer") and
+                  hasParent(hasTestTag("bookListColumn")),
+          useUnmergedTree = true
+      ).assertExists()
+   }
 
   @Test
    fun bookCard() {}
