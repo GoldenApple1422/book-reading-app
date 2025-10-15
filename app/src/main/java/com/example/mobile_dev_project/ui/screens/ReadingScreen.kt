@@ -109,7 +109,6 @@ private fun BookTextSection (
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             bookViewModel.setCurrentChapter(page)
-            Log.d("Page change", "Page changed to $page")
         }
     }
 
