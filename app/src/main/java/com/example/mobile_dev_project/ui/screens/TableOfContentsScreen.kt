@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,18 +71,29 @@ fun TableOfContentsScreen(
 
     if (book == null) {
         Box(
-            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("ToCRootNoBook"),
+            contentAlignment = Alignment.Center
         ) {
-            Text(text = stringResource(R.string.no_book_selected))
+            Text(
+                text = stringResource(R.string.no_book_selected),
+                modifier = Modifier.testTag("NoBookSelectedMessage")
+            )
         }
         return
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .testTag("ToCRoot")
+    ) {
         Box(
             Modifier
                 .matchParentSize()
-                .clickable { onToggleImmersive() })
+                .clickable { onToggleImmersive() }
+                .testTag("ImmersiveToggleArea"))
 
         Column(
             Modifier
@@ -101,22 +113,27 @@ private fun ToCHeader(bookTitle: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = dimensionResource(R.dimen.spacing_small))
+            .testTag("ToCHeader")
     ) {
         Text(
             text = bookTitle,
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(
-                top = dimensionResource(R.dimen.spacing_small),
-                start = dimensionResource(R.dimen.spacing_xsmall)
-            )
+            modifier = Modifier
+                .padding(
+                    top = dimensionResource(R.dimen.spacing_small),
+                    start = dimensionResource(R.dimen.spacing_xsmall)
+                )
+                .testTag("ToCBookTitle")
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xsmall)),
-            modifier = Modifier.padding(
-                top = dimensionResource(R.dimen.spacing_small),
-                start = dimensionResource(R.dimen.spacing_xsmall)
-            )
+            modifier = Modifier
+                .padding(
+                    top = dimensionResource(R.dimen.spacing_small),
+                    start = dimensionResource(R.dimen.spacing_xsmall)
+                )
+                .testTag("ToCLabelRow")
         ) {
             Text(
                 text = stringResource(R.string.table_of_contents_label),
@@ -135,7 +152,8 @@ private fun ToCHeader(bookTitle: String) {
 @Composable
 private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
+        modifier = Modifier.testTag("ToCList")
     ) {
         itemsIndexed(chapters) { index, chapterTitle ->
             ToCListItem(
@@ -159,7 +177,8 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }) {
+            .clickable { onClick() }
+            .testTag("ToCListItem_$index")) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -167,16 +186,20 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
                     vertical = dimensionResource(R.dimen.spacing_medium),
                     horizontal = dimensionResource(R.dimen.spacing_large)
                 )
+                .testTag("ToCListItemContent_$index")
         ) {
             Text(
-                text = title, style = MaterialTheme.typography.titleMedium
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("ToCListItemTitle_$index")
             )/* TODO: Replace with snippet from actual chapter later */
             Text(
                 text = stringResource(R.string.chapter_text_placeholder),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("ToCListItemSnippet_$index")
             )
         }
     }
