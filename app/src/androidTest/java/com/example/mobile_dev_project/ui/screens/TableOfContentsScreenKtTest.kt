@@ -1,7 +1,10 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
@@ -40,6 +43,16 @@ class TableOfContentsScreenKtTest {
         }
     }
 
+    @Test
+    fun allElementsAreDisplayed() {
+        // Main sections and components are present and visible when book selected.
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCRoot").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("ToCHeader").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("ToCBookTitle").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("ToCLabelRow").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("ToCList").assertExists().assertIsDisplayed()
+    }
 
     @Test
 
