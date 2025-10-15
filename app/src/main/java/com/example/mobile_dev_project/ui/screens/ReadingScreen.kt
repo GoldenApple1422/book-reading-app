@@ -3,21 +3,16 @@ package com.example.mobile_dev_project.ui.screens
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.rememberScrollableState
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,27 +97,17 @@ private fun BookInfoBar (bookViewModel: BookViewModel) {
 private fun BookTextSection (
     bookViewModel: BookViewModel
 ) {
-    Column (
+    // https://developer.android.com/develop/ui/compose/layouts/pager
+    val pagerState = rememberPagerState(pageCount = {
+        bookViewModel.displayedBook?.sampleChapters?.size ?: 0
+    })
+    HorizontalPager(
+        state = pagerState,
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            // TODO: FIND A BETTER WAY TO DO THIS
-            // https://developer.android.com/develop/ui/compose/touch-input/pointer-input/scroll
-            .scrollable(
-                orientation = Orientation.Horizontal,
-                state = rememberScrollableState { delta ->
-                    // Added the threshold so the scrolling is less sensitive
-                    val threshold = 25f
-                    // If the user scrolls to the right, go back a chapter
-                    if(delta - threshold > 0f) {
-                        bookViewModel.previousChapter()
-                    } else if (delta + threshold < 0f) {
-                        bookViewModel.nextChapter()
-                    }
-                    delta
-                }
-            )
-    ) {
+    ) { page ->
+        bookViewModel.setCurrentChapter(page)
         Text (
             textAlign = TextAlign.Justify,
             text = stringResource(R.string.chapter_text_placeholder),
