@@ -1,7 +1,9 @@
 package com.example.mobile_dev_project.ui.screens
 
-import org.junit.Assert.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Before
 import org.junit.Rule
@@ -20,4 +22,15 @@ class DownloadScreenKtTest {
         }
     }
 
+    @Test
+    fun allElementsAreDisplayed() {
+        composeTestRule.onNodeWithTag("DownloadRoot").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DownloadTopSection").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DownloadBottomSection").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DownloadTitle").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DownloadTextField").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DownloadHelpText").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DownloadButton").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DownloadHintText").assertExists().assertIsDisplayed()
+    }
 }
