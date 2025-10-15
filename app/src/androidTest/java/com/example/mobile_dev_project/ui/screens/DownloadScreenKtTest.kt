@@ -107,4 +107,14 @@ class DownloadScreenKtTest {
 
         composeTestRule.onNodeWithTag("DownloadTextField").assertIsNotEnabled()
     }
+
+    @Test
+    fun downloadButtonTextChangesWhenDownloading() {
+        composeTestRule.onNodeWithTag("DownloadButton").assertTextContains("Download Book")
+
+        composeTestRule.onNodeWithTag("DownloadButton").performClick()
+
+        composeTestRule.onNodeWithTag("DownloadButton").assertTextContains("Downloading…")
+    }
+
 }
