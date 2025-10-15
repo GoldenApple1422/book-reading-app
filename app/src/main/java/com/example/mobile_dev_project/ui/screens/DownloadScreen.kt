@@ -45,7 +45,6 @@ fun DownloadScreen(modifier: Modifier = Modifier) {
     var url by rememberSaveable { mutableStateOf("") }
     var isDownloading by rememberSaveable { mutableStateOf(false) }
     var statusMessage by rememberSaveable { mutableStateOf<String?>(null) }
-    val coroutineScope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier
@@ -78,19 +77,11 @@ fun DownloadScreen(modifier: Modifier = Modifier) {
                 url = url,
                 isDownloading = isDownloading,
                 onDownload = {
-                    // Simulate download
-
-                    // Simulated async delay
-                    // We will replace with actual ViewModel
-                    // Coroutines source: https://developer.android.com/kotlin/coroutines
-                    /* TODO: Implement actual downloading functionality */
-                    coroutineScope.launch {
-                        isDownloading = true
-                        statusMessage = null
-                        delay(1500)
-                        isDownloading = false
+                    isDownloading = !isDownloading
+                    if (statusMessage.isNullOrEmpty()) {
                         statusMessage = "Book downloaded successfully!"
-                        /* TODO: Change to string resource when download is implemented */
+                    } else {
+                        statusMessage = null
                     }
                 }
             )
