@@ -51,14 +51,15 @@ fun DownloadScreen() {
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = dimensionResource(R.dimen.spacing_large))
-            .padding(top = dimensionResource(R.dimen.spacing_xlarge)),
+            .padding(top = dimensionResource(R.dimen.spacing_xlarge))
+            .testTag("DownloadRoot"),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().testTag("DownloadTopSection")
         ) {
             DownloadTitle()
             DownloadUrlInput(url, isDownloading) { url = it }
@@ -71,6 +72,7 @@ fun DownloadScreen() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = dimensionResource(R.dimen.spacing_large))
+                .testTag("DownloadBottomSection")
         ) {
             DownloadActionButton(
                 url = url,
@@ -152,7 +154,8 @@ private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = dimensionResource(R.dimen.spacing_small)),
+                .padding(vertical = dimensionResource(R.dimen.spacing_small))
+                .testTag("DownloadButtonRow"),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -162,7 +165,8 @@ private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload
                     strokeWidth = dimensionResource(R.dimen.loading_indicator_stroke),
                     modifier = Modifier
                         .size(dimensionResource(R.dimen.loading_indicator_size))
-                        .padding(dimensionResource(R.dimen.spacing_xsmall)),
+                        .padding(dimensionResource(R.dimen.spacing_xsmall))
+                        .testTag("DownloadProgress"),
                 )
                 Text(stringResource(R.string.downloading))
             } else {
