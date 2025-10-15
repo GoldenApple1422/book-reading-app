@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -97,23 +100,36 @@ private fun BookInfoBar (bookViewModel: BookViewModel) {
 private fun BookTextSection (
     bookViewModel: BookViewModel
 ) {
-    // https://developer.android.com/develop/ui/compose/layouts/pager
+    // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
     val pagerState = rememberPagerState(pageCount = {
         bookViewModel.displayedBook?.sampleChapters?.size ?: 0
     })
+
+    // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            bookViewModel.setCurrentChapter(page)
+            Log.d("Page change", "Page changed to $page")
+        }
+    }
+
+    // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
     HorizontalPager(
         state = pagerState,
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-    ) { page ->
-        bookViewModel.setCurrentChapter(page)
-        Text (
-            textAlign = TextAlign.Justify,
-            text = stringResource(R.string.chapter_text_placeholder),
-            style = MaterialTheme.typography.bodyLarge,
+    ) {
+        Column(
             modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(dimensionResource(R.dimen.spacing_medium))
-        )
+        ) {
+            Text (
+                textAlign = TextAlign.Justify,
+                text = stringResource(R.string.chapter_text_placeholder),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
 }
