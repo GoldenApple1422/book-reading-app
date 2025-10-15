@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -50,9 +51,11 @@ class HomeScreenKtTest {
 
   @Test
    fun homeScreenDisplayTest() {
-       composeTestRule.onNodeWithTag("homeScreenColumn")
+       composeTestRule.onNodeWithTag("homeScreenColumn", useUnmergedTree = true)
            .assertExists()
            .assertIsDisplayed()
+           .onChildren()
+           .assertCountEquals(5)
 
       composeTestRule.onNode(
           hasTestTag("homeTitleText") and
@@ -97,7 +100,21 @@ class HomeScreenKtTest {
    }
 
   @Test
-   fun bookShelfTitle() {}
+   fun bookShelfTitleDisplayTest() {
+       composeTestRule.onNodeWithTag("bookShelfTitleRow", useUnmergedTree = true)
+           .assertExists().assertIsDisplayed().onChildren().assertCountEquals(2)
+      composeTestRule.onNode(
+          hasTestTag("bookShelfTitleText") and
+                  hasParent(hasTestTag("bookShelfTitleRow")),
+          useUnmergedTree = true
+      ).assertExists().assertIsDisplayed().assertTextContains("Your Books")
+
+      composeTestRule.onNode(
+          hasTestTag("bookShelfArrowIcon") and
+                  hasParent(hasTestTag("bookShelfTitleRow")),
+          useUnmergedTree = true
+      ).assertExists().assertIsDisplayed()
+   }
 
   @Test
    fun listLayout() {}
