@@ -75,4 +75,11 @@ class TableOfContentsScreenKtTest {
             .assertIsDisplayed()
             .performClick()
     }
+
+    @Test
+    fun noBookSelectedMessageDisplayedWhenNull() {
+        // Ensure ToCRoot is not displayed if no book is selected and warning shows.
+        composeTestRule.onNodeWithTag("NoBookSelectedMessage").assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("ToCRoot").assertDoesNotExist()
+    }
 }
