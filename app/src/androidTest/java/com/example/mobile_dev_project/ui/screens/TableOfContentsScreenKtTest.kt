@@ -2,8 +2,10 @@ package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.data.Book
@@ -55,6 +57,13 @@ class TableOfContentsScreenKtTest {
     }
 
     @Test
+    fun tocListHasFiveChildren() {
+        // Layout structure: the ToC list contains  all of the book's chanpters.
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCList")
+            .onChildren()
+            .assertCountEquals(5)
+    }
 
     }
 }
