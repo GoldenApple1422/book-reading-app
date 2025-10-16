@@ -16,7 +16,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,8 +28,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @Composable
 @Preview(showBackground = true, widthDp = 400)
@@ -40,6 +37,11 @@ fun DownloadScreenPreview() {
     }
 }
 
+/**
+ * The Download Screen for the Readroid App.
+ *
+ * @param modifier The modifier used for instrumentation testing.
+ */
 @Composable
 fun DownloadScreen(modifier: Modifier = Modifier) {
     var url by rememberSaveable { mutableStateOf("") }
@@ -58,7 +60,9 @@ fun DownloadScreen(modifier: Modifier = Modifier) {
         Column(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().testTag("DownloadTopSection")
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("DownloadTopSection")
         ) {
             DownloadTitle()
             DownloadUrlInput(url, isDownloading) { url = it }
@@ -91,6 +95,10 @@ fun DownloadScreen(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * The Title section for the Download Screen.
+ * Includes a Text composable with the page title.
+ */
 @Composable
 private fun DownloadTitle() {
     Text(
@@ -102,6 +110,13 @@ private fun DownloadTitle() {
     )
 }
 
+/**
+ * The TextField input for the Download Screen.
+ *
+ * @param url The URL state value.
+ * @param isDownloading Boolean that indicates if currently in progress.
+ * @param onUrlChange Callback that updates url when user inputs text.
+ */
 @Composable
 private fun DownloadUrlInput(url: String, isDownloading: Boolean, onUrlChange: (String) -> Unit) {
     TextField(
@@ -121,6 +136,9 @@ private fun DownloadUrlInput(url: String, isDownloading: Boolean, onUrlChange: (
     )
 }
 
+/**
+ * Help text that provides the user information on what to do.
+ */
 @Composable
 private fun DownloadHelpText() {
     Text(
@@ -133,6 +151,13 @@ private fun DownloadHelpText() {
     )
 }
 
+/**
+ * The download button for the Download Screen.
+ *
+ * @param url The stateful URL to download from.
+ * @param isDownloading Boolean state value used for deciding when to display progress indicator.
+ * @param onDownload Callback that processes the download of the HTML book.
+ */
 @Composable
 private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload: () -> Unit) {
     Button(
@@ -167,6 +192,11 @@ private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload
     }
 }
 
+/**
+ * Status message that gives the user feedback about the status of their download.
+ *
+ * @param statusMessage The status message to display.
+ */
 @Composable
 private fun DownloadStatusMessage(statusMessage: String?) {
     // Scope function source: https://kotlinlang.org/docs/scope-functions.html#let
@@ -180,6 +210,9 @@ private fun DownloadStatusMessage(statusMessage: String?) {
     }
 }
 
+/**
+ * Hint text that tells the user the formats of books they can download.
+ */
 @Composable
 private fun DownloadHintText() {
     Text(
