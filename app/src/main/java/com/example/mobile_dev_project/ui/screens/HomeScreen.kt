@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.ui.screens
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,18 +53,30 @@ fun HomeScreen(modifier: Modifier, bookViewModel: BookViewModel, navController: 
         Column(modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggleImmersive() }
+            .padding(horizontal = dimensionResource(R.dimen.spacing_small))
             .testTag("homeScreenColumn"),
             horizontalAlignment = Alignment.CenterHorizontally
         ){
+            Image(
+                painter = painterResource(R.drawable.croppedlogo),
+                contentDescription = stringResource(R.string.logo),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(dimensionResource(R.dimen.logo_size))
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .border(dimensionResource(R.dimen.logo_border), MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraLarge)
+            )
             Text(
                 text = stringResource(R.string.home),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.testTag("homeTitleText")
+                modifier = Modifier
+                    .padding(vertical = dimensionResource(R.dimen.spacing_small))
+                    .testTag("homeTitleText")
                 )
             Text(
                 text = stringResource(R.string.app_information),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.testTag("appInformationText")
@@ -85,7 +98,9 @@ fun HomeScreen(modifier: Modifier, bookViewModel: BookViewModel, navController: 
 fun BookShelfTitle(){
     Row  (
         modifier = Modifier
-            .padding(dimensionResource(R.dimen.spacing_large))
+            .padding(
+                horizontal = dimensionResource(R.dimen.spacing_large),
+                vertical = dimensionResource(R.dimen.spacing_small))
             .fillMaxWidth()
             .testTag("bookShelfTitleRow"),
         verticalAlignment = Alignment.CenterVertically){

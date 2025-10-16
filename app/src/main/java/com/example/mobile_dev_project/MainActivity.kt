@@ -146,15 +146,6 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                             horizontalArrangement = Arrangement.SpaceEvenly,
 
                         ) {
-                            Image(
-                            painter = painterResource(R.drawable.croppedlogo),
-                            contentDescription = stringResource(R.string.logo),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(dimensionResource(R.dimen.logo_size))
-                                .clip(MaterialTheme.shapes.extraLarge)
-                                .border(dimensionResource(R.dimen.logo_border), MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraLarge)
-                            )
                             Text(
                                 text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
