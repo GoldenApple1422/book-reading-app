@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,35 +62,38 @@ fun SearchScreen(
 }
 
 @Composable
-private fun Header(bookViewModel: BookViewModel) {
+fun Header(bookViewModel: BookViewModel) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("headerRow"),
         horizontalArrangement = Arrangement.Center
     ) {
         Text(
             text = stringResource(R.string.search_title, bookViewModel.getDisplayedBookTitle() ?: ""),
             style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("headerText")
         )
     }
 }
 
 @Composable
-private fun SearchBar(
+fun SearchBar(
     bookViewModel: BookViewModel,
     onSearch: (String) -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("searchBarColumn"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = stringResource(R.string.search_subtitle),
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.testTag("searchSubtitleText")
         )
         // Taken from assignment 2
         OutlinedTextField(
+            modifier = Modifier.testTag("searchTextField"),
             value = bookViewModel.searchText,
             onValueChange = { bookViewModel.searchText = it },
             label = { Text(text = stringResource(R.string.search_label)) },
@@ -97,17 +101,19 @@ private fun SearchBar(
             trailingIcon = {
                 if(bookViewModel.searchText != "") {
                     // https://kotlinlang.org/api/compose-multiplatform/material3/androidx.compose.material3/-icon-button.html
-                    IconButton(onClick = { bookViewModel.searchText = "" }) {
+                    IconButton(onClick = { bookViewModel.searchText = "" }, modifier = Modifier.testTag("searchClearIconButton")) {
                         Icon(
                             imageVector = Icons.Filled.Clear,
-                            contentDescription = stringResource(R.string.clear)
+                            contentDescription = stringResource(R.string.clear),
+                            modifier = Modifier.testTag("searchClearIcon")
                         )
                     }
                 }
             }
         )
-        Button(onClick = { onSearch(bookViewModel.searchText) }) {
+        Button(onClick = { onSearch(bookViewModel.searchText) }, modifier = Modifier.testTag("searchButton")) {
             Text(
+                modifier = Modifier.testTag("searchButtonText"),
                 text = stringResource(R.string.search_button),
                 style = MaterialTheme.typography.bodyLarge
             )
