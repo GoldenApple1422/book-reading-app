@@ -85,6 +85,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 
 
@@ -251,6 +252,7 @@ fun BottomNavigationBar(navController: NavHostController) {
                 },
                 icon = { Icon(imageVector = navItem.image, contentDescription = navItem.title) },
                 label = { Text(text = navItem.title) },
+                modifier = Modifier.testTag(navItem.testTag)
             )
         }
     }
@@ -271,7 +273,9 @@ fun NavigationRailComponent(navController: NavHostController) {
                     }
                 },
                 icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                label = { Text(text = navItem.title) })
+                label = { Text(text = navItem.title) },
+                modifier = Modifier.testTag(navItem.testTag)
+            )
         }
     }
 }
@@ -299,7 +303,9 @@ fun PermanentNavigationDrawerComponent(
                                 }
                             },
                             icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                            label = { Text(text = navItem.title) })
+                            label = { Text(text = navItem.title) },
+                            modifier = Modifier.testTag(navItem.testTag)
+                        )
                     }
                 }
             }

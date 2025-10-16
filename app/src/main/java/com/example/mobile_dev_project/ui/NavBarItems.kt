@@ -6,7 +6,7 @@ import androidx.compose.material.icons.filled.ShoppingCart
 
 object NavBarItems {
     val BarItems = listOf(
-        BarItem("Home", Icons.Default.Home, NavRoutes.Home.route),
-        BarItem("Download", Icons.Default.ShoppingCart, NavRoutes.Download.route)
+        BarItem("Home", Icons.Default.Home, NavRoutes.Home.route, "Home"),
+        BarItem("Download", Icons.Default.ShoppingCart, NavRoutes.Download.route, "Download")
     )
 }
