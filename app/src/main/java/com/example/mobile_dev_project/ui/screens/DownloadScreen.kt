@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -40,24 +41,24 @@ fun DownloadScreenPreview() {
 }
 
 @Composable
-fun DownloadScreen() {
+fun DownloadScreen(modifier: Modifier = Modifier) {
     var url by rememberSaveable { mutableStateOf("") }
     var isDownloading by rememberSaveable { mutableStateOf(false) }
     var statusMessage by rememberSaveable { mutableStateOf<String?>(null) }
-    val coroutineScope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = dimensionResource(R.dimen.spacing_large))
-            .padding(top = dimensionResource(R.dimen.spacing_xlarge)),
+            .padding(top = dimensionResource(R.dimen.spacing_xlarge))
+            .testTag("DownloadRoot"),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().testTag("DownloadTopSection")
         ) {
             DownloadTitle()
             DownloadUrlInput(url, isDownloading) { url = it }
@@ -70,24 +71,17 @@ fun DownloadScreen() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = dimensionResource(R.dimen.spacing_large))
+                .testTag("DownloadBottomSection")
         ) {
             DownloadActionButton(
                 url = url,
                 isDownloading = isDownloading,
                 onDownload = {
-                    // Simulate download
-
-                    // Simulated async delay
-                    // We will replace with actual ViewModel
-                    // Coroutines source: https://developer.android.com/kotlin/coroutines
-                    /* TODO: Implement actual downloading functionality */
-                    coroutineScope.launch {
-                        isDownloading = true
-                        statusMessage = null
-                        delay(1500)
-                        isDownloading = false
+                    isDownloading = !isDownloading
+                    if (statusMessage.isNullOrEmpty()) {
                         statusMessage = "Book downloaded successfully!"
-                        /* TODO: Change to string resource when download is implemented */
+                    } else {
+                        statusMessage = null
                     }
                 }
             )
@@ -102,7 +96,9 @@ private fun DownloadTitle() {
     Text(
         text = stringResource(R.string.download_a_new_book_title),
         style = MaterialTheme.typography.headlineMedium,
-        modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large)),
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_large))
+            .testTag("DownloadTitle"),
     )
 }
 
@@ -119,7 +115,9 @@ private fun DownloadUrlInput(url: String, isDownloading: Boolean, onUrlChange: (
             disabledIndicatorColor = Color.Transparent
         ),
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("DownloadTextField")
     )
 }
 
@@ -129,7 +127,9 @@ private fun DownloadHelpText() {
         text = stringResource(R.string.download_screen_help_text),
         style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("DownloadHelpText")
     )
 }
 
@@ -137,13 +137,16 @@ private fun DownloadHelpText() {
 private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload: () -> Unit) {
     Button(
         onClick = onDownload,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("DownloadButton"),
         shape = MaterialTheme.shapes.medium
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = dimensionResource(R.dimen.spacing_small)),
+                .padding(vertical = dimensionResource(R.dimen.spacing_small))
+                .testTag("DownloadButtonRow"),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -153,7 +156,8 @@ private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload
                     strokeWidth = dimensionResource(R.dimen.loading_indicator_stroke),
                     modifier = Modifier
                         .size(dimensionResource(R.dimen.loading_indicator_size))
-                        .padding(dimensionResource(R.dimen.spacing_xsmall)),
+                        .padding(dimensionResource(R.dimen.spacing_xsmall))
+                        .testTag("DownloadProgress"),
                 )
                 Text(stringResource(R.string.downloading))
             } else {
@@ -170,7 +174,8 @@ private fun DownloadStatusMessage(statusMessage: String?) {
         Text(
             text = it, style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.primary
-            ), textAlign = TextAlign.Center
+            ), textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("DownloadStatusMessage")
         )
     }
 }
@@ -182,6 +187,7 @@ private fun DownloadHintText() {
         style = MaterialTheme.typography.labelMedium.copy(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         ),
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
+        modifier = Modifier.testTag("DownloadHintText")
     )
 }

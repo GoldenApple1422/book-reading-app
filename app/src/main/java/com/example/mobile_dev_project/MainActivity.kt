@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -289,7 +290,7 @@ fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
     val window = activity?.window
     val controller = window?.let { WindowCompat.getInsetsController(it, view) }
 
-    var isImmersive by remember { mutableStateOf(false) }
+    var isImmersive by rememberSaveable { mutableStateOf(false) }
 
     val toggleImmersive = {
         if (isImmersive) {
