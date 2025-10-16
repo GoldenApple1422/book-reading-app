@@ -74,6 +74,7 @@ fun HomeScreen(
                     MaterialTheme.colorScheme.primary,
                     MaterialTheme.shapes.extraLarge
                 )
+                .testTag("applicationLogo")
         )
         Text(
             text = stringResource(R.string.home),
