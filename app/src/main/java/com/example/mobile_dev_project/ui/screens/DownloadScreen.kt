@@ -105,9 +105,9 @@ private fun DownloadTitle() {
 /**
  * The TextField input for the Download Screen.
  *
- * @param url The URL state value.
- * @param isDownloading Boolean that indicates if currently in progress.
- * @param onUrlChange Callback that updates url when user inputs text.
+ * @param url The [String] URL state value.
+ * @param isDownloading [Boolean] that indicates if currently in progress.
+ * @param onUrlChange Callback that updates URL when user inputs text.
  */
 @Composable
 private fun DownloadUrlInput(url: String, isDownloading: Boolean, onUrlChange: (String) -> Unit) {
@@ -146,8 +146,8 @@ private fun DownloadHelpText() {
 /**
  * The download button for the Download Screen.
  *
- * @param url The stateful URL to download from.
- * @param isDownloading Boolean state value used for deciding when to display progress indicator.
+ * @param url The stateful [String] URL to download from.
+ * @param isDownloading [Boolean] state value used for deciding when to display progress indicator.
  * @param onDownload Callback that processes the download of the HTML book.
  */
 @Composable
@@ -187,7 +187,7 @@ private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload
 /**
  * Status message that gives the user feedback about the status of their download.
  *
- * @param statusMessage The status message to display.
+ * @param statusMessage The [String] status message to display, can be null.
  */
 @Composable
 private fun DownloadStatusMessage(statusMessage: String?) {
