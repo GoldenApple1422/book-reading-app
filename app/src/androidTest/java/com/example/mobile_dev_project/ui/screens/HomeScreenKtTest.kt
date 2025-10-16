@@ -59,7 +59,13 @@ class HomeScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
             .onChildren()
-            .assertCountEquals(5)
+            .assertCountEquals(6)
+
+        composeTestRule.onNode(
+            hasTestTag("applicationLogo") and
+                    hasParent(hasTestTag("homeScreenColumn")),
+            useUnmergedTree = true
+        ).assertExists().assertIsDisplayed()
 
         composeTestRule.onNode(
             hasTestTag("homeTitleText") and
