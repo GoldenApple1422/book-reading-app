@@ -2,9 +2,9 @@
 
 ## Collaborators
 
-**Tin Tran
-Abdullah Mian
-Talon Dunbar**
+- Tin Tran
+- Abdullah Mian
+- Talon Dunbar
 
 
 
