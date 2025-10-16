@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
@@ -43,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -117,7 +117,8 @@ fun AdaptiveAppPreview() {
     }
 }
 
-
+// Adaptive Navigation source:
+// Carlton Davis: https://gitlab.com/crdavis/adaptivenavigationegcode
 @Composable
 @ExperimentalMaterial3Api
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
@@ -168,12 +169,12 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                 }, actions = {
                     // Search button only appears on reading screen
                     if (currentRoute == NavRoutes.Reading.route) {
-                        Button ( onClick = { navController.navigate(NavRoutes.Search.route) }) {
+                        Button(onClick = { navController.navigate(NavRoutes.Search.route) }) {
                             Text(
                                 text = stringResource(R.string.search),
                                 style = MaterialTheme.typography.titleSmall
                             )
-                            Icon (
+                            Icon(
                                 // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
                                 imageVector = Icons.Filled.Search,
                                 contentDescription = stringResource(R.string.search_icon),
@@ -236,11 +237,18 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
     NavigationBar {
         NavBarItems.BarItems.forEach { navItem ->
             NavigationBarItem(
-                selected = navController.currentDestination?.route == navItem.route,
-                onClick = { navController.navigate(navItem.route) },
+                selected = currentRoute == navItem.route,
+                onClick = {
+                    if (currentRoute != navItem.route) {
+                        navController.navigate(navItem.route)
+                    }
+                },
                 icon = { Icon(imageVector = navItem.image, contentDescription = navItem.title) },
                 label = { Text(text = navItem.title) },
             )
@@ -250,11 +258,18 @@ fun BottomNavigationBar(navController: NavHostController) {
 
 @Composable
 fun NavigationRailComponent(navController: NavHostController) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
     NavigationRail {
         NavBarItems.BarItems.forEach { navItem ->
             NavigationRailItem(
-                selected = navController.currentDestination?.route == navItem.route,
-                onClick = { navController.navigate(navItem.route) },
+                selected = currentRoute == navItem.route,
+                onClick = {
+                    if (currentRoute != navItem.route) {
+                        navController.navigate(navItem.route)
+                    }
+                },
                 icon = { Icon(navItem.image, contentDescription = navItem.title) },
                 label = { Text(text = navItem.title) })
         }
@@ -265,15 +280,24 @@ fun NavigationRailComponent(navController: NavHostController) {
 fun PermanentNavigationDrawerComponent(
     navController: NavHostController, bookViewModel: BookViewModel, content: @Composable () -> Unit
 ) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
     PermanentNavigationDrawer(
         drawerContent = {
-            PermanentDrawerSheet {
+            PermanentDrawerSheet(
+                modifier = Modifier.width(dimensionResource(R.dimen.sidebar_size))
+            ) {
                 Column {
                     Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
                     NavBarItems.BarItems.forEach { navItem ->
                         NavigationDrawerItem(
-                            selected = navController.currentDestination?.route == navItem.route,
-                            onClick = { navController.navigate(navItem.route) },
+                            selected = currentRoute == navItem.route,
+                            onClick = {
+                                if (currentRoute != navItem.route) {
+                                    navController.navigate(navItem.route)
+                                }
+                            },
                             icon = { Icon(navItem.image, contentDescription = navItem.title) },
                             label = { Text(text = navItem.title) })
                     }
@@ -336,7 +360,12 @@ private fun NavHostContainer(
             navController = navController, startDestination = NavRoutes.Home.route
         ) {
             composable(NavRoutes.Home.route) {
-                HomeScreen(modifier = Modifier, bookViewModel, navController, onToggleImmersive = toggleImmersive)
+                HomeScreen(
+                    modifier = Modifier,
+                    bookViewModel,
+                    navController,
+                    onToggleImmersive = toggleImmersive
+                )
             }
             composable(NavRoutes.Download.route) { DownloadScreen() }
             composable(NavRoutes.Search.route) {
