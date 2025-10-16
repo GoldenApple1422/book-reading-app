@@ -102,4 +102,14 @@ class TableOfContentsScreenKtTest {
             .assertIsDisplayed()
             .assertTextContains(sampleBook.title)
     }
+
+    @Test
+    fun headerHasTwoChildren() {
+        // Layout structure: book title + screen label row
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCHeader")
+            .onChildren()
+            .assertCountEquals(2)
+    }
+
 }
