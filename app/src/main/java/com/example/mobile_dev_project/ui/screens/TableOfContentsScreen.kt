@@ -102,7 +102,7 @@ fun TableOfContentsScreen(
                 .testTag("ToCColumn")
         ) {
             ToCHeader(book.title)
-            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)).testTag("ToCSpacer"))
             ToCList(chapters = book.sampleChapters, onChapterSelected = onChapterSelected)
         }
     }

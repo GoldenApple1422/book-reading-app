@@ -104,6 +104,24 @@ class TableOfContentsScreenKtTest {
     }
 
     @Test
+    fun rootHasTwoChildren() {
+        // Layout structure: immersive toggle area + main column
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCRoot")
+            .onChildren()
+            .assertCountEquals(2)
+    }
+
+    @Test
+    fun columnHasThreeChildren() {
+        // Layout structure: header + spacer + list
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCColumn")
+            .onChildren()
+            .assertCountEquals(3)
+    }
+
+    @Test
     fun headerHasTwoChildren() {
         // Layout structure: book title + screen label row
         mockViewModel.setDisplayedBook(sampleBook.title)
@@ -112,4 +130,12 @@ class TableOfContentsScreenKtTest {
             .assertCountEquals(2)
     }
 
+    @Test
+    fun labelRowHasTwoChildren() {
+        // Layout structure: label + icon
+        mockViewModel.setDisplayedBook(sampleBook.title)
+        composeTestRule.onNodeWithTag("ToCLabelRow")
+            .onChildren()
+            .assertCountEquals(2)
+    }
 }
