@@ -55,4 +55,6 @@
     <!-- Image Descriptions -->
     <string name="navigate_forward">Navigate forward</string>
     <string name="navigate_back">Navigate back</string>
+    <string name="cover">Cover</string>
+    <string name="logo">Logo</string>
 </resources>

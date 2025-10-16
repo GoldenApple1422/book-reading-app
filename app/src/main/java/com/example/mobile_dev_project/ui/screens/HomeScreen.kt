@@ -144,7 +144,7 @@ fun BookCard(onCardClick: () -> Unit, book: Book){
 @Composable
 fun CardImage(book: Book){
     Image(
-        painter = painterResource(book.bookImageRes), contentDescription = "Cover",
+        painter = painterResource(book.bookImageRes), contentDescription = stringResource(R.string.cover),
         modifier = Modifier
             .size(dimensionResource(R.dimen.image_size_medium))
             .clip(MaterialTheme.shapes.small)
