@@ -55,6 +55,7 @@ class HomeScreenKtTest {
 
     @Test
     fun homeScreenDisplayTest() {
+        //Testing if all elements of the main column are present, with the correct parent
         composeTestRule.onNodeWithTag("homeScreenColumn", useUnmergedTree = true)
             .assertExists()
             .assertIsDisplayed()
@@ -99,6 +100,7 @@ class HomeScreenKtTest {
 
     @Test
     fun homeScreenTextValueTest() {
+        //Testing the text values for the main column
         composeTestRule.onNodeWithTag("homeTitleText", useUnmergedTree = true)
             .assertExists().assertIsDisplayed()
             .assertTextContains("Home")
@@ -113,6 +115,7 @@ class HomeScreenKtTest {
 
     @Test
     fun bookShelfTitleDisplayTest() {
+        //Testing the bookshelf title and icon
         composeTestRule.onNodeWithTag("bookShelfTitleRow", useUnmergedTree = true)
             .assertExists().assertIsDisplayed().onChildren().assertCountEquals(2)
         composeTestRule.onNode(
@@ -130,6 +133,7 @@ class HomeScreenKtTest {
 
     @Test
     fun listLayoutDisplayTest() {
+        //Testing the list layout and its children
         composeTestRule.onNodeWithTag("bookListColumn", useUnmergedTree = true)
             .assertExists().assertIsDisplayed().onChildren().assertCountEquals(2)
         composeTestRule.onNode(
@@ -146,6 +150,7 @@ class HomeScreenKtTest {
 
     @Test
     fun bookCardDisplayTest() {
+        //Testing the single book card
         composeTestRule.onNodeWithTag("bookListCard", useUnmergedTree = true)
             .assertExists().assertIsDisplayed().onChildren().assertCountEquals(1)
 
@@ -170,6 +175,7 @@ class HomeScreenKtTest {
 
     @Test
     fun cardInformation() {
+        //Testing for the book title, chapter info, last access info
         composeTestRule.onNode(
             hasTestTag("bookCardInformationColumn") and
                     hasParent(hasTestTag("bookCardRow")),

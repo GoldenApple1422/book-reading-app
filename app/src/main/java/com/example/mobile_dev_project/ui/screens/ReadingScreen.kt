@@ -1,7 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
 import android.annotation.SuppressLint
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,39 +32,20 @@ import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
+/**
+ * The Reading Screen that enables the user to read their book.
+ *
+ * @param bookViewModel The [BookViewModel] the manages the state values.
+ * @param onToggleImmersive The callback that enables toggling immersive mode.
+ * @param modifier Used for instrumentation testing.
+ */
 @Composable
-fun ReadingScreenPreview() {
-    // Mock data for preview
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-            ReadingScreen(
-                bookViewModel = mockViewModel,
-                onToggleImmersive = { /* Callback stub for preview */ },
-                modifier = Modifier
-        )
-    }
-}
-
-@Composable
-fun ReadingScreen (
+fun ReadingScreen(
     bookViewModel: BookViewModel,
     onToggleImmersive: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column (
+    Column(
         modifier = Modifier
             .clickable { onToggleImmersive() }
             .fillMaxSize()
@@ -76,9 +56,14 @@ fun ReadingScreen (
     }
 }
 
+/**
+ * Information about the user's current position in the book
+ *
+ * @param bookViewModel The [BookViewModel] used to get the reading state.
+ */
 @Composable
-fun BookInfoBar (bookViewModel: BookViewModel) {
-    Row (
+fun BookInfoBar(bookViewModel: BookViewModel) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             // https://stackoverflow.com/questions/68592618/how-to-add-border-on-bottom-only-in-jetpack-compose
@@ -90,12 +75,12 @@ fun BookInfoBar (bookViewModel: BookViewModel) {
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text (
+        Text(
             modifier = Modifier.testTag("bookTitle"),
             text = bookViewModel.getDisplayedBookTitle() ?: stringResource(R.string.no_book_found),
             style = MaterialTheme.typography.titleMedium
         )
-        Text (
+        Text(
             modifier = Modifier.testTag("bookChapter"),
             text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
             style = MaterialTheme.typography.titleMedium
@@ -103,8 +88,13 @@ fun BookInfoBar (bookViewModel: BookViewModel) {
     }
 }
 
+/**
+ * The text of the current chapter with vertical and horizontal scrolling.
+ *
+ * @param bookViewModel The [BookViewModel] used to get the current reading state.
+ */
 @Composable
-fun BookTextSection (
+fun BookTextSection(
     bookViewModel: BookViewModel
 ) {
     // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
@@ -133,7 +123,7 @@ fun BookTextSection (
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
-            Text (
+            Text(
                 modifier = Modifier.testTag("bookText"),
                 textAlign = TextAlign.Justify,
                 text = stringResource(R.string.chapter_text_placeholder),
@@ -142,3 +132,33 @@ fun BookTextSection (
         }
     }
 }
+
+/**
+ * Preview function for displaying the [ReadingScreen]
+ */
+@SuppressLint("ViewModelConstructorInComposable")
+@Preview(showBackground = true, widthDp = 400)
+@Composable
+fun ReadingScreenPreview() {
+    // Mock data for preview
+    val sampleBook = Book(
+        title = "Sample Book Title",
+        bookImageRes = R.drawable.tempbookimage,
+        sampleChapters = listOf(
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+        ),
+        lastAccessedAt = LocalDateTime.now()
+    )
+
+    val mockViewModel = BookViewModel(listOf(sampleBook))
+    mockViewModel.setDisplayedBook("Sample Book Title")
+
+    MobileDevProjectTheme {
+        ReadingScreen(
+            bookViewModel = mockViewModel,
+            onToggleImmersive = { /* Callback stub for preview */ },
+            modifier = Modifier
+        )
+    }
+}
+

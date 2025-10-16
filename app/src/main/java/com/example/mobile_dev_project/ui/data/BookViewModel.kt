@@ -9,7 +9,14 @@ import androidx.lifecycle.ViewModel
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+/**
+ * View model to handle states
+ * @param baseBooks A [List] of [String] that holds our current sample of books
+ */
 class BookViewModel (baseBooks: List<Book>): ViewModel() {
+    /**
+     * State Values
+     */
     var displayedBook by mutableStateOf<Book?>(null)
     var books = mutableStateListOf<Book>()
     var searchText by mutableStateOf<String>("")
@@ -19,6 +26,7 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
     /**
      * Find the book using title
      * Update displayed books last accessed
+     * @param bookTitle A [String] of the book title you want to display
      **/
     fun setDisplayedBook(bookTitle: String){
         currentChapterIndex = 0
@@ -33,14 +41,28 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
         }
 }
 
+    /**
+     * Returns the current books title
+     * @return [String] of the displayed book
+     */
     fun getDisplayedBookTitle(): String? {
         return displayedBook?.title
     }
 
-
+    /**
+     * Returns the current books chapter content
+     * Uses currentChapterIndex [Int]
+     * @return [String] of the current chapter
+     */
     fun getCurrentChapter(): String?{
         return displayedBook?.sampleChapters?.get(currentChapterIndex)
     }
+
+    /**
+     * Sets the current chapter using an index
+     * Validates the index to be in chapter size range
+     * @param newChapterIndex [Int] of the new chapter to display
+     */
     fun setCurrentChapter(newChapterIndex: Int){
         val chapters = displayedBook?.sampleChapters ?: return
         if(newChapterIndex >= 0 && newChapterIndex < chapters.size){
@@ -49,6 +71,7 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
     }
     /**
      * Goes to the next chapter using an index value
+     * Updates the currentChapterIndex by 1
      **/
     fun nextChapter(){
         val chapters = displayedBook?.sampleChapters ?: return
@@ -58,6 +81,7 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
     }
     /**
      * Goes to previous chapter using an index value
+     * Updates the currentChapterIndex by -1
      **/
     fun previousChapter(){
         if((currentChapterIndex - 1) >= 0){
@@ -70,6 +94,10 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
     fun downloadBook(url: String){
 
     }
+
+    /**
+     * Setups the books on initialization
+     */
     init{
         for(book in baseBooks){
             books.add(book)

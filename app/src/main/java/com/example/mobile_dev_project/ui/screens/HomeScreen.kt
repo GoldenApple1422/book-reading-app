@@ -47,6 +47,13 @@ import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
+/**
+ * The Home Screen for the Readroid App.
+ *
+ * @param bookViewModel The [BookViewModel] for application state.
+ * @param navController The [NavController] for navigating to the selected [Book].
+ * @param onToggleImmersive A callback that enables toggling immersive mode.
+ */
 @Composable
 fun HomeScreen(
     modifier: Modifier,
@@ -109,6 +116,9 @@ fun HomeScreen(
     }
 }
 
+/**
+ * The title for the [Book] shelf of the [HomeScreen].
+ */
 @Composable
 fun BookShelfTitle() {
     Row(
@@ -137,6 +147,13 @@ fun BookShelfTitle() {
     }
 }
 
+/**
+ * The list of books on the [Book] shelf.
+ *
+ * @param books The list of books to display on the books shelf.
+ * @param bookViewModel The [BookViewModel] for state functionality.
+ * @param navController The [NavController] for navigation to the selected [Book].
+ */
 @Composable
 fun ListLayout(books: List<Book>, bookViewModel: BookViewModel, navController: NavController) {
     Column(
@@ -160,6 +177,12 @@ fun ListLayout(books: List<Book>, bookViewModel: BookViewModel, navController: N
 
 }
 
+/**
+ * The individual [Book] item in the book shelf.
+ *
+ * @param onCardClick The Callback used for navigation on item click.
+ * @param book The [Book] to display.
+ */
 @Composable
 fun BookCard(onCardClick: () -> Unit, book: Book) {
     //From https://developer.android.com/develop/ui/compose/components/card
@@ -191,6 +214,11 @@ fun BookCard(onCardClick: () -> Unit, book: Book) {
     }
 }
 
+/**
+ * The books cover image.
+ *
+ * @param book The [Book] we are displaying the cover of.
+ */
 @Composable
 fun CardImage(book: Book) {
     Image(
@@ -204,6 +232,11 @@ fun CardImage(book: Book) {
     )
 }
 
+/**
+ * The information about the book (title, num chapters, last accessed)
+ *
+ * @param book The [Book] we are displaying the information of.
+ */
 @Composable
 fun CardInformation(book: Book) {
     Column(
@@ -233,7 +266,11 @@ fun CardInformation(book: Book) {
     }
 }
 
-//https://developer.android.com/develop/ui/compose/tooling/previews#ui-mode
+/**
+ * Previews the [HomeScreen] in light and dark mode.
+ *
+ * @source https://developer.android.com/develop/ui/compose/tooling/previews#ui-mode
+ */
 @SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
