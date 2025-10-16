@@ -41,7 +41,7 @@ fun setUp(){
  fun setDisplayedBookTest() {
   viewModel.setDisplayedBook("Book 1")
   assertEquals(sampleBooks[0], viewModel.displayedBook)
-  assertNotNull(viewModel.displayedBook?.lastAccessedAt?.hour)
+  assertNotNull(viewModel.displayedBook?.lastAccessedAt)
  }
  @Test
  fun setInvalidBookTitleTest(){
@@ -50,31 +50,27 @@ fun setUp(){
  }
 
 @Test
- fun getBooks() {}
+ fun getCurrentChapterIndex() {
+  viewModel.setDisplayedBook("Book 2")
+  assertEquals("Chapter 1", viewModel.getCurrentChapter())
+ }
 
 @Test
- fun setBooks() {}
+ fun setCurrentChapterIndex() {
+  viewModel.setDisplayedBook("Book 2")
+ //Sets the chapter at the 2nd index (3rd) chapter
+  viewModel.setCurrentChapter(2)
+ assertEquals("Chapter 3", viewModel.getCurrentChapter())
+ }
 
-@Test
- fun getSearchText() {}
+ @Test
+ fun setInvalidChapterTest(){
+  viewModel.setDisplayedBook("Book 1")
+  viewModel.setCurrentChapter(-1)
+  //Default remains chapter 1
+  assertEquals("Chapter 1", viewModel.getCurrentChapter())
+ }
 
-@Test
- fun setSearchText() {}
-
-@Test
- fun getDownloadText() {}
-
-@Test
- fun setDownloadText() {}
-
-@Test
- fun getCurrentChapterIndex() {}
-
-@Test
- fun setCurrentChapterIndex() {}
-
-@Test
- fun testSetDisplayedBook() {}
 
 @Test
  fun getDisplayedBookTitle() {}
