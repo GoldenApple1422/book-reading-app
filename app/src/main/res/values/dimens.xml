@@ -27,6 +27,8 @@
     <dimen name="loading_indicator_stroke">2dp</dimen>
 
     <dimen name="image_size_medium">100dp</dimen>
+    <dimen name="logo_size">125dp</dimen>
+    <dimen name="logo_border">1dp</dimen>
 
 
 </resources>
