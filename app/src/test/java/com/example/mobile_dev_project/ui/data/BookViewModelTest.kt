@@ -73,20 +73,40 @@ fun setUp(){
 
 
 @Test
- fun getDisplayedBookTitle() {}
+ fun nextChapterTest() {
+ viewModel.setDisplayedBook("Book 1")
+ viewModel.nextChapter()
+ assertEquals("Chapter 2", viewModel.getCurrentChapter())
+}
+ @Test
+ fun nextChapterMaxTest() {
+  viewModel.setDisplayedBook("Book 1")
+  viewModel.nextChapter()
+  viewModel.nextChapter()
+  viewModel.nextChapter()
+  viewModel.nextChapter()
+  viewModel.nextChapter()
+  assertEquals("Chapter 3", viewModel.getCurrentChapter())
+ }
+
 
 @Test
- fun getCurrentChapter() {}
+ fun previousChapterMinTest() {
+  viewModel.setDisplayedBook("Book 1")
+ viewModel.previousChapter()
+ viewModel.previousChapter()
+ viewModel.previousChapter()
+ viewModel.previousChapter()
+ assertEquals("Chapter 1", viewModel.getCurrentChapter())
+ }
 
-@Test
- fun setCurrentChapter() {}
+ @Test
+ fun previousChapterTest(){
+  viewModel.setDisplayedBook("Book 1")
+  viewModel.setCurrentChapter(2)
+  viewModel.previousChapter()
+  assertEquals("Chapter 2", viewModel.getCurrentChapter())
 
-@Test
- fun nextChapter() {}
+ }
 
-@Test
- fun previousChapter() {}
-
-@Test
- fun downloadBook() {}
 }
