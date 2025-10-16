@@ -106,7 +106,8 @@ fun AdaptiveAppPreview() {
     }
 }
 
-
+// Adaptive Navigation source:
+// Carlton Davis: https://gitlab.com/crdavis/adaptivenavigationegcode
 @Composable
 @ExperimentalMaterial3Api
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
