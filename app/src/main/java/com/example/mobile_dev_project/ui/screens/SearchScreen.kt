@@ -21,9 +21,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
@@ -52,6 +52,12 @@ fun SearchScreenPreview() {
     }
 }
 
+/**
+ * The Search Screen for the Readroid App.
+ *
+ * @param bookViewModel The [BookViewModel] that enables state handling for searching.
+ * @param onSearch Callback for handling the search functionality.
+ */
 @Composable
 fun SearchScreen(
     bookViewModel: BookViewModel,
@@ -61,14 +67,24 @@ fun SearchScreen(
     SearchBar(bookViewModel, onSearch)
 }
 
+/**
+ * The header/title for the [SearchScreen]
+ *
+ * @param bookViewModel The [BookViewModel] used for getting the book title.
+ */
 @Composable
 fun Header(bookViewModel: BookViewModel) {
     Row(
-        modifier = Modifier.fillMaxWidth().testTag("headerRow"),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("headerRow"),
         horizontalArrangement = Arrangement.Center
     ) {
         Text(
-            text = stringResource(R.string.search_title, bookViewModel.getDisplayedBookTitle() ?: ""),
+            text = stringResource(
+                R.string.search_title,
+                bookViewModel.getDisplayedBookTitle() ?: ""
+            ),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag("headerText")
@@ -76,13 +92,21 @@ fun Header(bookViewModel: BookViewModel) {
     }
 }
 
+/**
+ * The search bar text field for searching within the book.
+ *
+ * @param bookViewModel The [BookViewModel] used for state necessary for searching.
+ * @param onSearch Callback for handling the search functionality.
+ */
 @Composable
 fun SearchBar(
     bookViewModel: BookViewModel,
     onSearch: (String) -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().testTag("searchBarColumn"),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("searchBarColumn"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -99,9 +123,12 @@ fun SearchBar(
             label = { Text(text = stringResource(R.string.search_label)) },
             // https://kotlinlang.org/api/compose-multiplatform/material3/androidx.compose.material3/-outlined-text-field.html
             trailingIcon = {
-                if(bookViewModel.searchText != "") {
+                if (bookViewModel.searchText != "") {
                     // https://kotlinlang.org/api/compose-multiplatform/material3/androidx.compose.material3/-icon-button.html
-                    IconButton(onClick = { bookViewModel.searchText = "" }, modifier = Modifier.testTag("searchClearIconButton")) {
+                    IconButton(
+                        onClick = { bookViewModel.searchText = "" },
+                        modifier = Modifier.testTag("searchClearIconButton")
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.Clear,
                             contentDescription = stringResource(R.string.clear),
@@ -111,7 +138,10 @@ fun SearchBar(
                 }
             }
         )
-        Button(onClick = { onSearch(bookViewModel.searchText) }, modifier = Modifier.testTag("searchButton")) {
+        Button(
+            onClick = { onSearch(bookViewModel.searchText) },
+            modifier = Modifier.testTag("searchButton")
+        ) {
             Text(
                 modifier = Modifier.testTag("searchButtonText"),
                 text = stringResource(R.string.search_button),
