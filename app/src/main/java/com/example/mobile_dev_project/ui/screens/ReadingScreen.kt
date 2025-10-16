@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -52,7 +53,8 @@ fun ReadingScreenPreview() {
     MobileDevProjectTheme {
             ReadingScreen(
                 bookViewModel = mockViewModel,
-                onToggleImmersive = { /* Callback stub for preview */ }
+                onToggleImmersive = { /* Callback stub for preview */ },
+                modifier = Modifier
         )
     }
 }
@@ -60,36 +62,41 @@ fun ReadingScreenPreview() {
 @Composable
 fun ReadingScreen (
     bookViewModel: BookViewModel,
-    onToggleImmersive: () -> Unit
+    onToggleImmersive: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column (
         modifier = Modifier
             .clickable { onToggleImmersive() }
             .fillMaxSize()
+            .testTag("mainColumn")
     ) {
-        BookInfoBar (bookViewModel = bookViewModel)
+        BookInfoBar(bookViewModel = bookViewModel)
         BookTextSection(bookViewModel = bookViewModel)
     }
 }
 
 @Composable
-private fun BookInfoBar (bookViewModel: BookViewModel) {
+fun BookInfoBar (bookViewModel: BookViewModel) {
     Row (
         modifier = Modifier
             .fillMaxWidth()
             // https://stackoverflow.com/questions/68592618/how-to-add-border-on-bottom-only-in-jetpack-compose
             .background(MaterialTheme.colorScheme.outline)
             .padding(bottom = 1.dp)
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .testTag("infoRow"),
         // Taken from week 3 lecture
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text (
+            modifier = Modifier.testTag("bookTitle"),
             text = bookViewModel.getDisplayedBookTitle() ?: stringResource(R.string.no_book_found),
             style = MaterialTheme.typography.titleMedium
         )
         Text (
+            modifier = Modifier.testTag("bookChapter"),
             text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
             style = MaterialTheme.typography.titleMedium
         )
@@ -97,7 +104,7 @@ private fun BookInfoBar (bookViewModel: BookViewModel) {
 }
 
 @Composable
-private fun BookTextSection (
+fun BookTextSection (
     bookViewModel: BookViewModel
 ) {
     // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
@@ -117,14 +124,17 @@ private fun BookTextSection (
         state = pagerState,
         modifier = Modifier
             .fillMaxWidth()
+            .testTag("bookTextPager")
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(dimensionResource(R.dimen.spacing_medium))
+                .testTag("bookTextSection")
         ) {
             Text (
+                modifier = Modifier.testTag("bookText"),
                 textAlign = TextAlign.Justify,
                 text = stringResource(R.string.chapter_text_placeholder),
                 style = MaterialTheme.typography.bodyLarge,
