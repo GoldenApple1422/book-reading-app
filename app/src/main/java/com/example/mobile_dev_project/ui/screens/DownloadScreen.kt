@@ -29,14 +29,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 
-@Composable
-@Preview(showBackground = true, widthDp = 400)
-fun DownloadScreenPreview() {
-    MobileDevProjectTheme {
-        DownloadScreen()
-    }
-}
-
 /**
  * The Download Screen for the Readroid App.
  *
@@ -224,3 +216,15 @@ private fun DownloadHintText() {
         modifier = Modifier.testTag("DownloadHintText")
     )
 }
+
+/**
+ * Preview function for displaying the [DownloadScreen]
+ */
+@Composable
+@Preview(showBackground = true, widthDp = 400)
+fun DownloadScreenPreview() {
+    MobileDevProjectTheme {
+        DownloadScreen()
+    }
+}
+

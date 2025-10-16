@@ -27,31 +27,6 @@ import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
-@Composable
-fun SearchScreenPreview() {
-    // Mock data for preview
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-        SearchScreen(
-            bookViewModel = mockViewModel,
-            onSearch = { /* Callback stub for preview */ }
-        )
-    }
-}
-
 /**
  * The Search Screen for the Readroid App.
  *
@@ -150,3 +125,32 @@ fun SearchBar(
         }
     }
 }
+
+/**
+ * Preview function for displaying the [SearchScreen]
+ */
+@SuppressLint("ViewModelConstructorInComposable")
+@Preview(showBackground = true, widthDp = 400)
+@Composable
+fun SearchScreenPreview() {
+    // Mock data for preview
+    val sampleBook = Book(
+        title = "Sample Book Title",
+        bookImageRes = R.drawable.tempbookimage,
+        sampleChapters = listOf(
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+        ),
+        lastAccessedAt = LocalDateTime.now()
+    )
+
+    val mockViewModel = BookViewModel(listOf(sampleBook))
+    mockViewModel.setDisplayedBook("Sample Book Title")
+
+    MobileDevProjectTheme {
+        SearchScreen(
+            bookViewModel = mockViewModel,
+            onSearch = { /* Callback stub for preview */ }
+        )
+    }
+}
+
