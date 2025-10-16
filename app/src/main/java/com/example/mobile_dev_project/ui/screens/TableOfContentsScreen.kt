@@ -131,7 +131,8 @@ private fun ToCHeader(bookTitle: String) {
             Text(
                 text = stringResource(R.string.table_of_contents_label),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f)
+                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f),
+                modifier = Modifier.testTag("ToCSubtitle")
             )
             Icon(
                 imageVector = Icons.AutoMirrored.Default.ArrowForward,

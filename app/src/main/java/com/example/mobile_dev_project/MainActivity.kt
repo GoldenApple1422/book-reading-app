@@ -85,6 +85,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 
 
@@ -159,7 +160,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                     }
                 }, navigationIcon = {
                     if (currentRoute != NavRoutes.Home.route) {
-                        IconButton(onClick = { navController.popBackStack() }) {
+                        IconButton(onClick = { navController.popBackStack() }, modifier = Modifier.testTag("backButton")) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Default.ArrowBack,
                                 contentDescription = stringResource(R.string.navigate_back)
@@ -169,7 +170,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                 }, actions = {
                     // Search button only appears on reading screen
                     if (currentRoute == NavRoutes.Reading.route) {
-                        Button(onClick = { navController.navigate(NavRoutes.Search.route) }) {
+                        Button(onClick = { navController.navigate(NavRoutes.Search.route) }, modifier = Modifier.testTag("searchButton")) {
                             Text(
                                 text = stringResource(R.string.search),
                                 style = MaterialTheme.typography.titleSmall
@@ -251,6 +252,7 @@ fun BottomNavigationBar(navController: NavHostController) {
                 },
                 icon = { Icon(imageVector = navItem.image, contentDescription = navItem.title) },
                 label = { Text(text = navItem.title) },
+                modifier = Modifier.testTag(navItem.testTag)
             )
         }
     }
@@ -271,7 +273,9 @@ fun NavigationRailComponent(navController: NavHostController) {
                     }
                 },
                 icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                label = { Text(text = navItem.title) })
+                label = { Text(text = navItem.title) },
+                modifier = Modifier.testTag(navItem.testTag)
+            )
         }
     }
 }
@@ -299,7 +303,9 @@ fun PermanentNavigationDrawerComponent(
                                 }
                             },
                             icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                            label = { Text(text = navItem.title) })
+                            label = { Text(text = navItem.title) },
+                            modifier = Modifier.testTag(navItem.testTag)
+                        )
                     }
                 }
             }
