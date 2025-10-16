@@ -40,6 +40,7 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.mobile_dev_project.ui.NavRoutes
@@ -47,53 +48,58 @@ import com.example.mobile_dev_project.ui.data.Book
 import java.time.LocalDateTime
 
 @Composable
-fun HomeScreen(bookViewModel: BookViewModel, navController: NavController, onToggleImmersive: () -> Unit) {
+fun HomeScreen(modifier: Modifier, bookViewModel: BookViewModel, navController: NavController, onToggleImmersive: () -> Unit) {
         Column(modifier = Modifier
             .fillMaxWidth()
-            .clickable { onToggleImmersive() },
+            .clickable { onToggleImmersive() }
+            .testTag("homeScreenColumn"),
             horizontalAlignment = Alignment.CenterHorizontally
         ){
             Text(
                 text = stringResource(R.string.home),
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary)
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("homeTitleText")
+                )
             Text(
                 text = stringResource(R.string.app_information),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("appInformationText")
             )
 //        https://developer.android.com/develop/ui/compose/components/divider
             HorizontalDivider(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(dimensionResource(R.dimen.spacing_small)),
+                    .padding(dimensionResource(R.dimen.spacing_small))
+                    .testTag("homeDivider"),
                 thickness = dimensionResource(R.dimen.loading_indicator_stroke),
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             BookShelfTitle()
             ListLayout(books = bookViewModel.books,bookViewModel = bookViewModel, navController = navController)
         }
-
-
-
 }
 @Composable
 fun BookShelfTitle(){
     Row  (
         modifier = Modifier
             .padding(dimensionResource(R.dimen.spacing_large))
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .testTag("bookShelfTitleRow"),
         verticalAlignment = Alignment.CenterVertically){
         Text(
             text = stringResource(R.string.bookshelf),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f),
+            modifier = Modifier.testTag("bookShelfTitleText"),
         )
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
             contentDescription = "Forward Arrow",
-            tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f)
+            tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f),
+            modifier = Modifier.testTag("bookShelfArrowIcon")
             )
 
     }
@@ -103,13 +109,14 @@ fun ListLayout(books: List<Book>,bookViewModel: BookViewModel, navController: Na
     Column(modifier = Modifier
         .fillMaxSize()
         .verticalScroll(rememberScrollState())
+        .testTag("bookListColumn")
     ){
         for(book in books){
             BookCard(onCardClick = {
                 bookViewModel.setDisplayedBook(book.title)
                 navController.navigate(NavRoutes.TableOfContents.route)
             }, book = book)
-            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)).testTag("bookListSpacer"))
         }
     }
 
@@ -118,17 +125,17 @@ fun ListLayout(books: List<Book>,bookViewModel: BookViewModel, navController: Na
 fun BookCard(onCardClick: () -> Unit, book: Book){
     //From https://developer.android.com/develop/ui/compose/components/card
     Card(
-        modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)).clickable { onCardClick() },
+        modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)).clickable { onCardClick() }.testTag("bookListCard"),
         elevation = cardElevation(dimensionResource(R.dimen.elevation_high)),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     ){
         Row(
-            modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)),
+            modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.spacing_small)).testTag("bookCardRow"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CardImage(book = book)
-            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_medium)))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_medium)).testTag("bookCardSpacer"))
             CardInformation(book = book)
         }
     }
@@ -140,7 +147,8 @@ fun CardImage(book: Book){
         painter = painterResource(book.bookImageRes), contentDescription = "Cover",
         modifier = Modifier
             .size(dimensionResource(R.dimen.image_size_medium))
-            .clip(MaterialTheme.shapes.small),
+            .clip(MaterialTheme.shapes.small)
+            .testTag("bookCardImage"),
         contentScale = ContentScale.Crop
     )
 }
@@ -148,20 +156,23 @@ fun CardImage(book: Book){
 @Composable
 fun CardInformation(book: Book){
         Column(modifier = Modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .testTag("bookCardInformationColumn"),
             verticalArrangement = Arrangement.SpaceEvenly
         ){
             Text(
                 text = book.title,
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.testTag("bookCardTitleText")
             )
             Text(
                 text = stringResource(R.string.number_of_chapters) +" "+ book.sampleChapters.size,
-                style = MaterialTheme.typography.titleMedium)
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("bookCardChapterNumberText"))
             val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
-            Text(text = stringResource(R.string.last_read) + " "+ accessedString, style = MaterialTheme.typography.titleSmall)
+            Text(text = stringResource(R.string.last_read) + " "+ accessedString, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("bookCardLastAccessedTest"))
         }
 }
 
@@ -181,6 +192,6 @@ fun HomeScreenPreview(){
     )
     val mockViewModel = BookViewModel(listOf(sampleBook))
     MobileDevProjectTheme {
-        HomeScreen(bookViewModel = mockViewModel, navController = rememberNavController(), onToggleImmersive = {})
+        HomeScreen(modifier = Modifier,bookViewModel = mockViewModel, navController = rememberNavController(), onToggleImmersive = {})
     }
 }
