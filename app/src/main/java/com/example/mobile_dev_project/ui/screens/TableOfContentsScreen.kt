@@ -60,6 +60,14 @@ fun TableOfContentsPreview() {
     }
 }
 
+/**
+ * The Table of Content Screen for the currently selected book.
+ *
+ * @param modifier Modifier used for instrumentation testing.
+ * @param bookViewModel The [BookViewModel] used for state values related to the current book.
+ * @param onChapterSelected Callback for handling navigation when a user selects a chapter.
+ * @param onToggleImmersive Callback used for toggling immersive mode.
+ */
 @Composable
 fun TableOfContentsScreen(
     modifier: Modifier = Modifier,
@@ -102,12 +110,21 @@ fun TableOfContentsScreen(
                 .testTag("ToCColumn")
         ) {
             ToCHeader(book.title)
-            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)).testTag("ToCSpacer"))
+            Spacer(
+                Modifier
+                    .height(dimensionResource(R.dimen.spacing_medium))
+                    .testTag("ToCSpacer")
+            )
             ToCList(chapters = book.sampleChapters, onChapterSelected = onChapterSelected)
         }
     }
 }
 
+/**
+ * The header for the [TableOfContentsScreen] with title and label.
+ *
+ * @param bookTitle The title of the book currently displayed.
+ */
 @Composable
 private fun ToCHeader(bookTitle: String) {
     Column(
@@ -150,6 +167,12 @@ private fun ToCHeader(bookTitle: String) {
     }
 }
 
+/**
+ * The list of chapters for the [TableOfContentsScreen] of the currently selected book.
+ *
+ * @param chapters The list of chapters to display.
+ * @param onChapterSelected Callback used to navigate to the chapter selected by the user.
+ */
 @Composable
 private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
     LazyColumn(
@@ -171,6 +194,13 @@ private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
     }
 }
 
+/**
+ * Chapter list item in the list of the [ToCList] of chapters.
+ *
+ * @param title The title of the chapter.
+ * @param index The index of the chapter.
+ * @param onClick Callback used for navigation to the selected chapter on click.
+ */
 @Composable
 private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
     Surface(
