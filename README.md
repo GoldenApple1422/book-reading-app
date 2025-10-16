@@ -13,7 +13,7 @@
 ***Mobile Dev Project***
 
 Welcome to the Readroid App, where you can enjoy reading your favourite books!
-Just download the using a url, and enjoy reading!
+Just download a book using a url, and enjoy reading!
 
 ## Visualization
 
