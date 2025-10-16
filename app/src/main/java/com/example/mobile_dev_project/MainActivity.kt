@@ -1,27 +1,106 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.example.mobile_dev_project
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Compact
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Companion.Medium
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.ui.NavBarItems
+import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.screens.DownloadScreen
+import com.example.mobile_dev_project.ui.screens.HomeScreen
+import com.example.mobile_dev_project.ui.screens.ReadingScreen
+import com.example.mobile_dev_project.ui.screens.SearchScreen
+import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+
 
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             MobileDevProjectTheme {
+                val windowSize = calculateWindowSizeClass(this)
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    AdaptiveNavigationApp(
+                        windowSizeClass = windowSize.widthSizeClass,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -30,18 +109,294 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, widthDp = 400)
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
+fun AdaptiveAppPreview() {
+    MobileDevProjectTheme {
+        AdaptiveNavigationApp(windowSizeClass = Compact, modifier = Modifier)
+    }
+}
+
+// Adaptive Navigation source:
+// Carlton Davis: https://gitlab.com/crdavis/adaptivenavigationegcode
+@Composable
+@ExperimentalMaterial3Api
+fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
+    val navController = rememberNavController()
+    val bookViewModel: BookViewModel = viewModelInitialization()
+    val (isImmersive, toggleImmersive) = rememberImmersiveController()
+    val adaptiveNavigationType = when (windowSizeClass) {
+        Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
+        Medium -> AdaptiveNavigationType.NAVIGATION_RAIL
+        else -> AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER
+    }
+
+    Scaffold(topBar = {
+        if (!isImmersive) {
+            // Source Stackoverflow:
+            // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
+            val backStackEntry by navController.currentBackStackEntryAsState()
+            val currentRoute = backStackEntry?.destination?.route
+            TopAppBar(
+                title = {
+                    if (currentRoute == NavRoutes.Home.route) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+
+                        ) {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+
+                        }
+
+                    }
+                }, navigationIcon = {
+                    if (currentRoute != NavRoutes.Home.route) {
+                        IconButton(onClick = { navController.popBackStack() }, modifier = Modifier.testTag("backButton")) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                                contentDescription = stringResource(R.string.navigate_back)
+                            )
+                        }
+                    }
+                }, actions = {
+                    // Search button only appears on reading screen
+                    if (currentRoute == NavRoutes.Reading.route) {
+                        Button(onClick = { navController.navigate(NavRoutes.Search.route) }, modifier = Modifier.testTag("searchButton")) {
+                            Text(
+                                text = stringResource(R.string.search),
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Icon(
+                                // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = stringResource(R.string.search_icon),
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors()
+            )
+        }
+    }, bottomBar = {
+        if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
+            BottomNavigationBar(navController = navController)
+        }
+    }) { paddingValues ->
+        Row(modifier = modifier.padding(paddingValues)) {
+            when (adaptiveNavigationType) {
+                AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER -> {
+                    if (!isImmersive) {
+                        PermanentNavigationDrawerComponent(
+                            navController = navController, bookViewModel = bookViewModel
+                        ) {
+                            NavHostContainer(
+                                navController = navController,
+                                bookViewModel = bookViewModel,
+                                toggleImmersive = toggleImmersive
+                            )
+                        }
+                    } else {
+                        NavHostContainer(
+                            navController = navController,
+                            bookViewModel = bookViewModel,
+                            toggleImmersive = toggleImmersive
+                        )
+                    }
+                }
+
+                AdaptiveNavigationType.NAVIGATION_RAIL -> {
+                    Row {
+                        if (!isImmersive) NavigationRailComponent(navController)
+                        NavHostContainer(
+                            navController = navController,
+                            bookViewModel = bookViewModel,
+                            toggleImmersive = toggleImmersive
+                        )
+                    }
+                }
+
+                else -> {
+                    NavHostContainer(
+                        navController = navController,
+                        bookViewModel = bookViewModel,
+                        toggleImmersive = toggleImmersive
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BottomNavigationBar(navController: NavHostController) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    NavigationBar {
+        NavBarItems.BarItems.forEach { navItem ->
+            NavigationBarItem(
+                selected = currentRoute == navItem.route,
+                onClick = {
+                    if (currentRoute != navItem.route) {
+                        navController.navigate(navItem.route)
+                    }
+                },
+                icon = { Icon(imageVector = navItem.image, contentDescription = navItem.title) },
+                label = { Text(text = navItem.title) },
+                modifier = Modifier.testTag(navItem.testTag)
+            )
+        }
+    }
+}
+
+@Composable
+fun NavigationRailComponent(navController: NavHostController) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    NavigationRail {
+        NavBarItems.BarItems.forEach { navItem ->
+            NavigationRailItem(
+                selected = currentRoute == navItem.route,
+                onClick = {
+                    if (currentRoute != navItem.route) {
+                        navController.navigate(navItem.route)
+                    }
+                },
+                icon = { Icon(navItem.image, contentDescription = navItem.title) },
+                label = { Text(text = navItem.title) },
+                modifier = Modifier.testTag(navItem.testTag)
+            )
+        }
+    }
+}
+
+@Composable
+fun PermanentNavigationDrawerComponent(
+    navController: NavHostController, bookViewModel: BookViewModel, content: @Composable () -> Unit
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    PermanentNavigationDrawer(
+        drawerContent = {
+            PermanentDrawerSheet(
+                modifier = Modifier.width(dimensionResource(R.dimen.sidebar_size))
+            ) {
+                Column {
+                    Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+                    NavBarItems.BarItems.forEach { navItem ->
+                        NavigationDrawerItem(
+                            selected = currentRoute == navItem.route,
+                            onClick = {
+                                if (currentRoute != navItem.route) {
+                                    navController.navigate(navItem.route)
+                                }
+                            },
+                            icon = { Icon(navItem.image, contentDescription = navItem.title) },
+                            label = { Text(text = navItem.title) },
+                            modifier = Modifier.testTag(navItem.testTag)
+                        )
+                    }
+                }
+            }
+        }, content = content
     )
 }
 
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    MobileDevProjectTheme {
-        Greeting("Android")
+fun viewModelInitialization(): BookViewModel {
+    val book1Title = stringResource(R.string.book1)
+    val book2Title = stringResource(R.string.book2)
+    val book3Title = stringResource(R.string.book3)
+    val chapters = stringArrayResource(R.array.chapters).toList()
+    val bookImage = R.drawable.tempbookimage
+    val baseBooks = mutableListOf<Book>()
+    baseBooks.add(Book(book1Title, bookImage, chapters, null))
+    baseBooks.add(Book(book2Title, bookImage, chapters, null))
+    baseBooks.add(Book(book3Title, bookImage, chapters, null))
+    val factory = viewModelFactory {
+        initializer { BookViewModel(baseBooks) }
+    }
+    return viewModel(factory = factory)
+}
+
+
+@Composable
+fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
+    val view = LocalView.current
+    val activity = view.context as? Activity
+    val window = activity?.window
+    val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+
+    var isImmersive by rememberSaveable { mutableStateOf(false) }
+
+    val toggleImmersive = {
+        if (isImmersive) {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        isImmersive = !isImmersive
+    }
+
+    LaunchedEffect(Unit) {
+        controller?.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    return isImmersive to toggleImmersive
+}
+
+@Composable
+private fun NavHostContainer(
+    navController: NavHostController, bookViewModel: BookViewModel, toggleImmersive: () -> Unit
+) {
+    Box(Modifier.fillMaxSize()) {
+        NavHost(
+            navController = navController, startDestination = NavRoutes.Home.route
+        ) {
+            composable(NavRoutes.Home.route) {
+                HomeScreen(
+                    modifier = Modifier,
+                    bookViewModel,
+                    navController,
+                    onToggleImmersive = toggleImmersive
+                )
+            }
+            composable(NavRoutes.Download.route) { DownloadScreen() }
+            composable(NavRoutes.Search.route) {
+                SearchScreen(
+                    bookViewModel = bookViewModel,
+                    onSearch = { query ->
+                        // TODO: ADD SEARCH FUNCTIONALITY
+                        navController.navigate(NavRoutes.Reading.route)
+                    }
+                )
+            }
+            composable(NavRoutes.Reading.route) {
+                ReadingScreen(
+                    bookViewModel = bookViewModel,
+                    onToggleImmersive = toggleImmersive
+                )
+            }
+            composable(NavRoutes.TableOfContents.route) {
+                TableOfContentsScreen(
+                    bookViewModel = bookViewModel, onChapterSelected = { index ->
+                        bookViewModel.setCurrentChapter(index)
+                        navController.navigate(NavRoutes.Reading.route)
+                    }, onToggleImmersive = toggleImmersive
+                )
+            }
+        }
     }
 }
