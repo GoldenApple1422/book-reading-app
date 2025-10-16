@@ -7,104 +7,106 @@ import org.junit.Test
 
 class BookViewModelTest {
 
-  private lateinit var viewModel: BookViewModel
-  private lateinit var sampleBooks: List<Book>
+    private lateinit var viewModel: BookViewModel
+    private lateinit var sampleBooks: List<Book>
 
-@Before
-fun setUp(){
- sampleBooks = listOf(
-  Book(
-   title="Book 1",
-   bookImageRes = 1,
-   sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
-   lastAccessedAt = null
-  ),
-  Book(
-   title="Book 2",
-   bookImageRes = 1,
-   sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
-   lastAccessedAt = null
-  )
- )
- viewModel = BookViewModel(sampleBooks)
-}
+    @Before
+    fun setUp() {
+        sampleBooks = listOf(
+            Book(
+                title = "Book 1",
+                bookImageRes = 1,
+                sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
+                lastAccessedAt = null
+            ),
+            Book(
+                title = "Book 2",
+                bookImageRes = 1,
+                sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
+                lastAccessedAt = null
+            )
+        )
+        viewModel = BookViewModel(sampleBooks)
+    }
 
-@Test
- fun getDisplayedBookAsNull() {
-  assertEquals(null, viewModel.displayedBook)
-  assertEquals(null, viewModel.displayedBook?.lastAccessedAt)
- }
+    @Test
+    fun getDisplayedBookAsNull() {
+        assertEquals(null, viewModel.displayedBook)
+        assertEquals(null, viewModel.displayedBook?.lastAccessedAt)
+    }
 
-@Test
- fun setDisplayedBookTest() {
-  viewModel.setDisplayedBook("Book 1")
-  assertEquals(sampleBooks[0], viewModel.displayedBook)
-  assertNotNull(viewModel.displayedBook?.lastAccessedAt)
- }
- @Test
- fun setInvalidBookTitleTest(){
-  viewModel.setDisplayedBook("inVal1d2")
-  assertEquals(null, viewModel.displayedBook)
- }
+    @Test
+    fun setDisplayedBookTest() {
+        viewModel.setDisplayedBook("Book 1")
+        assertEquals(sampleBooks[0], viewModel.displayedBook)
+        assertNotNull(viewModel.displayedBook?.lastAccessedAt)
+    }
 
-@Test
- fun getCurrentChapterIndex() {
-  viewModel.setDisplayedBook("Book 2")
-  assertEquals("Chapter 1", viewModel.getCurrentChapter())
- }
+    @Test
+    fun setInvalidBookTitleTest() {
+        viewModel.setDisplayedBook("inVal1d2")
+        assertEquals(null, viewModel.displayedBook)
+    }
 
-@Test
- fun setCurrentChapterIndex() {
-  viewModel.setDisplayedBook("Book 2")
- //Sets the chapter at the 2nd index (3rd) chapter
-  viewModel.setCurrentChapter(2)
- assertEquals("Chapter 3", viewModel.getCurrentChapter())
- }
+    @Test
+    fun getCurrentChapterIndex() {
+        viewModel.setDisplayedBook("Book 2")
+        assertEquals("Chapter 1", viewModel.getCurrentChapter())
+    }
 
- @Test
- fun setInvalidChapterTest(){
-  viewModel.setDisplayedBook("Book 1")
-  viewModel.setCurrentChapter(-1)
-  //Default remains chapter 1
-  assertEquals("Chapter 1", viewModel.getCurrentChapter())
- }
+    @Test
+    fun setCurrentChapterIndex() {
+        viewModel.setDisplayedBook("Book 2")
+        //Sets the chapter at the 2nd index (3rd) chapter
+        viewModel.setCurrentChapter(2)
+        assertEquals("Chapter 3", viewModel.getCurrentChapter())
+    }
 
-
-@Test
- fun nextChapterTest() {
- viewModel.setDisplayedBook("Book 1")
- viewModel.nextChapter()
- assertEquals("Chapter 2", viewModel.getCurrentChapter())
-}
- @Test
- fun nextChapterMaxTest() {
-  viewModel.setDisplayedBook("Book 1")
-  viewModel.nextChapter()
-  viewModel.nextChapter()
-  viewModel.nextChapter()
-  viewModel.nextChapter()
-  viewModel.nextChapter()
-  assertEquals("Chapter 3", viewModel.getCurrentChapter())
- }
+    @Test
+    fun setInvalidChapterTest() {
+        viewModel.setDisplayedBook("Book 1")
+        viewModel.setCurrentChapter(-1)
+        //Default remains chapter 1
+        assertEquals("Chapter 1", viewModel.getCurrentChapter())
+    }
 
 
-@Test
- fun previousChapterMinTest() {
-  viewModel.setDisplayedBook("Book 1")
- viewModel.previousChapter()
- viewModel.previousChapter()
- viewModel.previousChapter()
- viewModel.previousChapter()
- assertEquals("Chapter 1", viewModel.getCurrentChapter())
- }
+    @Test
+    fun nextChapterTest() {
+        viewModel.setDisplayedBook("Book 1")
+        viewModel.nextChapter()
+        assertEquals("Chapter 2", viewModel.getCurrentChapter())
+    }
 
- @Test
- fun previousChapterTest(){
-  viewModel.setDisplayedBook("Book 1")
-  viewModel.setCurrentChapter(2)
-  viewModel.previousChapter()
-  assertEquals("Chapter 2", viewModel.getCurrentChapter())
+    @Test
+    fun nextChapterMaxTest() {
+        viewModel.setDisplayedBook("Book 1")
+        viewModel.nextChapter()
+        viewModel.nextChapter()
+        viewModel.nextChapter()
+        viewModel.nextChapter()
+        viewModel.nextChapter()
+        assertEquals("Chapter 3", viewModel.getCurrentChapter())
+    }
 
- }
+
+    @Test
+    fun previousChapterMinTest() {
+        viewModel.setDisplayedBook("Book 1")
+        viewModel.previousChapter()
+        viewModel.previousChapter()
+        viewModel.previousChapter()
+        viewModel.previousChapter()
+        assertEquals("Chapter 1", viewModel.getCurrentChapter())
+    }
+
+    @Test
+    fun previousChapterTest() {
+        viewModel.setDisplayedBook("Book 1")
+        viewModel.setCurrentChapter(2)
+        viewModel.previousChapter()
+        assertEquals("Chapter 2", viewModel.getCurrentChapter())
+
+    }
 
 }
