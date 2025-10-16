@@ -35,31 +35,6 @@ import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
-@Composable
-fun TableOfContentsPreview() {
-    // Mock data for preview
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-        TableOfContentsScreen(
-            bookViewModel = mockViewModel,
-            onChapterSelected = { /* Callback stub for preview */ },
-            onToggleImmersive = { /* Callback stub for preview */ })
-    }
-}
-
 /**
  * The Table of Content Screen for the currently selected book.
  *
@@ -235,3 +210,32 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
         }
     }
 }
+
+/**
+ * Preview function for displaying the [TableOfContentsScreen]
+ */
+@SuppressLint("ViewModelConstructorInComposable")
+@Preview(showBackground = true, widthDp = 400)
+@Composable
+fun TableOfContentsPreview() {
+    // Mock data for preview
+    val sampleBook = Book(
+        title = "Sample Book Title",
+        bookImageRes = R.drawable.tempbookimage,
+        sampleChapters = listOf(
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+        ),
+        lastAccessedAt = LocalDateTime.now()
+    )
+
+    val mockViewModel = BookViewModel(listOf(sampleBook))
+    mockViewModel.setDisplayedBook("Sample Book Title")
+
+    MobileDevProjectTheme {
+        TableOfContentsScreen(
+            bookViewModel = mockViewModel,
+            onChapterSelected = { /* Callback stub for preview */ },
+            onToggleImmersive = { /* Callback stub for preview */ })
+    }
+}
+

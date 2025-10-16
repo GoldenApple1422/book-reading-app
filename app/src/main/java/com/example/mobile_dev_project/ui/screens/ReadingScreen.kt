@@ -32,32 +32,6 @@ import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
-@Composable
-fun ReadingScreenPreview() {
-    // Mock data for preview
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-        ReadingScreen(
-            bookViewModel = mockViewModel,
-            onToggleImmersive = { /* Callback stub for preview */ },
-            modifier = Modifier
-        )
-    }
-}
-
 /**
  * The Reading Screen that enables the user to read their book.
  *
@@ -158,3 +132,33 @@ fun BookTextSection(
         }
     }
 }
+
+/**
+ * Preview function for displaying the [ReadingScreen]
+ */
+@SuppressLint("ViewModelConstructorInComposable")
+@Preview(showBackground = true, widthDp = 400)
+@Composable
+fun ReadingScreenPreview() {
+    // Mock data for preview
+    val sampleBook = Book(
+        title = "Sample Book Title",
+        bookImageRes = R.drawable.tempbookimage,
+        sampleChapters = listOf(
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+        ),
+        lastAccessedAt = LocalDateTime.now()
+    )
+
+    val mockViewModel = BookViewModel(listOf(sampleBook))
+    mockViewModel.setDisplayedBook("Sample Book Title")
+
+    MobileDevProjectTheme {
+        ReadingScreen(
+            bookViewModel = mockViewModel,
+            onToggleImmersive = { /* Callback stub for preview */ },
+            modifier = Modifier
+        )
+    }
+}
+
