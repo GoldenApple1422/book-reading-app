@@ -8,22 +8,25 @@ import org.junit.Test
  class BookViewModelTest {
 
   private lateinit var viewModel: BookViewModel
+  private lateinit var sampleBooks: List<Book>
 
-  private fun setUpViewModel(): BookViewModel{
-   val sampleBook = Book(
-    title = "Sample Book Title",
-    bookImageRes = R.drawable.tempbookimage,
-    sampleChapters = listOf(
-     "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-    ),
-    lastAccessedAt = null
-   )
-   val mockViewModel = BookViewModel(listOf(sampleBook))
-   return mockViewModel
-  }
 @Before
 fun setUp(){
- viewModel = setUpViewModel()
+ sampleBooks = listOf(
+  Book(
+   title="Book 1",
+   bookImageRes = 1,
+   sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
+   lastAccessedAt = null
+  ),
+  Book(
+   title="Book 2",
+   bookImageRes = 1,
+   sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
+   lastAccessedAt = null
+  )
+ )
+ viewModel = BookViewModel(sampleBooks)
 }
 
 @Test
@@ -32,7 +35,9 @@ fun setUp(){
  }
 
 @Test
- fun setDisplayedBook() {}
+ fun setDisplayedBook() {
+  viewModel.setDisplayedBook()
+ }
 
 @Test
  fun getBooks() {}
