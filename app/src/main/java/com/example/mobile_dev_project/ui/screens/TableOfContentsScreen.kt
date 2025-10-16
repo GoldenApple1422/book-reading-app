@@ -99,6 +99,7 @@ fun TableOfContentsScreen(
             Modifier
                 .fillMaxSize()
                 .padding(dimensionResource(R.dimen.spacing_medium))
+                .testTag("ToCColumn")
         ) {
             ToCHeader(book.title)
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_medium)))
