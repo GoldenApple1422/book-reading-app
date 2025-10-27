@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.mobile_dev_project"
-        minSdk = 26
+        minSdk = 30
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -72,4 +72,6 @@ dependencies {
     kaptAndroidTest(libs.hilt.compiler)
     implementation(libs.androidx.runner)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation("org.jsoup:jsoup:1.21.2")
+    implementation(libs.okhttp.v4110)
 }
