@@ -367,7 +367,7 @@ private fun NavHostContainer(
                     onToggleImmersive = toggleImmersive
                 )
             }
-            composable(NavRoutes.Download.route) { DownloadScreen() }
+            composable(NavRoutes.Download.route) { DownloadScreen(bookViewModel) }
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,

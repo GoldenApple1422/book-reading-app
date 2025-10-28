@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import kotlinx.coroutines.launch
+
+private const val TAG = "BookViewModel"
 
 /**
  * View model to handle states
@@ -115,11 +118,29 @@ class BookViewModel @Inject constructor(
         }
     }
     /**
-     * TODO: Adds a book using url
+     * Download a book using a url
+     * @param url [String] of the book to download
      **/
-    fun downloadBook(url: String){
-
-    }
+//    fun downloadBook(url: String): Boolean {
+//        var success = false
+//        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/find.html
+//        val bookData = bookData.find { it.url == url }
+//        if(bookData == null) return false
+//        val bookName = bookData.title
+//        // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
+//        // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
+//        viewModelScope.launch(Dispatchers.IO) {
+//            Log.d(TAG, "Starting download for: $url")
+//            val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
+//            Log.d(TAG, "Saving to: ${file.absolutePath}")
+//            success = fileRepository.downloadFile(url, file)
+//
+//            Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
+//            val contents = fileRepository.listDirectoryContents(bookName)
+//            Log.d(TAG, "Contents: $contents")
+//        }
+//        return success
+//    }
 
     /**
      * Setups the books on initialization
