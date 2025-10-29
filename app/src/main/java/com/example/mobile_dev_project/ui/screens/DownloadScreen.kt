@@ -39,7 +39,7 @@ import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
-
+import androidx.annotation.StringRes
 
 
 /**
@@ -52,7 +52,23 @@ fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) 
     var url by rememberSaveable { mutableStateOf("") }
     // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
     val isDownloading by bookViewModel.isDownloading.collectAsState()
-    val statusMessage by bookViewModel.statusMessage.collectAsState()
+    val downloadSuccessful by bookViewModel.downloadSuccessful.collectAsState()
+    var statusMessageId by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    // https://developer.android.com/develop/ui/compose/side-effects
+    // and Lecture Week 10
+    LaunchedEffect(downloadSuccessful) {
+        statusMessageId = when (downloadSuccessful) {
+            true -> R.string.download_success
+            else -> null
+        }
+    }
+
+    // Taken from Lecture Week 10
+    LaunchedEffect(key1 = Unit) {
+        // Reset status message
+        statusMessageId = null
+    }
 
     Column(
         modifier = Modifier
@@ -90,7 +106,7 @@ fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) 
                     bookViewModel.downloadBookFromUrl(url)
                 }
             )
-            DownloadStatusMessage(statusMessage)
+            DownloadStatusMessage(statusMessageId)
             DownloadHintText()
         }
     }
@@ -196,14 +212,14 @@ private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload
 /**
  * Status message that gives the user feedback about the status of their download.
  *
- * @param statusMessage The [String] status message to display, can be null.
+ * @param statusMessageId The string resource ID of the status message to display, can be null.
  */
 @Composable
-private fun DownloadStatusMessage(statusMessage: String?) {
+private fun DownloadStatusMessage(@StringRes statusMessageId: Int?) {
     // Scope function source: https://kotlinlang.org/docs/scope-functions.html#let
-    statusMessage?.let {
+    statusMessageId?.let {
         Text(
-            text = it, style = MaterialTheme.typography.bodyMedium.copy(
+            text = stringResource(it), style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.primary
             ), textAlign = TextAlign.Center,
             modifier = Modifier.testTag("DownloadStatusMessage")

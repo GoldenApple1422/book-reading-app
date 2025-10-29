@@ -40,6 +40,8 @@
     <string name="download_book">Download Book</string>
     <string name="supported_formats">Supported formats: HTML</string>
     <string name="book_url">Book URL</string>
+    <string name="download_success">Book downloaded successfully!</string>
+
     <!-- Home Screen  -->
     <string name="bookshelf">Your Books</string>
     <string name="home">Home</string>
