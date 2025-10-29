@@ -78,8 +78,11 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.platform.testTag
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,7 +118,7 @@ fun AdaptiveAppPreview() {
 @ExperimentalMaterial3Api
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
     val navController = rememberNavController()
-    val bookViewModel: BookViewModel = viewModelInitialization()
+    val bookViewModel: BookViewModel = hiltViewModel()
     val (isImmersive, toggleImmersive) = rememberImmersiveController()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
@@ -304,22 +307,22 @@ fun PermanentNavigationDrawerComponent(
     )
 }
 
-@Composable
-fun viewModelInitialization(): BookViewModel {
-    val book1Title = stringResource(R.string.book1)
-    val book2Title = stringResource(R.string.book2)
-    val book3Title = stringResource(R.string.book3)
-    val chapters = stringArrayResource(R.array.chapters).toList()
-    val bookImage = R.drawable.tempbookimage
-    val baseBooks = mutableListOf<Book>()
-    baseBooks.add(Book(book1Title, bookImage, chapters, null))
-    baseBooks.add(Book(book2Title, bookImage, chapters, null))
-    baseBooks.add(Book(book3Title, bookImage, chapters, null))
-    val factory = viewModelFactory {
-        initializer { BookViewModel(baseBooks) }
-    }
-    return viewModel(factory = factory)
-}
+//@Composable
+//fun viewModelInitialization(): BookViewModel {
+//    val book1Title = stringResource(R.string.book1)
+//    val book2Title = stringResource(R.string.book2)
+//    val book3Title = stringResource(R.string.book3)
+//    val chapters = stringArrayResource(R.array.chapters).toList()
+//    val bookImage = R.drawable.tempbookimage
+//    val baseBooks = mutableListOf<Book>()
+//    baseBooks.add(Book(book1Title, bookImage, chapters, null))
+//    baseBooks.add(Book(book2Title, bookImage, chapters, null))
+//    baseBooks.add(Book(book3Title, bookImage, chapters, null))
+//    val factory = viewModelFactory {
+//        initializer { BookViewModel(baseBooks) }
+//    }
+//    return viewModel(factory = factory)
+//}
 
 
 @Composable
