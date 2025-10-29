@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.data.BookData
 import java.time.LocalDateTime
 import com.example.mobile_dev_project.data.FileRepository
+import com.example.mobile_dev_project.data.UnzipUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -122,6 +123,8 @@ class BookViewModel (
             Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
             val contents = fileRepository.listDirectoryContents(bookName)
             Log.d(TAG, "Contents: $contents")
+            UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
+            Log.d(TAG, "Unzipped: $bookName")
         }
         return success
     }

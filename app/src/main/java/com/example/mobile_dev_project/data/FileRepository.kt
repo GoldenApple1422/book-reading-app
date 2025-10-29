@@ -16,6 +16,11 @@ private const val TAG = "FileRepo"
 // https://gitlab.com/crdavis/networkandfileio/-/blob/master/app/src/main/java/com/example/networkandfileio/data/repository/FileRepository.kt?ref_type=heads
 class FileRepository(private val context: Context) {
 
+    fun getDownloadFolderPath(fileName: String) : String {
+        // https://stackoverflow.com/questions/5971964/when-should-i-use-file-separator-and-when-file-pathseparator
+        return context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS).toString() + File.separator + fileName
+    }
+
     fun createFile(directoryName: String, fileName: String): File {
         val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         if (!downloadFolder.exists()) downloadFolder.mkdirs()
