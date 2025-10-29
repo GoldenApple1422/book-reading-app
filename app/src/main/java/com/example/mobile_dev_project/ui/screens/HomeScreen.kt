@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -41,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
@@ -284,7 +286,9 @@ fun HomeScreenPreview() {
         ),
         lastAccessedAt = LocalDateTime.now()
     )
-    val mockViewModel = BookViewModel(listOf(sampleBook))
+    // https://stackoverflow.com/questions/64675386/how-to-get-activity-in-compose
+    val context = LocalContext.current
+    val mockViewModel = BookViewModel(listOf(sampleBook), FileRepository(context))
     MobileDevProjectTheme {
         HomeScreen(
             modifier = Modifier,

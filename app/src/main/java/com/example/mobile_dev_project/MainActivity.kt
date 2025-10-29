@@ -87,6 +87,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.ViewModelProvider
 
 
 class MainActivity : ComponentActivity() {
@@ -325,7 +326,14 @@ fun viewModelInitialization(): BookViewModel {
     baseBooks.add(Book(book2Title, bookImage, chapters, null))
     baseBooks.add(Book(book3Title, bookImage, chapters, null))
     val factory = viewModelFactory {
-        initializer { BookViewModel(baseBooks) }
+        initializer {
+            // Taken from Week 11 code example
+            // https://gitlab.com/crdavis/networkandfileio/-/blob/master/app/src/main/java/com/example/networkandfileio/data/repository/FileRepository.kt?ref_type=heads
+            val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BookApp
+            // Get repository object from application container
+            val repository = app.container.fileRepository
+            BookViewModel(baseBooks, repository)
+        }
     }
     return viewModel(factory = factory)
 }
@@ -373,7 +381,7 @@ private fun NavHostContainer(
                     onToggleImmersive = toggleImmersive
                 )
             }
-            composable(NavRoutes.Download.route) { DownloadScreen() }
+            composable(NavRoutes.Download.route) { DownloadScreen(bookViewModel) }
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,

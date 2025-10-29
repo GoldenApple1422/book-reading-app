@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
@@ -149,8 +151,9 @@ fun ReadingScreenPreview() {
         ),
         lastAccessedAt = LocalDateTime.now()
     )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
+    // https://stackoverflow.com/questions/64675386/how-to-get-activity-in-compose
+    val context = LocalContext.current
+    val mockViewModel = BookViewModel(listOf(sampleBook), FileRepository(context))
     mockViewModel.setDisplayedBook("Sample Book Title")
 
     MobileDevProjectTheme {

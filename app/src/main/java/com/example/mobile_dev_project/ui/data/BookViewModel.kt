@@ -1,19 +1,26 @@
 package com.example.mobile_dev_project.ui.data
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
+import com.example.mobile_dev_project.data.FileRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+
+private const val TAG = "BookViewModel"
 
 /**
  * View model to handle states
  * @param baseBooks A [List] of [String] that holds our current sample of books
  */
-class BookViewModel (baseBooks: List<Book>): ViewModel() {
+class BookViewModel (baseBooks: List<Book>, private val fileRepository: FileRepository): ViewModel() {
     /**
      * State Values
      */
@@ -92,7 +99,18 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
      * TODO: Adds a book using url
      **/
     fun downloadBook(url: String){
+        // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
+        // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
+        viewModelScope.launch(Dispatchers.IO) {
+            Log.d(TAG, "Starting download for: $url")
+            val file = fileRepository.createFile("TEST", "TEST.zip")
+            Log.d(TAG, "Saving to: ${file.absolutePath}")
+            val success = fileRepository.downloadFile(url, file)
 
+            Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
+            val contents = fileRepository.listDirectoryContents("TEST")
+            Log.d(TAG, "Contents: $contents")
+        }
     }
 
     /**
