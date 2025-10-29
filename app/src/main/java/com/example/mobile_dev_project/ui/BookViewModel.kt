@@ -8,12 +8,34 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import com.example.mobile_dev_project.ui.data.Book
 import java.time.LocalDateTime
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobile_dev_project.ui.data.Chapter
+import com.example.mobile_dev_project.ui.data.Metadata
+import com.example.mobile_dev_project.ui.data.BookRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * View model to handle states
  * @param baseBooks A [List] of [String] that holds our current sample of books
  */
-class BookViewModel (baseBooks: List<Book>): ViewModel() {
+@HiltViewModel
+class BookViewModel @Inject constructor(
+    private val repository: BookRepository
+): ViewModel() {
+
+    private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
+    val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+    private val _allChapters = MutableStateFlow<List<Chapter>>(emptyList())
+    val allChapters: StateFlow<List<Chapter>> = _allChapters.asStateFlow()
+    private val _allMetaData = MutableStateFlow<List<Metadata>>(emptyList())
+    val allMetadata: StateFlow<List<Metadata>> = _allMetaData.asStateFlow()
+
     /**
      * State Values
      */
@@ -32,14 +54,17 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
         currentChapterIndex = 0
         searchText = ""
         downloadText = ""
-        val book = books.firstOrNull{it.title == bookTitle}
-        if (book != null) {
-            book.lastAccessedAt = LocalDateTime.now()
-            displayedBook = book
+        viewModelScope.launch{
+            repository.findBook(bookTitle).collect{
+                books -> displayedBook = books[0]
+            }
+        }
+        if (displayedBook != null) {
+            displayedBook!!.lastAccessed = LocalDateTime.now()
         }else {
             displayedBook = null
         }
-}
+    }
 
     /**
      * Returns the current books title
@@ -99,8 +124,10 @@ class BookViewModel (baseBooks: List<Book>): ViewModel() {
      * Setups the books on initialization
      */
     init{
-        for(book in baseBooks){
-            books.add(book)
+        viewModelScope.launch {
+            repository.allBooks.collect { books ->
+                _allBooks.value = books
+            }
         }
     }
 }

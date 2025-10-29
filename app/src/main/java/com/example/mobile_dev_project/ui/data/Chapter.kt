@@ -30,12 +30,14 @@ class Chapter {
 
     constructor()
     constructor(
+        bookId: Int,
         title: String,
         htmlPath: String,
         contentPreview: String,
         wordCount: Int,
         lastReadPos: Int?
     ) {
+        this.bookId = bookId
         this.title = title
         this.htmlPath = htmlPath
         this.contentPreview = contentPreview

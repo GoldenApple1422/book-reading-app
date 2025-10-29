@@ -22,7 +22,8 @@ class Metadata {
     var key: String = ""
     var value: String = ""
     constructor()
-    constructor(key: String, value: String) {
+    constructor(bookId: Int,key: String, value: String) {
+        this.bookId = bookId
         this.key = key
         this.value = value
     }
