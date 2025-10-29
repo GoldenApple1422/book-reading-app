@@ -3,7 +3,6 @@ package com.example.mobile_dev_project.ui.data
 import androidx.annotation.DrawableRes
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Date
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey

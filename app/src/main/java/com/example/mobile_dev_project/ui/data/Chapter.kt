@@ -1,0 +1,44 @@
+package com.example.mobile_dev_project.ui.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "chapters",
+    foreignKeys = [ForeignKey(
+        entity=Book::class,
+        parentColumns = ["bookId"],
+        childColumns = ["bookId"],
+        onDelete = ForeignKey.CASCADE
+    )]
+)
+class Chapter {
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "chapterId")
+    var id: Int = 0
+
+    var title: String = ""
+    var htmlPath: String = ""
+    var contentPreview: String = ""
+    var wordCount: Int = 0
+    var lastReadPos: Int? = null
+
+
+
+    constructor()
+    constructor(
+        title: String,
+        htmlPath: String,
+        contentPreview: String,
+        wordCount: Int,
+        lastReadPos: Int?
+    ) {
+        this.title = title
+        this.htmlPath = htmlPath
+        this.contentPreview = contentPreview
+        this.wordCount = wordCount
+        this.lastReadPos = lastReadPos
+    }
+}
