@@ -71,4 +71,12 @@
         <item name="frank_url">https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
         <item name="nat_phil_url">https://www.gutenberg.org/cache/epub/52921/pg52921-h.zip</item>
     </string-array>
+
+    <!-- Book Images -->
+    <!--  https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources  -->
+    <string-array name="image_array">
+        <item>@drawable/pride_and_prejudice</item>
+        <item>@drawable/frankenstein</item>
+        <item>@drawable/natural_philosophy</item>
+    </string-array>
 </resources>

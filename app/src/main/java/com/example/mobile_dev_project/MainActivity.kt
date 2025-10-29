@@ -3,6 +3,7 @@
 package com.example.mobile_dev_project
 
 import android.app.Activity
+import android.content.res.TypedArray
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -77,6 +78,13 @@ import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -393,4 +401,25 @@ private fun NavHostContainer(
             }
         }
     }
+}
+
+/**
+ * Sets up the initial books
+ * TODO: ADD MORE EVENTUALLY AND USE IN CODE
+ */
+@Composable
+private fun getInitialBooks(): List<Book> {
+    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
+    val context = LocalContext.current
+    val bookNames = stringArrayResource(R.array.book_names)
+    val chapters = stringArrayResource(R.array.chapters).toList()
+    val books = mutableListOf<Book>()
+    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
+    val imageResources: TypedArray = context.resources.obtainTypedArray(R.array.image_array)
+    // https://kotlinlang.org/docs/control-flow.html#arrays
+    for (i in bookNames.indices) {
+        // https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources
+        books.add(Book(bookNames[i], imageResources.getResourceId(i, -1), chapters, null))
+    }
+    return books
 }
