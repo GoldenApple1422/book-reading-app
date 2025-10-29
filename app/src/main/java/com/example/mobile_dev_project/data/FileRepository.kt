@@ -48,7 +48,7 @@ class FileRepository(private val context: Context) {
      * @param directoryName The name of the directory.
      * @return The list of files in the directory.
      */
-    fun listDirectoryContents(directoryName: String): List<String> {
+    suspend fun listDirectoryContents(directoryName: String): List<String> {
         val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         return downloadFolder.listFiles()?.map { it.name } ?: emptyList()
     }
@@ -59,7 +59,7 @@ class FileRepository(private val context: Context) {
      * @param file The file to download.
      * @return True if the file was downloaded successfully, false otherwise.
      */
-    fun downloadFile(url: String, file: File): Boolean {
+    suspend fun downloadFile(url: String, file: File): Boolean {
         return try {
             val client = OkHttpClient()
             val request = Request.Builder().url(url).build()
@@ -101,7 +101,7 @@ class FileRepository(private val context: Context) {
      * Deletes the contents of a directory.
      * @param directoryName The name of the directory.
      */
-    fun deleteDirectoryContents(directoryName: String) {
+    suspend fun deleteDirectoryContents(directoryName: String) {
         val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         downloadFolder.listFiles()?.forEach { it.delete() }
     }

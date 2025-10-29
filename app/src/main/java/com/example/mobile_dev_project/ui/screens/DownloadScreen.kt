@@ -16,6 +16,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,6 +40,8 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
+
+
 /**
  * The Download Screen for the Readroid App.
  * @param bookViewModel The [BookViewModel] used for downloading the book.
@@ -47,8 +50,9 @@ import java.time.LocalDateTime
 @Composable
 fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) {
     var url by rememberSaveable { mutableStateOf("") }
-    var isDownloading by rememberSaveable { mutableStateOf(false) }
-    var statusMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
+    val isDownloading by bookViewModel.isDownloading.collectAsState()
+    val statusMessage by bookViewModel.statusMessage.collectAsState()
 
     Column(
         modifier = Modifier
@@ -83,13 +87,7 @@ fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) 
                 url = url,
                 isDownloading = isDownloading,
                 onDownload = {
-                    var success = bookViewModel.downloadBook(url)
-                    isDownloading = success
-                    if (statusMessage.isNullOrEmpty()) {
-                        statusMessage = "Book downloaded successfully!"
-                    } else {
-                        statusMessage = null
-                    }
+                    bookViewModel.downloadBookFromUrl(url)
                 }
             )
             DownloadStatusMessage(statusMessage)
