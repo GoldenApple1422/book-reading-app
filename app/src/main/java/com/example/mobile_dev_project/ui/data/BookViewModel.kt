@@ -39,7 +39,7 @@ class BookViewModel (
     var currentChapterIndex by mutableIntStateOf(0)
     // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
     val isDownloading = MutableStateFlow(false)
-    val statusMessage = MutableStateFlow<String?>(null)
+    val downloadSuccessful = MutableStateFlow(false)
 
     /**
      * Find the book using title
@@ -116,9 +116,10 @@ class BookViewModel (
         // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
         viewModelScope.launch(Dispatchers.IO) {
             isDownloading.value = true
+            downloadSuccessful.value = false
             val success = downloadBook(url)
             isDownloading.value = false
-            statusMessage.value = if (success) "Download successful" else "Download failed"
+            downloadSuccessful.value = success
         }
     }
 
