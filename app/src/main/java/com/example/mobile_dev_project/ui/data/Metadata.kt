@@ -2,8 +2,26 @@ package com.example.mobile_dev_project.ui.data
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "metadatas")
+@Entity(tableName = "metadatas",
+    foreignKeys = [ForeignKey(
+        entity=Book::class,
+        parentColumns = ["bookId"],
+        childColumns = ["bookId"],
+        onDelete = ForeignKey.CASCADE
+    )])
 class Metadata {
+    @PrimaryKey(autoGenerate = true)
+    var metadataId: Int = 0
+    var key: String = ""
+    var value: String = ""
+    constructor()
+    constructor(key: String, value: String) {
+        this.key = key
+        this.value = value
+    }
+
+
 }

@@ -16,8 +16,7 @@ import androidx.room.PrimaryKey
 )
 class Chapter {
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "chapterId")
-    var id: Int = 0
+    var chapterId: Int = 0
 
     var title: String = ""
     var htmlPath: String = ""

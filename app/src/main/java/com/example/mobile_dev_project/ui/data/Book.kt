@@ -17,8 +17,7 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "books")
 class Book{
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "bookId")
-    var id: Int = 0
+    var bookId: Int = 0
     var title: String = ""
     var author: String = ""
     var sourceUrl: String = ""
