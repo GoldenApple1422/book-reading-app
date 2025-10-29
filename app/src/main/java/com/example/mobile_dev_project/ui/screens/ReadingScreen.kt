@@ -152,7 +152,7 @@ fun ReadingScreenPreview() {
         ),
         lastAccessedAt = LocalDateTime.now()
     )
-    val bookData = listOf(BookData("Sample Book Title", "url", null))
+    val bookData = listOf(BookData("Sample Book Title", "url"))
     val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
     mockViewModel.setDisplayedBook("Sample Book Title")
 

@@ -349,7 +349,7 @@ private fun getBookData(bookNames: Array<String>, bookURLs: Array<String>): List
     val bookData = mutableListOf<BookData>()
     // https://kotlinlang.org/docs/control-flow.html#arrays
     for(i in bookNames.indices) {
-        bookData.add(BookData(bookNames[i], bookURLs[i], null))
+        bookData.add(BookData(bookNames[i], bookURLs[i]))
     }
     return bookData
 }
