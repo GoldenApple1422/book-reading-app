@@ -7,13 +7,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.data.BookData
 import java.time.LocalDateTime
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.data.UnzipUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
 
 private const val TAG = "BookViewModel"
 
@@ -36,6 +37,9 @@ class BookViewModel (
     var searchText by mutableStateOf<String>("")
     var downloadText by mutableStateOf("")
     var currentChapterIndex by mutableIntStateOf(0)
+    // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
+    val isDownloading = MutableStateFlow(false)
+    val statusMessage = MutableStateFlow<String?>(null)
 
     /**
      * Find the book using title
@@ -102,31 +106,46 @@ class BookViewModel (
             currentChapterIndex --
         }
     }
+
+    /**
+     * Calls the downloadBook function in a coroutine and sets the isDownloading and statusMessage values
+     * @param url [String] of the book to download
+     */
+    fun downloadBookFromUrl(url: String) {
+        // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
+        // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
+        viewModelScope.launch(Dispatchers.IO) {
+            isDownloading.value = true
+            val success = downloadBook(url)
+            isDownloading.value = false
+            statusMessage.value = if (success) "Download successful" else "Download failed"
+        }
+    }
+
     /**
      * Download a book using a url
      * @param url [String] of the book to download
      **/
-    fun downloadBook(url: String): Boolean {
-        var success = false
+    suspend fun downloadBook(url: String): Boolean {
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/find.html
-        val bookData = bookData.find { it.url == url }
-        if(bookData == null) return false
+        val bookData = bookData.find { it.url == url } ?: return false
         val bookName = bookData.title
-        // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
-        // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
-        viewModelScope.launch(Dispatchers.IO) {
-            Log.d(TAG, "Starting download for: $url")
-            val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
-            Log.d(TAG, "Saving to: ${file.absolutePath}")
-            success = fileRepository.downloadFile(url, file)
 
-            Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
-            val contents = fileRepository.listDirectoryContents(bookName)
-            Log.d(TAG, "Contents: $contents")
-            UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
-            Log.d(TAG, "Unzipped: $bookName")
-        }
-        return success
+        Log.d(TAG, "Starting download for: $url")
+        val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
+        Log.d(TAG, "Saving to: ${file.absolutePath}")
+
+        val success = fileRepository.downloadFile(url, file)
+        Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
+        if(!success) return false
+
+        UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
+        Log.d(TAG, "Unzipped: $bookName")
+
+        val contents = fileRepository.listDirectoryContents(bookName)
+        Log.d(TAG, "Contents: $contents")
+
+        return true
     }
 
     /**

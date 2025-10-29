@@ -18,7 +18,7 @@ object UnzipUtils {
      * @throws IOException
      */
     @Throws(IOException::class)
-    fun unzip(zipFilePath: File, destDirectory: String) {
+    suspend fun unzip(zipFilePath: File, destDirectory: String) {
 
         File(destDirectory).run {
             if (!exists()) {
