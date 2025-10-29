@@ -1,0 +1,108 @@
+package com.example.mobile_dev_project.data
+
+import android.content.Context
+import android.os.Environment
+import android.util.Log
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStream
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.IOException
+
+private const val TAG = "FileRepo"
+
+// Taken from Week 11 code example
+// https://gitlab.com/crdavis/networkandfileio/-/blob/master/app/src/main/java/com/example/networkandfileio/data/repository/FileRepository.kt?ref_type=heads
+
+/**
+ * The FileRepository class that is used to handle file operations.
+ * @param context The context used to access the file system.
+ */
+class FileRepository(private val context: Context) {
+
+    /**
+     * Returns the path to the download folder with the file name appended.
+     * @param fileName The name of the file.
+     * @return The path to the download folder.
+     */
+    fun getDownloadFolderPath(fileName: String) : String {
+        // https://stackoverflow.com/questions/5971964/when-should-i-use-file-separator-and-when-file-pathseparator
+        return context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS).toString() + File.separator + fileName
+    }
+
+    /**
+     * Creates a file in the download folder.
+     * @param directoryName The name of the directory.
+     * @param fileName The name of the file.
+     * @return The file.
+     */
+    fun createFile(directoryName: String, fileName: String): File {
+        val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        if (!downloadFolder.exists()) downloadFolder.mkdirs()
+        return File(downloadFolder, fileName)
+    }
+
+    /**
+     * Lists the contents of a directory.
+     * @param directoryName The name of the directory.
+     * @return The list of files in the directory.
+     */
+    suspend fun listDirectoryContents(directoryName: String): List<String> {
+        val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        return downloadFolder.listFiles()?.map { it.name } ?: emptyList()
+    }
+
+    /**
+     * Downloads a file from a URL.
+     * @param url The URL of the file.
+     * @param file The file to download.
+     * @return True if the file was downloaded successfully, false otherwise.
+     */
+    suspend fun downloadFile(url: String, file: File): Boolean {
+        return try {
+            val client = OkHttpClient()
+            val request = Request.Builder().url(url).build()
+            val response = client.newCall(request).execute()
+            Log.d(TAG, "response " + response.code)
+
+            if (!response.isSuccessful || response.body == null) {
+                Log.e(TAG, "response failed" + response.message)
+                return false
+            }
+
+            response.body!!.byteStream().use { inputStream ->
+                FileOutputStream(file).use { outputStream ->
+                    copyStream(inputStream, outputStream)
+                }
+            }
+            true
+        } catch (e: IOException) {
+            Log.e(TAG, "error downloading file")
+            e.printStackTrace()
+            false
+        }
+    }
+
+    /**
+     * Copies a stream to a file.
+     * @param input The input stream.
+     * @param output The output stream.
+     */
+    private fun copyStream(input: InputStream, output: FileOutputStream) {
+        val buffer = ByteArray(1024)
+        var length: Int
+        while (input.read(buffer).also { length = it } > 0) {
+            output.write(buffer, 0, length)
+        }
+    }
+
+    /**
+     * Deletes the contents of a directory.
+     * @param directoryName The name of the directory.
+     */
+    suspend fun deleteDirectoryContents(directoryName: String) {
+        val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        downloadFolder.listFiles()?.forEach { it.delete() }
+    }
+}
