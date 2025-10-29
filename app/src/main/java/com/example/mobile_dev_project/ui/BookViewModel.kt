@@ -80,7 +80,8 @@ class BookViewModel @Inject constructor(
      * @return [String] of the current chapter
      */
     fun getCurrentChapter(): String?{
-        return displayedBook?.sampleChapters?.get(currentChapterIndex)
+//        return displayedBook?.sampleChapters?.get(currentChapterIndex)
+        return null
     }
 
     /**
@@ -89,20 +90,20 @@ class BookViewModel @Inject constructor(
      * @param newChapterIndex [Int] of the new chapter to display
      */
     fun setCurrentChapter(newChapterIndex: Int){
-        val chapters = displayedBook?.sampleChapters ?: return
-        if(newChapterIndex >= 0 && newChapterIndex < chapters.size){
-            currentChapterIndex = newChapterIndex
-        }
+//        val chapters = displayedBook?.sampleChapters ?: return
+//        if(newChapterIndex >= 0 && newChapterIndex < chapters.size){
+//            currentChapterIndex = newChapterIndex
+//        }
     }
     /**
      * Goes to the next chapter using an index value
      * Updates the currentChapterIndex by 1
      **/
     fun nextChapter(){
-        val chapters = displayedBook?.sampleChapters ?: return
-        if((currentChapterIndex + 1) < chapters.size){
-            currentChapterIndex ++
-        }
+//        val chapters = displayedBook?.sampleChapters ?: return
+//        if((currentChapterIndex + 1) < chapters.size){
+//            currentChapterIndex ++
+//        }
     }
     /**
      * Goes to previous chapter using an index value
