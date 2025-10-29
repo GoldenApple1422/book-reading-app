@@ -1,4 +1,4 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -6,8 +6,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import com.example.mobile_dev_project.ui.data.Book
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 /**
  * View model to handle states

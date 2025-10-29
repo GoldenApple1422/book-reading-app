@@ -68,7 +68,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -76,17 +76,8 @@ import com.example.mobile_dev_project.ui.screens.SearchScreen
 import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 
 
 class MainActivity : ComponentActivity() {
