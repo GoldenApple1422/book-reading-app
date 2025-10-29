@@ -8,10 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mobile_dev_project.data.BookData
 import java.time.LocalDateTime
 import com.example.mobile_dev_project.data.FileRepository
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 private const val TAG = "BookViewModel"
@@ -19,8 +19,14 @@ private const val TAG = "BookViewModel"
 /**
  * View model to handle states
  * @param baseBooks A [List] of [String] that holds our current sample of books
+ * @param bookData A [List] of [BookData] that holds the urls and names for initial books
+ * @param fileRepository A [FileRepository] that handles file operations
  */
-class BookViewModel (baseBooks: List<Book>, private val fileRepository: FileRepository): ViewModel() {
+class BookViewModel (
+    baseBooks: List<Book>,
+    private val bookData: List<BookData>,
+    private val fileRepository: FileRepository?
+): ViewModel() {
     /**
      * State Values
      */
@@ -96,21 +102,28 @@ class BookViewModel (baseBooks: List<Book>, private val fileRepository: FileRepo
         }
     }
     /**
-     * TODO: Adds a book using url
+     * Download a book using a url
+     * @param url [String] of the book to download
      **/
-    fun downloadBook(url: String){
+    fun downloadBook(url: String): Boolean {
+        var success = false
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/find.html
+        val bookData = bookData.find { it.url == url }
+        if(bookData == null) return false
+        val bookName = bookData.title
         // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
         // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
         viewModelScope.launch(Dispatchers.IO) {
             Log.d(TAG, "Starting download for: $url")
-            val file = fileRepository.createFile("TEST", "TEST.zip")
+            val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
             Log.d(TAG, "Saving to: ${file.absolutePath}")
-            val success = fileRepository.downloadFile(url, file)
+            success = fileRepository.downloadFile(url, file)
 
             Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
-            val contents = fileRepository.listDirectoryContents("TEST")
+            val contents = fileRepository.listDirectoryContents(bookName)
             Log.d(TAG, "Contents: $contents")
         }
+        return success
     }
 
     /**

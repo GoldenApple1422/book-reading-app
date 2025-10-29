@@ -59,12 +59,16 @@
     <string name="logo">Logo</string>
 
     <!-- Book Titles -->
-    <string name="pride_and_prejudice">Pride and Prejudice</string>
-    <string name="frankenstein">Frankenstein</string>
-    <string name="natural_philosophy">Science for the School and Family, Part I: Natural Philosophy</string>
+    <string-array name="book_names">
+        <item name="pride_and_prejudice">Pride and Prejudice</item>
+        <item name="frankenstein">Frankenstein</item>
+        <item name="natural_philosophy">Science for the School and Family, Part I: Natural Philosophy</item>
+    </string-array>
 
     <!-- Book URLs -->
-    <string name="pp_url">https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</string>
-    <string name="frank_url">https://www.gutenberg.org/cache/epub/84/pg84-h.zip</string>
-    <string name="nat_phil_url">https://www.gutenberg.org/cache/epub/52921/pg52921-h.zip</string>
+    <string-array name="book_urls">
+        <item name="pp_url">https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
+        <item name="frank_url">https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
+        <item name="nat_phil_url">https://www.gutenberg.org/cache/epub/52921/pg52921-h.zip</item>
+    </string-array>
 </resources>

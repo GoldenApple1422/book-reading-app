@@ -88,6 +88,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.ViewModelProvider
+import com.example.mobile_dev_project.data.BookData
 
 
 class MainActivity : ComponentActivity() {
@@ -325,6 +326,9 @@ fun viewModelInitialization(): BookViewModel {
     baseBooks.add(Book(book1Title, bookImage, chapters, null))
     baseBooks.add(Book(book2Title, bookImage, chapters, null))
     baseBooks.add(Book(book3Title, bookImage, chapters, null))
+    val bookNames = stringArrayResource(R.array.book_names)
+    val bookUrls = stringArrayResource(R.array.book_urls)
+    val bookData = getBookData(bookNames, bookUrls)
     val factory = viewModelFactory {
         initializer {
             // Taken from Week 11 code example
@@ -332,10 +336,22 @@ fun viewModelInitialization(): BookViewModel {
             val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BookApp
             // Get repository object from application container
             val repository = app.container.fileRepository
-            BookViewModel(baseBooks, repository)
+
+            BookViewModel(baseBooks, bookData, repository)
         }
     }
     return viewModel(factory = factory)
+}
+
+private fun getBookData(bookNames: Array<String>, bookURLs: Array<String>): List<BookData> {
+    // https://www.geeksforgeeks.org/kotlin/kotlin-mutablelistof
+    // https://stackoverflow.com/questions/33278869/how-do-i-initialize-kotlins-mutablelist-to-empty-mutablelist
+    val bookData = mutableListOf<BookData>()
+    // https://kotlinlang.org/docs/control-flow.html#arrays
+    for(i in bookNames.indices) {
+        bookData.add(BookData(bookNames[i], bookURLs[i], null))
+    }
+    return bookData
 }
 
 
