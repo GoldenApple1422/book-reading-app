@@ -83,8 +83,8 @@ fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) 
                 url = url,
                 isDownloading = isDownloading,
                 onDownload = {
-                    bookViewModel.downloadBook(url)
-                    isDownloading = !isDownloading
+                    var success = bookViewModel.downloadBook(url)
+                    isDownloading = success
                     if (statusMessage.isNullOrEmpty()) {
                         statusMessage = "Book downloaded successfully!"
                     } else {
