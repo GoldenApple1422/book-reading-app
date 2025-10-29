@@ -18,6 +18,7 @@ class Metadata {
 
     @ColumnInfo(index = true)
     var bookId: Int = 0
+
     var key: String = ""
     var value: String = ""
     constructor()
