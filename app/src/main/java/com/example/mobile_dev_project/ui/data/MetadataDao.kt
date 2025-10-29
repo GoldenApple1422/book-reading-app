@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MetadataDao {
     @Insert
-    suspend fun insertMetaData(metadata: Metadata)
+    suspend fun insertMetadata(metadata: Metadata)
 
     @Query("SELECT * FROM metadatas WHERE bookId = :bookId")
     fun findMetadata(bookId: Int): Flow<List<Metadata>>
