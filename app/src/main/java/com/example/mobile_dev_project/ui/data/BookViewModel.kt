@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.mobile_dev_project.R
 
 private const val TAG = "BookViewModel"
 
@@ -39,6 +40,7 @@ class BookViewModel (
     var currentChapterIndex by mutableIntStateOf(0)
     // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
     val isDownloading = MutableStateFlow(false)
+    val statusMessageId = MutableStateFlow<Int?>(null)
     val downloadSuccessful = MutableStateFlow(false)
 
     /**
@@ -116,9 +118,14 @@ class BookViewModel (
         // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
         viewModelScope.launch(Dispatchers.IO) {
             isDownloading.value = true
-            downloadSuccessful.value = false
             val success = downloadBook(url)
             isDownloading.value = false
+            if(!success) {
+                statusMessageId.value = R.string.download_failed
+            }
+            else {
+                statusMessageId.value = R.string.download_success
+            }
             downloadSuccessful.value = success
         }
     }
@@ -134,6 +141,7 @@ class BookViewModel (
 
         Log.d(TAG, "Starting download for: $url")
         val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
+        statusMessageId.value = R.string.downloading_files
         Log.d(TAG, "Saving to: ${file.absolutePath}")
 
         val success = fileRepository.downloadFile(url, file)
@@ -141,6 +149,7 @@ class BookViewModel (
         if(!success) return false
 
         UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
+        statusMessageId.value = R.string.unzipping
         Log.d(TAG, "Unzipped: $bookName")
 
         val contents = fileRepository.listDirectoryContents(bookName)
