@@ -15,6 +15,9 @@ import androidx.room.PrimaryKey
 class Metadata {
     @PrimaryKey(autoGenerate = true)
     var metadataId: Int = 0
+
+    @ColumnInfo(index = true)
+    var bookId: Int = 0
     var key: String = ""
     var value: String = ""
     constructor()

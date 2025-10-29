@@ -18,6 +18,8 @@ class Chapter {
     @PrimaryKey(autoGenerate = true)
     var chapterId: Int = 0
 
+    @ColumnInfo(index = true)
+    var bookId: Int = 0
     var title: String = ""
     var htmlPath: String = ""
     var contentPreview: String = ""
