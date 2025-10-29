@@ -3,6 +3,7 @@
 package com.example.mobile_dev_project
 
 import android.app.Activity
+import android.content.res.TypedArray
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -85,8 +86,11 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.ViewModelProvider
+import com.example.mobile_dev_project.data.BookData
 
 
 class MainActivity : ComponentActivity() {
@@ -324,10 +328,32 @@ fun viewModelInitialization(): BookViewModel {
     baseBooks.add(Book(book1Title, bookImage, chapters, null))
     baseBooks.add(Book(book2Title, bookImage, chapters, null))
     baseBooks.add(Book(book3Title, bookImage, chapters, null))
+    val bookNames = stringArrayResource(R.array.book_names)
+    val bookUrls = stringArrayResource(R.array.book_urls)
+    val bookData = getBookData(bookNames, bookUrls)
     val factory = viewModelFactory {
-        initializer { BookViewModel(baseBooks) }
+        initializer {
+            // Taken from Week 11 code example
+            // https://gitlab.com/crdavis/networkandfileio/-/blob/master/app/src/main/java/com/example/networkandfileio/data/repository/FileRepository.kt?ref_type=heads
+            val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BookApp
+            // Get repository object from application container
+            val repository = app.container.fileRepository
+
+            BookViewModel(baseBooks, bookData, repository)
+        }
     }
     return viewModel(factory = factory)
+}
+
+private fun getBookData(bookNames: Array<String>, bookURLs: Array<String>): List<BookData> {
+    // https://www.geeksforgeeks.org/kotlin/kotlin-mutablelistof
+    // https://stackoverflow.com/questions/33278869/how-do-i-initialize-kotlins-mutablelist-to-empty-mutablelist
+    val bookData = mutableListOf<BookData>()
+    // https://kotlinlang.org/docs/control-flow.html#arrays
+    for(i in bookNames.indices) {
+        bookData.add(BookData(bookNames[i], bookURLs[i]))
+    }
+    return bookData
 }
 
 
@@ -373,7 +399,7 @@ private fun NavHostContainer(
                     onToggleImmersive = toggleImmersive
                 )
             }
-            composable(NavRoutes.Download.route) { DownloadScreen() }
+            composable(NavRoutes.Download.route) { DownloadScreen(bookViewModel) }
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
@@ -399,4 +425,25 @@ private fun NavHostContainer(
             }
         }
     }
+}
+
+/**
+ * Sets up the initial books
+ * TODO: ADD MORE EVENTUALLY AND USE IN CODE
+ */
+@Composable
+private fun getInitialBooks(): List<Book> {
+    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
+    val context = LocalContext.current
+    val bookNames = stringArrayResource(R.array.book_names)
+    val chapters = stringArrayResource(R.array.chapters).toList()
+    val books = mutableListOf<Book>()
+    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
+    val imageResources: TypedArray = context.resources.obtainTypedArray(R.array.image_array)
+    // https://kotlinlang.org/docs/control-flow.html#arrays
+    for (i in bookNames.indices) {
+        // https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources
+        books.add(Book(bookNames[i], imageResources.getResourceId(i, -1), chapters, null))
+    }
+    return books
 }

@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,31 +15,60 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.BookData
+import com.example.mobile_dev_project.data.FileRepository
+import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import androidx.annotation.StringRes
+
 
 /**
  * The Download Screen for the Readroid App.
- *
+ * @param bookViewModel The [BookViewModel] used for downloading the book.
  * @param modifier The modifier used for instrumentation testing.
  */
 @Composable
-fun DownloadScreen(modifier: Modifier = Modifier) {
+fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) {
     var url by rememberSaveable { mutableStateOf("") }
-    var isDownloading by rememberSaveable { mutableStateOf(false) }
-    var statusMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
+    val isDownloading by bookViewModel.isDownloading.collectAsState()
+    val downloadSuccessful by bookViewModel.downloadSuccessful.collectAsState()
+    var statusMessageId by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    // https://developer.android.com/develop/ui/compose/side-effects
+    // and Lecture Week 10
+    LaunchedEffect(downloadSuccessful) {
+        statusMessageId = when (downloadSuccessful) {
+            true -> R.string.download_success
+            else -> null
+        }
+    }
+
+    // Taken from Lecture Week 10
+    LaunchedEffect(key1 = Unit) {
+        // Reset status message
+        statusMessageId = null
+    }
 
     Column(
         modifier = Modifier
@@ -73,15 +103,10 @@ fun DownloadScreen(modifier: Modifier = Modifier) {
                 url = url,
                 isDownloading = isDownloading,
                 onDownload = {
-                    isDownloading = !isDownloading
-                    if (statusMessage.isNullOrEmpty()) {
-                        statusMessage = "Book downloaded successfully!"
-                    } else {
-                        statusMessage = null
-                    }
+                    bookViewModel.downloadBookFromUrl(url)
                 }
             )
-            DownloadStatusMessage(statusMessage)
+            DownloadStatusMessage(statusMessageId)
             DownloadHintText()
         }
     }
@@ -187,14 +212,14 @@ private fun DownloadActionButton(url: String, isDownloading: Boolean, onDownload
 /**
  * Status message that gives the user feedback about the status of their download.
  *
- * @param statusMessage The [String] status message to display, can be null.
+ * @param statusMessageId The string resource ID of the status message to display, can be null.
  */
 @Composable
-private fun DownloadStatusMessage(statusMessage: String?) {
+private fun DownloadStatusMessage(@StringRes statusMessageId: Int?) {
     // Scope function source: https://kotlinlang.org/docs/scope-functions.html#let
-    statusMessage?.let {
+    statusMessageId?.let {
         Text(
-            text = it, style = MaterialTheme.typography.bodyMedium.copy(
+            text = stringResource(it), style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.primary
             ), textAlign = TextAlign.Center,
             modifier = Modifier.testTag("DownloadStatusMessage")
@@ -220,11 +245,22 @@ private fun DownloadHintText() {
 /**
  * Preview function for displaying the [DownloadScreen]
  */
+@SuppressLint("ViewModelConstructorInComposable")
 @Composable
 @Preview(showBackground = true, widthDp = 400)
 fun DownloadScreenPreview() {
+    val sampleBook = Book(
+        title = "Sample Book Title",
+        bookImageRes = R.drawable.tempbookimage,
+        sampleChapters = listOf(
+            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+        ),
+        lastAccessedAt = LocalDateTime.now()
+    )
+    val bookData = listOf(BookData("Sample Book Title", "url"))
+    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
     MobileDevProjectTheme {
-        DownloadScreen()
+        DownloadScreen(mockViewModel)
     }
 }
 

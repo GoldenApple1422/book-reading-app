@@ -40,6 +40,8 @@
     <string name="download_book">Download Book</string>
     <string name="supported_formats">Supported formats: HTML</string>
     <string name="book_url">Book URL</string>
+    <string name="download_success">Book downloaded successfully!</string>
+
     <!-- Home Screen  -->
     <string name="bookshelf">Your Books</string>
     <string name="home">Home</string>
@@ -57,4 +59,26 @@
     <string name="navigate_back">Navigate back</string>
     <string name="cover">Cover</string>
     <string name="logo">Logo</string>
+
+    <!-- Book Titles -->
+    <string-array name="book_names">
+        <item name="pride_and_prejudice">Pride and Prejudice</item>
+        <item name="frankenstein">Frankenstein</item>
+        <item name="natural_philosophy">Science for the School and Family, Part I: Natural Philosophy</item>
+    </string-array>
+
+    <!-- Book URLs -->
+    <string-array name="book_urls">
+        <item name="pp_url">https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
+        <item name="frank_url">https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
+        <item name="nat_phil_url">https://www.gutenberg.org/cache/epub/52921/pg52921-h.zip</item>
+    </string-array>
+
+    <!-- Book Images -->
+    <!--  https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources  -->
+    <string-array name="image_array">
+        <item>@drawable/pride_and_prejudice</item>
+        <item>@drawable/frankenstein</item>
+        <item>@drawable/natural_philosophy</item>
+    </string-array>
 </resources>

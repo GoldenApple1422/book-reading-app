@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.BookData
+import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
@@ -219,7 +222,6 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
 @Preview(showBackground = true, widthDp = 400)
 @Composable
 fun TableOfContentsPreview() {
-    // Mock data for preview
     val sampleBook = Book(
         title = "Sample Book Title",
         bookImageRes = R.drawable.tempbookimage,
@@ -228,8 +230,8 @@ fun TableOfContentsPreview() {
         ),
         lastAccessedAt = LocalDateTime.now()
     )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
+    val bookData = listOf(BookData("Sample Book Title", "url"))
+    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
     mockViewModel.setDisplayedBook("Sample Book Title")
 
     MobileDevProjectTheme {
