@@ -159,25 +159,30 @@ class BookViewModel @Inject constructor(
 //        val bookData = bookData.find { it.url == url } ?: return false
 //        val bookName = bookData.title
         // TODO: SET BOOK NAME PROPERLY WITH RES VALUES
-        val bookName = "testbook"
+        try {
 
-        Log.d(TAG, "Starting download for: $url")
-        val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
-        statusMessageId.value = R.string.downloading_files
-        Log.d(TAG, "Saving to: ${file.absolutePath}")
+            val bookName = "testbook"
 
-        val success = fileRepository.downloadFile(url, file)
-        Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
-        if(!success) return false
+            Log.d(TAG, "Starting download for: $url")
+            val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
+            statusMessageId.value = R.string.downloading_files
+            Log.d(TAG, "Saving to: ${file.absolutePath}")
 
-        UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
-        statusMessageId.value = R.string.unzipping
-        Log.d(TAG, "Unzipped: $bookName")
+            val success = fileRepository.downloadFile(url, file)
+            Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
+            if(!success) return false
 
-        val contents = fileRepository.listDirectoryContents(bookName)
-        Log.d(TAG, "Contents: $contents")
+            UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
+            statusMessageId.value = R.string.unzipping
+            Log.d(TAG, "Unzipped: $bookName")
 
-        return true
+            val contents = fileRepository.listDirectoryContents(bookName)
+            Log.d(TAG, "Contents: $contents")
+
+            return true
+        } catch(e: Exception) {
+            return false
+        }
     }
 
     /**
