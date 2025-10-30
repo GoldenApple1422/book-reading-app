@@ -24,6 +24,14 @@ data class ParsedBook(
     val metadataList: List<ParsedMetadata>
 )
 
+data class ParsedChapter(
+    val chapterNumber: Int,
+    val title: String,
+    val contentPreview: String,
+    val wordCount: Int,
+    val html: String
+)
+
 object BookParser {
     private const val TAG = "BookParser"
 
@@ -226,7 +234,7 @@ object BookParser {
     /**
      * Detects the [ChapterFormat] of the cleaned HTML document.
      *
-     * @param doc The cleaned HTML [Document] to determine the format of.
+     * @param doc The cleaned Jsoup [Document] to determine the format of.
      * @return The [ChapterFormat] of the book, or null if format is not detected.
      */
     fun detectChapterFormat(doc: Document): ChapterFormat? {
@@ -267,6 +275,20 @@ object BookParser {
                 Log.d(TAG, "Unable to detect chapter format")
                 return null
             }
+        }
+    }
+
+    /**
+     * Caller function that calls correct parser function depending on chapter format.
+     *
+     * @param doc The cleaned Jsoup [Document] the extract the chapters from.
+     * @param format: The [ChapterFormat] of the cleaned Jsoup [Document].
+     * @return A [List] or [ParsedChapter]s extracted from the Jsoup [Document].
+     */
+    fun extractChapters(doc: Document, format: ChapterFormat?): List<ParsedChapter> {
+        return when (format) {
+            ChapterFormat.HEADER_DIV -> extractChaptersHeaderDiv(doc)
+            else -> emptyList()
         }
     }
 }
