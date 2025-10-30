@@ -31,7 +31,7 @@ object BookParser {
      * Loads the first HTML file found in the given directory path.
      *
      * @param folderPath The path returned from FileRepository.getDownloadFolderPath(bookName)
-     * @return Jsoup Document or null if not found
+     * @return Jsoup [Document] or null if not found
      */
     fun loadHtml(folderPath: String): Document? {
         try {
@@ -57,6 +57,7 @@ object BookParser {
             Log.d(TAG, "Total <div>: ${doc.select("div").size}")
             Log.d(TAG, "Total <h2>: ${doc.select("h2").size}")
             Log.d(TAG, "Total <p>: ${doc.select("p").size}")
+            Log.d(TAG, "Total <img>: ${doc.select("img").size}")
             return doc
         } catch (e: Exception) {
             Log.e(TAG, "Failed to load HTML", e)
@@ -144,5 +145,74 @@ object BookParser {
             description = description,
             metadataList = metadataList
         )
+    }
+
+    /**
+     * Trims front/back matter by inserting comment markers around the real
+     * book content, then slicing the serialized HTML between them.
+     *
+     * Pattern handled:
+     *   </div><div id="pg-start-separator"><span>...</span></div></section><div></div>
+     *     [BOOK CONTENT ...]
+     *   <div id="pg-end-separator"><span>...</span></div>
+     * @param doc A parsed Jsoup [Document] representing the downloaded HTML book.
+     * @return Jsoup [Document] containing trimmed and cleaned Book content.
+     */
+    fun cleanHtml(doc: Document): Document {
+        Log.d(TAG, "Clean Front/Back Matter:")
+
+        // Find the start/end separators
+        val startMarker = doc.selectFirst("#pg-start-separator")
+        val endMarker = doc.selectFirst("#pg-end-separator")
+
+        // Ensure the start/end separators exist, otherwise return whole document
+        if (startMarker == null || endMarker == null) {
+            Log.w(TAG, "Start or end markers not found — returning original document.")
+            return doc
+        }
+
+        /*
+         * Insert comment markers into DOM to anchor start/end of content
+         *
+         * I had an issue trying to use the #pg-start-separator and #pg-end-separator
+         * elements to extract the content because doc.outerHtml() serialized them,
+         * so I could not actually use them to determine what to trim properly.
+         */
+        val START = "<!-- BOOK_START -->"
+        val END = "<!-- BOOK_END -->"
+        startMarker.after(START)
+        endMarker.before(END)
+
+        // Serialize the document and slice between the inserted comment markers
+        val serialized = doc.outerHtml()
+
+        // Get comment marker indices.
+        val startIdx = serialized.indexOf(START)
+        val endIdx = serialized.indexOf(END)
+
+        // Validate the comment marker insertion worked, if not return entire document
+        if (startIdx == -1 || endIdx == -1 || endIdx <= startIdx) {
+            Log.w(TAG, "Marker comments not found or invalid order, returning original document.")
+            return doc
+        }
+
+        // Slice the book content from the comments and reparse
+        val contentHtml = serialized.substring(startIdx + START.length, endIdx)
+        val cleanedDoc = Jsoup.parse(contentHtml)
+
+        // Clean boilerplate/cosmetic HTML/empty paragraphs
+        cleanedDoc.select(
+            "#pg-header, #pg-footer, .transnote, .pagenum, table#TOC, table#LOI, table#LOD"
+        ).remove()
+        cleanedDoc.select(".dropcap, .letra").unwrap()
+        cleanedDoc.select("p").forEach { if (it.text().isBlank()) it.remove() }
+
+        Log.d(TAG, "Cleaned HTML stats:")
+        Log.d(TAG, "  Remaining <div>: ${cleanedDoc.select("div").size}")
+        Log.d(TAG, "  Remaining <h2>:  ${cleanedDoc.select("h2").size}")
+        Log.d(TAG, "  Remaining <p>:   ${cleanedDoc.select("p").size}")
+        Log.d(TAG, "  Remaining <img>: ${cleanedDoc.select("img").size}")
+
+        return cleanedDoc
     }
 }
