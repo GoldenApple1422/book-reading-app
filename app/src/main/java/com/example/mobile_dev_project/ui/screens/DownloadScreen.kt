@@ -35,11 +35,13 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookData
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import androidx.annotation.StringRes
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 
 /**
@@ -52,16 +54,14 @@ fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) 
     var url by rememberSaveable { mutableStateOf("") }
     // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
     val isDownloading by bookViewModel.isDownloading.collectAsState()
-    val downloadSuccessful by bookViewModel.downloadSuccessful.collectAsState()
+    val vmStatusId by bookViewModel.statusMessageId.collectAsState()
+    // Extra status message id so it can be set to null when the screen is initially rendered
     var statusMessageId by rememberSaveable { mutableStateOf<Int?>(null) }
 
     // https://developer.android.com/develop/ui/compose/side-effects
     // and Lecture Week 10
-    LaunchedEffect(downloadSuccessful) {
-        statusMessageId = when (downloadSuccessful) {
-            true -> R.string.download_success
-            else -> null
-        }
+    LaunchedEffect(vmStatusId) {
+        statusMessageId = vmStatusId
     }
 
     // Taken from Lecture Week 10
@@ -75,6 +75,7 @@ fun DownloadScreen(bookViewModel: BookViewModel, modifier: Modifier = Modifier) 
             .fillMaxSize()
             .padding(horizontal = dimensionResource(R.dimen.spacing_large))
             .padding(top = dimensionResource(R.dimen.spacing_xlarge))
+            .verticalScroll(rememberScrollState())
             .testTag("DownloadRoot"),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -245,22 +246,13 @@ private fun DownloadHintText() {
 /**
  * Preview function for displaying the [DownloadScreen]
  */
-@SuppressLint("ViewModelConstructorInComposable")
-@Composable
-@Preview(showBackground = true, widthDp = 400)
-fun DownloadScreenPreview() {
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-    val bookData = listOf(BookData("Sample Book Title", "url"))
-    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
-    MobileDevProjectTheme {
-        DownloadScreen(mockViewModel)
-    }
-}
+//@SuppressLint("ViewModelConstructorInComposable")
+//@Composable
+//@Preview(showBackground = true, widthDp = 400)
+//fun DownloadScreenPreview() {
+//    val mockViewModel = BookViewModel()
+//    MobileDevProjectTheme {
+//        DownloadScreen(mockViewModel)
+//    }
+//}
 

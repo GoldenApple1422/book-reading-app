@@ -69,7 +69,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -77,8 +77,6 @@ import com.example.mobile_dev_project.ui.screens.SearchScreen
 import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -88,11 +86,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.lifecycle.ViewModelProvider
-import com.example.mobile_dev_project.data.BookData
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -128,7 +126,7 @@ fun AdaptiveAppPreview() {
 @ExperimentalMaterial3Api
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
     val navController = rememberNavController()
-    val bookViewModel: BookViewModel = viewModelInitialization()
+    val bookViewModel: BookViewModel = hiltViewModel()
     val (isImmersive, toggleImmersive) = rememberImmersiveController()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
@@ -151,7 +149,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceEvenly,
 
-                        ) {
+                            ) {
                             Text(
                                 text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
@@ -317,44 +315,22 @@ fun PermanentNavigationDrawerComponent(
     )
 }
 
-@Composable
-fun viewModelInitialization(): BookViewModel {
-    val book1Title = stringResource(R.string.book1)
-    val book2Title = stringResource(R.string.book2)
-    val book3Title = stringResource(R.string.book3)
-    val chapters = stringArrayResource(R.array.chapters).toList()
-    val bookImage = R.drawable.tempbookimage
-    val baseBooks = mutableListOf<Book>()
-    baseBooks.add(Book(book1Title, bookImage, chapters, null))
-    baseBooks.add(Book(book2Title, bookImage, chapters, null))
-    baseBooks.add(Book(book3Title, bookImage, chapters, null))
-    val bookNames = stringArrayResource(R.array.book_names)
-    val bookUrls = stringArrayResource(R.array.book_urls)
-    val bookData = getBookData(bookNames, bookUrls)
-    val factory = viewModelFactory {
-        initializer {
-            // Taken from Week 11 code example
-            // https://gitlab.com/crdavis/networkandfileio/-/blob/master/app/src/main/java/com/example/networkandfileio/data/repository/FileRepository.kt?ref_type=heads
-            val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BookApp
-            // Get repository object from application container
-            val repository = app.container.fileRepository
-
-            BookViewModel(baseBooks, bookData, repository)
-        }
-    }
-    return viewModel(factory = factory)
-}
-
-private fun getBookData(bookNames: Array<String>, bookURLs: Array<String>): List<BookData> {
-    // https://www.geeksforgeeks.org/kotlin/kotlin-mutablelistof
-    // https://stackoverflow.com/questions/33278869/how-do-i-initialize-kotlins-mutablelist-to-empty-mutablelist
-    val bookData = mutableListOf<BookData>()
-    // https://kotlinlang.org/docs/control-flow.html#arrays
-    for(i in bookNames.indices) {
-        bookData.add(BookData(bookNames[i], bookURLs[i]))
-    }
-    return bookData
-}
+//@Composable
+//fun viewModelInitialization(): BookViewModel {
+//    val book1Title = stringResource(R.string.book1)
+//    val book2Title = stringResource(R.string.book2)
+//    val book3Title = stringResource(R.string.book3)
+//    val chapters = stringArrayResource(R.array.chapters).toList()
+//    val bookImage = R.drawable.tempbookimage
+//    val baseBooks = mutableListOf<Book>()
+//    baseBooks.add(Book(book1Title, bookImage, chapters, null))
+//    baseBooks.add(Book(book2Title, bookImage, chapters, null))
+//    baseBooks.add(Book(book3Title, bookImage, chapters, null))
+//    val factory = viewModelFactory {
+//        initializer { BookViewModel(baseBooks) }
+//    }
+//    return viewModel(factory = factory)
+//}
 
 
 @Composable
@@ -443,7 +419,8 @@ private fun getInitialBooks(): List<Book> {
     // https://kotlinlang.org/docs/control-flow.html#arrays
     for (i in bookNames.indices) {
         // https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources
-        books.add(Book(bookNames[i], imageResources.getResourceId(i, -1), chapters, null))
+        // TODO: FIX THIS
+        // books.add(Book(bookNames[i], imageResources.getResourceId(i, -1), chapters, null))
     }
     return books
 }

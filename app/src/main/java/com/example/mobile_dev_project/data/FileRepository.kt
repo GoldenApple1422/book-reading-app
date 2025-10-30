@@ -3,12 +3,14 @@ package com.example.mobile_dev_project.data
 import android.content.Context
 import android.os.Environment
 import android.util.Log
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import javax.inject.Inject
 
 private const val TAG = "FileRepo"
 
@@ -19,7 +21,10 @@ private const val TAG = "FileRepo"
  * The FileRepository class that is used to handle file operations.
  * @param context The context used to access the file system.
  */
-class FileRepository(private val context: Context) {
+class FileRepository @Inject constructor(
+    // https://developer.android.com/training/dependency-injection/hilt-android#predefined-qualifiers
+    @ApplicationContext private val context: Context
+) {
 
     /**
      * Returns the path to the download folder with the file name appended.
