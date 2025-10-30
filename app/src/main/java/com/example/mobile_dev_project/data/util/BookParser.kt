@@ -215,4 +215,58 @@ object BookParser {
 
         return cleanedDoc
     }
+
+    enum class ChapterFormat {
+        HEADER_DIV,  // <div class="header"><h2></h2></div>
+        HEADER_LINK,  // <h2><a id="Chapter_I"></a></h2>
+        CHAPTER_DIV,  // <div class="chapter"><h2></h2></div>
+        HR_DIV_H3  // <hr class="chap"> + <h3></h3>
+    }
+
+    /**
+     * Detects the [ChapterFormat] of the cleaned HTML document.
+     *
+     * @param doc The cleaned HTML [Document] to determine the format of.
+     * @return The [ChapterFormat] of the book, or null if format is not detected.
+     */
+    fun detectChapterFormat(doc: Document): ChapterFormat? {
+        // Get any potential chapter dividers
+        val hrH3 = doc.select("hr.chap ~ h3")
+        val headerDivH2 = doc.select("div.header > h2")
+        val chapterDivs = doc.select("div.chapter:has(h1, h2, h3)")
+        val headerLinkH2 = doc.select("h2:has(> a[id^=Chapter]), h2:has(> a[id^=CHAPTER])")
+
+        Log.d(TAG, "Chapter divider count:")
+        Log.d(TAG, "  div.header > h2 : ${headerDivH2.size}")
+        Log.d(TAG, "  h2 > a[id^=Chapter|CHAPTER] : ${headerLinkH2.size}")
+        Log.d(TAG, "  div.chapter (with heading) : ${chapterDivs.size}")
+        Log.d(TAG, "  hr.chap + h3 : ${hrH3.size}")
+
+        when {
+            hrH3.size >= 2 -> {
+                Log.d(TAG, "Detected HR_DIV_H3")
+                return ChapterFormat.HR_DIV_H3
+            }
+
+            headerDivH2.size >= 2 -> {
+                Log.d(TAG, "Detected HEADER_DIV")
+                return ChapterFormat.HEADER_DIV
+            }
+
+            chapterDivs.size >= 2 -> {
+                Log.d(TAG, "Detected CHAPTER_DIV")
+                return ChapterFormat.CHAPTER_DIV
+            }
+
+            headerLinkH2.size >= 2 -> {
+                Log.d(TAG, "Detected HEADER_LINK")
+                return ChapterFormat.HEADER_LINK
+            }
+
+            else -> {
+                Log.d(TAG, "Unable to detect chapter format")
+                return null
+            }
+        }
+    }
 }

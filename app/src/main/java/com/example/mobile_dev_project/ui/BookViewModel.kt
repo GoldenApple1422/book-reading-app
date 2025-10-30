@@ -184,6 +184,7 @@ class BookViewModel @Inject constructor(
                 val parsed = BookParser.extractBookAndMetadata(doc, "$folderPath/pg46232-images.html")
                 Log.d(TAG, "Book parsed successfully: ${parsed.title}")
                 val cleaned = BookParser.cleanHtml(doc)
+                val format = BookParser.detectChapterFormat(cleaned)
             }
 
             val contents = fileRepository.listDirectoryContents(bookName)
