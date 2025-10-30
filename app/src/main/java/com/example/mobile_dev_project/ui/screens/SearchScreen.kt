@@ -132,27 +132,27 @@ fun SearchBar(
 /**
  * Preview function for displaying the [SearchScreen]
  */
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
-@Composable
-fun SearchScreenPreview() {
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-    val bookData = listOf(BookData("Sample Book Title", "url"))
-    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-        SearchScreen(
-            bookViewModel = mockViewModel,
-            onSearch = { /* Callback stub for preview */ }
-        )
-    }
-}
+//@SuppressLint("ViewModelConstructorInComposable")
+//@Preview(showBackground = true, widthDp = 400)
+//@Composable
+//fun SearchScreenPreview() {
+//    val sampleBook = Book(
+//        title = "Sample Book Title",
+//        bookImageRes = R.drawable.tempbookimage,
+//        sampleChapters = listOf(
+//            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+//        ),
+//        lastAccessedAt = LocalDateTime.now()
+//    )
+//    val bookData = listOf(BookData("Sample Book Title", "url"))
+//    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
+//    mockViewModel.setDisplayedBook("Sample Book Title")
+//
+//    MobileDevProjectTheme {
+//        SearchScreen(
+//            bookViewModel = mockViewModel,
+//            onSearch = { /* Callback stub for preview */ }
+//        )
+//    }
+//}
 

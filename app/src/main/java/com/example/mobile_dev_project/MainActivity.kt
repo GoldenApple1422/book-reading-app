@@ -419,7 +419,8 @@ private fun getInitialBooks(): List<Book> {
     // https://kotlinlang.org/docs/control-flow.html#arrays
     for (i in bookNames.indices) {
         // https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources
-        books.add(Book(bookNames[i], imageResources.getResourceId(i, -1), chapters, null))
+        // TODO: FIX THIS
+        // books.add(Book(bookNames[i], imageResources.getResourceId(i, -1), chapters, null))
     }
     return books
 }

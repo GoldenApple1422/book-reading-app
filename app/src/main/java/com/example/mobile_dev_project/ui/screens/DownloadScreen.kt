@@ -35,11 +35,12 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookData
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import androidx.annotation.StringRes
+import com.example.mobile_dev_project.ui.data.BookRepository
 
 
 /**
@@ -245,22 +246,13 @@ private fun DownloadHintText() {
 /**
  * Preview function for displaying the [DownloadScreen]
  */
-@SuppressLint("ViewModelConstructorInComposable")
-@Composable
-@Preview(showBackground = true, widthDp = 400)
-fun DownloadScreenPreview() {
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-    val bookData = listOf(BookData("Sample Book Title", "url"))
-    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
-    MobileDevProjectTheme {
-        DownloadScreen(mockViewModel)
-    }
-}
+//@SuppressLint("ViewModelConstructorInComposable")
+//@Composable
+//@Preview(showBackground = true, widthDp = 400)
+//fun DownloadScreenPreview() {
+//    val mockViewModel = BookViewModel()
+//    MobileDevProjectTheme {
+//        DownloadScreen(mockViewModel)
+//    }
+//}
 

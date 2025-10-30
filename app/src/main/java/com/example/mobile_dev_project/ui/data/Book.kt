@@ -23,8 +23,9 @@ class Book{
     var sourceUrl: String = ""
     var filePath: String = ""
     var coverImagePath: String = ""
-    var dateAdded: LocalDateTime = LocalDateTime.now()
-    var lastAccessed: LocalDateTime? = null
+    // TODO: FIX THIS TO NOT BE NULL AND NOT CRASH THE APP
+//    var dateAdded: LocalDateTime? = null
+//    var lastAccessed: LocalDateTime? = null
     var language: String = ""
     var isDownloaded: Boolean = false
     var description: String = ""
@@ -37,8 +38,8 @@ class Book{
         sourceUrl: String,
         filePath: String,
         coverImagePath: String,
-        dateAdded: LocalDateTime,
-        lastAccessed: LocalDateTime?,
+//        dateAdded: LocalDateTime?,
+//        lastAccessed: LocalDateTime?,
         language: String,
         isDownloaded: Boolean,
         description: String
@@ -48,8 +49,8 @@ class Book{
         this.sourceUrl = sourceUrl
         this.filePath = filePath
         this.coverImagePath = coverImagePath
-        this.dateAdded = dateAdded
-        this.lastAccessed = lastAccessed
+//        this.dateAdded = dateAdded
+//        this.lastAccessed = lastAccessed
         this.language = language
         this.isDownloaded = isDownloaded
         this.description = description
@@ -58,9 +59,9 @@ class Book{
      * Formats the lastAccessedAt property
      * @return Formated Time [String] to print in the view
      */
-    fun formatTime() : String?{
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-        return lastAccessed?.format(formatter)
-    }
+//    fun formatTime() : String?{
+//        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+//        return lastAccessed?.format(formatter)
+//    }
 }
 

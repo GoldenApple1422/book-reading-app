@@ -15,21 +15,26 @@ import com.example.mobile_dev_project.ui.data.Chapter
 import com.example.mobile_dev_project.ui.data.Metadata
 import com.example.mobile_dev_project.ui.data.BookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import kotlinx.coroutines.launch
+import com.example.mobile_dev_project.data.FileRepository
+import com.example.mobile_dev_project.data.UnzipUtils
 
 private const val TAG = "BookViewModel"
 
 /**
  * View model to handle states
  * @param baseBooks A [List] of [String] that holds our current sample of books
+ * @param fileRepository A [FileRepository] that handles file operations
  */
 @HiltViewModel
 class BookViewModel @Inject constructor(
-    private val repository: BookRepository
+    private val repository: BookRepository,
+    private val fileRepository: FileRepository
 ): ViewModel() {
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
@@ -39,6 +44,7 @@ class BookViewModel @Inject constructor(
     private val _allMetaData = MutableStateFlow<List<Metadata>>(emptyList())
     val allMetadata: StateFlow<List<Metadata>> = _allMetaData.asStateFlow()
 
+
     /**
      * State Values
      */
@@ -47,6 +53,9 @@ class BookViewModel @Inject constructor(
     var searchText by mutableStateOf<String>("")
     var downloadText by mutableStateOf("")
     var currentChapterIndex by mutableIntStateOf(0)
+    // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
+    val isDownloading = MutableStateFlow(false)
+    val downloadSuccessful = MutableStateFlow(false)
 
     /**
      * Find the book using title
@@ -62,11 +71,11 @@ class BookViewModel @Inject constructor(
                 books -> displayedBook = books[0]
             }
         }
-        if (displayedBook != null) {
-            displayedBook!!.lastAccessed = LocalDateTime.now()
-        }else {
+//        if (displayedBook != null) {
+//            displayedBook!!.lastAccessed = LocalDateTime.now()
+//        }else {
             displayedBook = null
-        }
+//        }
     }
 
     /**
@@ -118,29 +127,46 @@ class BookViewModel @Inject constructor(
         }
     }
     /**
+     * Calls the downloadBook function in a coroutine and sets the isDownloading and statusMessage values
+     * @param url [String] of the book to download
+     */
+    fun downloadBookFromUrl(url: String) {
+        // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
+        // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
+        viewModelScope.launch(Dispatchers.IO) {
+            isDownloading.value = true
+            downloadSuccessful.value = false
+            val success = downloadBook(url)
+            isDownloading.value = false
+            downloadSuccessful.value = success
+        }
+    }
+
+    /**
      * Download a book using a url
      * @param url [String] of the book to download
      **/
-//    fun downloadBook(url: String): Boolean {
-//        var success = false
-//        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/find.html
-//        val bookData = bookData.find { it.url == url }
-//        if(bookData == null) return false
-//        val bookName = bookData.title
-//        // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
-//        // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
-//        viewModelScope.launch(Dispatchers.IO) {
-//            Log.d(TAG, "Starting download for: $url")
-//            val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
-//            Log.d(TAG, "Saving to: ${file.absolutePath}")
-//            success = fileRepository.downloadFile(url, file)
-//
-//            Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
-//            val contents = fileRepository.listDirectoryContents(bookName)
-//            Log.d(TAG, "Contents: $contents")
-//        }
-//        return success
-//    }
+    suspend fun downloadBook(url: String): Boolean {
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/find.html
+        val bookData = _allBooks.value.find { it.sourceUrl == url } ?: return false
+        val bookName = bookData.title
+
+        Log.d(TAG, "Starting download for: $url")
+        val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
+        Log.d(TAG, "Saving to: ${file.absolutePath}")
+
+        val success = fileRepository.downloadFile(url, file)
+        Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
+        if(!success) return false
+
+        UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
+        Log.d(TAG, "Unzipped: $bookName")
+
+        val contents = fileRepository.listDirectoryContents(bookName)
+        Log.d(TAG, "Contents: $contents")
+
+        return true
+    }
 
     /**
      * Setups the books on initialization
