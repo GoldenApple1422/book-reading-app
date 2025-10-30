@@ -40,7 +40,6 @@
     <string name="download_book">Download Book</string>
     <string name="supported_formats">Supported formats: HTML</string>
     <string name="book_url">Book URL</string>
-    <string name="download_success">Book downloaded successfully!</string>
 
     <!-- Home Screen  -->
     <string name="bookshelf">Your Books</string>
@@ -59,6 +58,15 @@
     <string name="navigate_back">Navigate back</string>
     <string name="cover">Cover</string>
     <string name="logo">Logo</string>
+
+    <!-- Status Descriptions -->
+    <string name="download_success">Book downloaded successfully!</string>
+    <string name="download_failed">Failed to download book</string>
+    <string name="downloading_files">Downloading files…</string>
+    <string name="unzipping">Unzipping files…</string>
+    <string name="parsing">Parsing files…</string>
+    <string name="populating">Populating the database…</string>
+
 
     <!-- Book Titles -->
     <string-array name="book_names">

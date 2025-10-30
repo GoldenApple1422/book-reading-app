@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.data
 
+import com.example.mobile_dev_project.ui.BookViewModel
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import org.junit.Before

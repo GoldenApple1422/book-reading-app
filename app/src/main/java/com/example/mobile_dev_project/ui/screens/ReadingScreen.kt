@@ -31,7 +31,7 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookData
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
@@ -102,7 +102,8 @@ fun BookTextSection(
 ) {
     // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
     val pagerState = rememberPagerState(pageCount = {
-        bookViewModel.displayedBook?.sampleChapters?.size ?: 0
+//        bookViewModel.displayedBook?.sampleChapters?.size ?: 0
+        0
     })
 
     // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
@@ -139,29 +140,29 @@ fun BookTextSection(
 /**
  * Preview function for displaying the [ReadingScreen]
  */
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
-@Composable
-fun ReadingScreenPreview() {
-    // Mock data for preview
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-    val bookData = listOf(BookData("Sample Book Title", "url"))
-    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-        ReadingScreen(
-            bookViewModel = mockViewModel,
-            onToggleImmersive = { /* Callback stub for preview */ },
-            modifier = Modifier
-        )
-    }
-}
-
+//@SuppressLint("ViewModelConstructorInComposable")
+//@Preview(showBackground = true, widthDp = 400)
+//@Composable
+//fun ReadingScreenPreview() {
+//    // Mock data for preview
+//    val sampleBook = Book(
+//        title = "Sample Book Title",
+//        bookImageRes = R.drawable.tempbookimage,
+//        sampleChapters = listOf(
+//            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+//        ),
+//        lastAccessedAt = LocalDateTime.now()
+//    )
+//    val bookData = listOf(BookData("Sample Book Title", "url"))
+//    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
+//    mockViewModel.setDisplayedBook("Sample Book Title")
+//
+//    MobileDevProjectTheme {
+//        ReadingScreen(
+//            bookViewModel = mockViewModel,
+//            onToggleImmersive = { /* Callback stub for preview */ },
+//            modifier = Modifier
+//        )
+//    }
+//}
+//

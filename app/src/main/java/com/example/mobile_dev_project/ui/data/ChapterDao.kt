@@ -1,0 +1,14 @@
+package com.example.mobile_dev_project.ui.data
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ChapterDao {
+    @Insert
+    suspend fun insertChapter(chapter: Chapter)
+
+    @Query("SELECT * FROM chapters WHERE bookId = :bookId")
+    fun findChapters(bookId: Int): Flow<List<Chapter>>
+}

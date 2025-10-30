@@ -46,7 +46,7 @@ import com.example.mobile_dev_project.data.BookData
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.NavRoutes
 import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
 
@@ -225,7 +225,8 @@ fun BookCard(onCardClick: () -> Unit, book: Book) {
 @Composable
 fun CardImage(book: Book) {
     Image(
-        painter = painterResource(book.bookImageRes),
+//        painter = painterResource(book.bookImageRes),
+        painter = painterResource(R.drawable.tempbookimage),
         contentDescription = stringResource(R.string.cover),
         modifier = Modifier
             .size(dimensionResource(R.dimen.image_size_medium))
@@ -256,11 +257,13 @@ fun CardInformation(book: Book) {
             modifier = Modifier.testTag("bookCardTitleText")
         )
         Text(
-            text = stringResource(R.string.number_of_chapters) + " " + book.sampleChapters.size,
+//            text = stringResource(R.string.number_of_chapters) + " " + book.sampleChapters.size,
+            text = stringResource(R.string.number_of_chapters) + " " + 0,
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.testTag("bookCardChapterNumberText")
         )
-        val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
+//        val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
+        val accessedString = stringResource(R.string.not_accessed)
         Text(
             text = stringResource(R.string.last_read) + " " + accessedString,
             style = MaterialTheme.typography.titleSmall,
@@ -274,26 +277,26 @@ fun CardInformation(book: Book) {
  *
  * @source https://developer.android.com/develop/ui/compose/tooling/previews#ui-mode
  */
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Composable
-fun HomeScreenPreview() {
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-    val bookData = listOf(BookData("Sample Book Title", "url"))
-    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
-    MobileDevProjectTheme {
-        HomeScreen(
-            modifier = Modifier,
-            bookViewModel = mockViewModel,
-            navController = rememberNavController(),
-            onToggleImmersive = {})
-    }
-}
+//@SuppressLint("ViewModelConstructorInComposable")
+//@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+//@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+//@Composable
+//fun HomeScreenPreview() {
+//    val sampleBook = Book(
+//        title = "Sample Book Title",
+//        bookImageRes = R.drawable.tempbookimage,
+//        sampleChapters = listOf(
+//            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
+//        ),
+//        lastAccessedAt = LocalDateTime.now()
+//    )
+//    val bookData = listOf(BookData("Sample Book Title", "url"))
+//    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
+//    MobileDevProjectTheme {
+//        HomeScreen(
+//            modifier = Modifier,
+//            bookViewModel = mockViewModel,
+//            navController = rememberNavController(),
+//            onToggleImmersive = {})
+//    }
+//}
