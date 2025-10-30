@@ -23,6 +23,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.launch
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.data.UnzipUtils
+import com.example.mobile_dev_project.R
 
 private const val TAG = "BookViewModel"
 
@@ -55,6 +56,7 @@ class BookViewModel @Inject constructor(
     var currentChapterIndex by mutableIntStateOf(0)
     // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
     val isDownloading = MutableStateFlow(false)
+    val statusMessageId = MutableStateFlow<Int?>(null)
     val downloadSuccessful = MutableStateFlow(false)
 
     /**
@@ -126,6 +128,7 @@ class BookViewModel @Inject constructor(
             currentChapterIndex --
         }
     }
+
     /**
      * Calls the downloadBook function in a coroutine and sets the isDownloading and statusMessage values
      * @param url [String] of the book to download
@@ -135,9 +138,14 @@ class BookViewModel @Inject constructor(
         // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
         viewModelScope.launch(Dispatchers.IO) {
             isDownloading.value = true
-            downloadSuccessful.value = false
             val success = downloadBook(url)
             isDownloading.value = false
+            if(!success) {
+                statusMessageId.value = R.string.download_failed
+            }
+            else {
+                statusMessageId.value = R.string.download_success
+            }
             downloadSuccessful.value = success
         }
     }
@@ -148,11 +156,14 @@ class BookViewModel @Inject constructor(
      **/
     suspend fun downloadBook(url: String): Boolean {
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/find.html
-        val bookData = _allBooks.value.find { it.sourceUrl == url } ?: return false
-        val bookName = bookData.title
+//        val bookData = bookData.find { it.url == url } ?: return false
+//        val bookName = bookData.title
+        // TODO: SET BOOK NAME PROPERLY WITH RES VALUES
+        val bookName = "testbook"
 
         Log.d(TAG, "Starting download for: $url")
         val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
+        statusMessageId.value = R.string.downloading_files
         Log.d(TAG, "Saving to: ${file.absolutePath}")
 
         val success = fileRepository.downloadFile(url, file)
@@ -160,6 +171,7 @@ class BookViewModel @Inject constructor(
         if(!success) return false
 
         UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
+        statusMessageId.value = R.string.unzipping
         Log.d(TAG, "Unzipped: $bookName")
 
         val contents = fileRepository.listDirectoryContents(bookName)
