@@ -177,9 +177,12 @@ class BookViewModel @Inject constructor(
             statusMessageId.value = R.string.unzipping
             Log.d(TAG, "Unzipped: $bookName")
 
+            val folderPath = fileRepository.getDownloadFolderPath(bookName)
             val doc = BookParser.loadHtml(fileRepository.getDownloadFolderPath(bookName))
             if (doc != null) {
                 Log.d(TAG, "Parsed title: ${doc.title()}")
+                val parsed = BookParser.extractBookAndMetadata(doc, "$folderPath/pg46232-images.html")
+                Log.d(TAG, "Book parsed successfully: ${parsed.title}")
             }
 
             val contents = fileRepository.listDirectoryContents(bookName)
