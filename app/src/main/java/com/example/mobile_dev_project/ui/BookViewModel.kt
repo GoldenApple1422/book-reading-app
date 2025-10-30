@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.data.UnzipUtils
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.util.BookParser
 
 private const val TAG = "BookViewModel"
 
@@ -175,6 +176,11 @@ class BookViewModel @Inject constructor(
             UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
             statusMessageId.value = R.string.unzipping
             Log.d(TAG, "Unzipped: $bookName")
+
+            val doc = BookParser.loadHtml(fileRepository.getDownloadFolderPath(bookName))
+            if (doc != null) {
+                Log.d(TAG, "Parsed title: ${doc.title()}")
+            }
 
             val contents = fileRepository.listDirectoryContents(bookName)
             Log.d(TAG, "Contents: $contents")
