@@ -10,6 +10,8 @@ import java.io.InputStream
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -203,5 +205,26 @@ class FileRepository @Inject constructor(
             .replace("[^a-z0-9]+".toRegex(), "-")
             .trim('-')
             .ifEmpty { "untitled" }
+    }
+
+    /**
+     * Creates a short, sortable timestamp ID. Example: 20251031-174500
+     * @return The short timestamp ID created.
+     */
+    fun createShortId(): String {
+        val fmt = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.CANADA)
+        return fmt.format(Date())
+    }
+
+    /**
+     * Utility to clean up any lingering work-* directories.
+     * @return The count of removed directories.
+     */
+    fun cleanupWorkDirs(): Int {
+        val root = getBooksRoot()
+        val workDirs = root.listFiles { f -> f.isDirectory && f.name.startsWith("work-") } ?: emptyArray()
+        var removed = 0
+        workDirs.forEach { if (it.deleteRecursively()) removed++ }
+        return removed
     }
 }
