@@ -32,6 +32,8 @@ data class ParsedChapter(
     val html: String
 )
 
+data class LoadedHtml(val doc: Document, val htmlFilePath: String)
+
 object BookParser {
     private const val TAG = "BookParser"
 
@@ -39,9 +41,9 @@ object BookParser {
      * Loads the first HTML file found in the given directory path.
      *
      * @param folderPath The path returned from FileRepository.getDownloadFolderPath(bookName)
-     * @return Jsoup [Document] or null if not found
+     * @return Jsoup [LoadedHtml] or null if not found
      */
-    fun loadHtml(folderPath: String): Document? {
+    fun loadHtml(folderPath: String): LoadedHtml? {
         try {
             val baseDir = File(folderPath)
 
@@ -61,12 +63,8 @@ object BookParser {
 
             val doc = Jsoup.parse(htmlFile, "UTF-8")
             Log.d(TAG, "Loaded HTML: ${htmlFile.name}")
-            Log.d(TAG, "Title: ${doc.title()}")
-            Log.d(TAG, "Total <div>: ${doc.select("div").size}")
-            Log.d(TAG, "Total <h2>: ${doc.select("h2").size}")
-            Log.d(TAG, "Total <p>: ${doc.select("p").size}")
-            Log.d(TAG, "Total <img>: ${doc.select("img").size}")
-            return doc
+
+            return LoadedHtml(doc, htmlFile.absoluteFile.toString())
         } catch (e: Exception) {
             Log.e(TAG, "Failed to load HTML", e)
             return null
