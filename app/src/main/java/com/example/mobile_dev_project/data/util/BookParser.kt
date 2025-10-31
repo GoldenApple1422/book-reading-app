@@ -292,6 +292,27 @@ object BookParser {
         }
     }
 
+    /**
+     * Converts a Roman numeral to its integer value.
+     *
+     * Reference: https://www.geeksforgeeks.org/dsa/roman-number-to-integer/
+     * @param roman The Roman numeral string.
+     * @return The integer value; returns 0 for unknown symbols.
+     */
+    private fun romanToInt(roman: String): Int {
+        val numeralMap =
+            mapOf('I' to 1, 'V' to 5, 'X' to 10, 'L' to 50, 'C' to 100, 'D' to 500, 'M' to 1000)
+        var total = 0
+        var previous = 0
+
+        // Check from right to left
+        for (numeral in roman.uppercase().reversed()) {
+            val value = numeralMap[numeral] ?: 0
+            total += if (value >= previous) value else -value
+            previous = value
+        }
+        return total
+    }
 
     /**
      * Extracts a chapter number from a heading. Works with Arabic and Roman numerals
