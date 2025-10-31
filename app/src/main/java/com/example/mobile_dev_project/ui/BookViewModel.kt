@@ -178,24 +178,25 @@ class BookViewModel @Inject constructor(
             Log.d(TAG, "Unzipped: $bookName")
 
             val folderPath = fileRepository.getDownloadFolderPath(bookName)
-            val doc = BookParser.loadHtml(fileRepository.getDownloadFolderPath(bookName))
-            if (doc != null) {
-                Log.d(TAG, "Parsed title: ${doc.title()}")
-                val parsed = BookParser.extractBookAndMetadata(doc, "$folderPath/pg46232-images.html")
-                Log.d(TAG, "Book parsed successfully: ${parsed.title}")
-                val cleaned = BookParser.cleanHtml(doc)
-                val format = BookParser.detectChapterFormat(cleaned)
-                val chapters = BookParser.extractChapters(cleaned, format)
 
-                Log.d("BookParser", "Extracted ${chapters.size} chapters")
-                chapters.forEach { ch ->
-                    Log.d(
-                        "BookParser",
-                        "#${ch.chapterNumber} ${ch.title} (${ch.wordCount} words)"
-                    )
-                    Log.d("BookParser", "   Preview: ${ch.contentPreview}")
-                }
+            // Parse HTML
+            val loaded = BookParser.loadHtml(folderPath)
+            if (loaded == null) {
+                Log.e(TAG, "No HTML found to parse")
+                return false
             }
+
+            // Extract metadata + chapters
+            val parsed = BookParser.extractBookAndMetadata(loaded.doc, loaded.htmlFilePath)
+            val cleaned = BookParser.cleanHtml(loaded.doc)
+            val format = BookParser.detectChapterFormat(cleaned)
+            val chapters = BookParser.extractChapters(cleaned, format)
+
+            Log.d(TAG, "Extracted ${chapters.size} chapters for '${parsed.title}'")
+
+            // SAVE to DB
+            val newId = repository!!.saveParsedBook(parsed, chapters)
+            Log.d(TAG, "Saved book #$newId to DB")
 
             val contents = fileRepository.listDirectoryContents(bookName)
             Log.d(TAG, "Contents: $contents")
