@@ -185,6 +185,16 @@ class BookViewModel @Inject constructor(
                 Log.d(TAG, "Book parsed successfully: ${parsed.title}")
                 val cleaned = BookParser.cleanHtml(doc)
                 val format = BookParser.detectChapterFormat(cleaned)
+                val chapters = BookParser.extractChapters(cleaned, format)
+
+                Log.d("BookParser", "Extracted ${chapters.size} chapters")
+                chapters.forEach { ch ->
+                    Log.d(
+                        "BookParser",
+                        "#${ch.chapterNumber} ${ch.title} (${ch.wordCount} words)"
+                    )
+                    Log.d("BookParser", "   Preview: ${ch.contentPreview}")
+                }
             }
 
             val contents = fileRepository.listDirectoryContents(bookName)
