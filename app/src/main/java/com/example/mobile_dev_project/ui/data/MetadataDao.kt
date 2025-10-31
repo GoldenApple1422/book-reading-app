@@ -9,6 +9,9 @@ interface MetadataDao {
     @Insert
     suspend fun insertMetadata(metadata: Metadata)
 
+    @Insert
+    suspend fun insertAllMetadata(metadata: List<Metadata>)
+
     @Query("SELECT * FROM metadatas WHERE bookId = :bookId")
     fun findMetadata(bookId: Int): Flow<List<Metadata>>
 }
