@@ -135,4 +135,28 @@ class FileRepository @Inject constructor(
         }
         return work
     }
+
+    /**
+     * Finalize a work directory to books/<name>.
+     * If target exists, it is removed first.
+     * @param work The work directory to finalize.
+     * @param name The name of the finalized directory.
+     * @throws IOException if work directory doesn't exist or renaming fails.
+     */
+    fun finalizeWorkDir(work: File, name: String): File {
+        require(work.exists() && work.isDirectory) { "Work directory does not exist: ${work.absolutePath}" }
+
+        // Create finalized directory, delete if already exists
+        val finalDir = File(getBooksRoot(), name)
+        if (finalDir.exists()) {
+            finalDir.deleteRecursively()
+        }
+
+        // Rename the work directory to our final directory name
+        val success = work.renameTo(finalDir)
+        if (!success) {
+            throw IOException("Failed to rename ${work.absolutePath} to ${finalDir.absolutePath}")
+        }
+        return finalDir
+    }
 }
