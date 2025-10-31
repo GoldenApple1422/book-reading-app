@@ -29,7 +29,8 @@ data class ParsedChapter(
     val title: String,
     val contentPreview: String,
     val wordCount: Int,
-    val html: String
+    val html: String,
+    val htmlPath: String?
 )
 
 data class LoadedHtml(val doc: Document, val htmlFilePath: String)
@@ -400,7 +401,8 @@ object BookParser {
                 title = displayTitle.ifEmpty { "Untitled Chapter" },
                 contentPreview = firstParagraphPreview ?: "(No preview)",
                 wordCount = wordCount,
-                html = chapterHtml
+                html = chapterHtml,
+                htmlPath = null
             )
         }
 

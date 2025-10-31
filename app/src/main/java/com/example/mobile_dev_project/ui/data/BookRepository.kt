@@ -88,7 +88,7 @@ class BookRepository @Inject constructor(
                 bookId = bookId,
                 chapterNumber = it.chapterNumber,
                 title = it.title,
-                htmlPath = it.html,
+                htmlPath = it.htmlPath!!,
                 contentPreview = it.contentPreview,
                 wordCount = it.wordCount,
                 lastReadPos = null
