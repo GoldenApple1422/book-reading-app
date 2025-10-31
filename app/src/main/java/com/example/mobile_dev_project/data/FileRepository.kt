@@ -10,6 +10,7 @@ import java.io.InputStream
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.util.UUID
 import javax.inject.Inject
 
 private const val TAG = "FileRepo"
@@ -109,5 +110,29 @@ class FileRepository @Inject constructor(
     suspend fun deleteDirectoryContents(directoryName: String) {
         val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         downloadFolder.listFiles()?.forEach { it.delete() }
+    }
+
+    /**
+     * Gets the root directory for all books.
+     * Creates the directory if it doesn't exist yet.
+     * @return The 'books' root directory
+     */
+    fun getBooksRoot(): File {
+        val root = File(context.getExternalFilesDir(null), "books")
+        if (!root.exists()) root.mkdirs()
+        return root
+    }
+
+    /**
+     * Creates a work directory with random UUID for uniqueness.
+     * @return The created work directory.
+     * @throws IOException if unable to create work directory.
+     */
+    fun createWorkDir(): File {
+        val work = File(getBooksRoot(), "work-${UUID.randomUUID()}")
+        if (!work.mkdirs()) {
+            throw IOException("Failed to create work dir: ${work.absolutePath}")
+        }
+        return work
     }
 }
