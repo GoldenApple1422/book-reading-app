@@ -116,7 +116,7 @@ class FileRepository @Inject constructor(
     /**
      * Gets the root directory for all books.
      * Creates the directory if it doesn't exist yet.
-     * @return The 'books' root directory
+     * @return The 'books' root directory.
      */
     fun getBooksRoot(): File {
         val root = File(context.getExternalFilesDir(null), "books")
@@ -142,6 +142,7 @@ class FileRepository @Inject constructor(
      * If target exists, it is removed first.
      * @param work The work directory to finalize.
      * @param name The name of the finalized directory.
+     * @return The finalized directory.
      * @throws IOException if work directory doesn't exist or renaming fails.
      */
     fun finalizeWorkDir(work: File, name: String): File {
@@ -165,8 +166,9 @@ class FileRepository @Inject constructor(
      * Copy a file into a destination directory. Returns the destination file.
      * Creates the destination if it does not exist.
      * @param src The source directory/file we are copying.
-     * @param destDir The destination directory we are copying to.
-     * @throws IOException if source directory does not exist.
+     * @param destDir The destination directory/file we are copying to.
+     * @return ]The destination file.
+     * @throws IOException if source directory/file does not exist.
      */
     fun copyInto(src: File, destDir: File): File {
         require(src.exists() && src.isFile) { "Source does not exist: ${src.absolutePath}" }
@@ -192,8 +194,8 @@ class FileRepository @Inject constructor(
 
     /**
      * Makes a safe file name: lowercase, dashes, no leading/trailing '-'.
-     * Returns "untitled" if resulting string is empty.
      * @param input The input string to convert into safe file name.
+     * @return The safe file name, or "untitled" if empty.
      */
     fun createSafeFileName(input: String): String {
         return input
