@@ -10,6 +10,7 @@ import java.io.InputStream
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
@@ -177,5 +178,28 @@ class FileRepository @Inject constructor(
             }
         }
         return dest
+    }
+
+    /**
+     * Write text to a file, creating parent directories if needed.
+     * @param file The file to save the text to.
+     * @param text The text to save to [file].
+     */
+    fun writeTextToFile(file: File, text: String) {
+        file.parentFile?.let { if (!it.exists()) it.mkdirs() }
+        file.writeText(text, Charsets.UTF_8)
+    }
+
+    /**
+     * Makes a safe file name: lowercase, dashes, no leading/trailing '-'.
+     * Returns "untitled" if resulting string is empty.
+     * @param input The input string to convert into safe file name.
+     */
+    fun createSafeFileName(input: String): String {
+        return input
+            .lowercase(Locale.CANADA)
+            .replace("[^a-z0-9]+".toRegex(), "-")
+            .trim('-')
+            .ifEmpty { "untitled" }
     }
 }
