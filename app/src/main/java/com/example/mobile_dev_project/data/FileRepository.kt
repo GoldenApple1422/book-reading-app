@@ -159,4 +159,23 @@ class FileRepository @Inject constructor(
         }
         return finalDir
     }
+
+    /**
+     * Copy a file into a destination directory. Returns the destination file.
+     * Creates the destination if it does not exist.
+     * @param src The source directory/file we are copying.
+     * @param destDir The destination directory we are copying to.
+     * @throws IOException if source directory does not exist.
+     */
+    fun copyInto(src: File, destDir: File): File {
+        require(src.exists() && src.isFile) { "Source does not exist: ${src.absolutePath}" }
+        if (!destDir.exists()) destDir.mkdirs()
+        val dest = File(destDir, src.name)
+        src.inputStream().use { input ->
+            FileOutputStream(dest).use { output ->
+                copyStream(input, output)
+            }
+        }
+        return dest
+    }
 }
