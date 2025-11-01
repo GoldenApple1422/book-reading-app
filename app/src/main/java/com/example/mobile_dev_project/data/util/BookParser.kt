@@ -4,7 +4,6 @@ import android.util.Log
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.File
-import java.time.LocalDate
 import java.time.LocalDateTime
 
 data class ParsedMetadata(
@@ -242,11 +241,11 @@ object BookParser {
         val hrH3 = doc.select("hr.chap ~ h3")
         val headerDivH2 = doc.select("div.header > h2")
         val chapterDivs = doc.select("div.chapter:has(h1, h2, h3)")
-        val headerLinkH2 = doc.select("h2:has(> a[id^=Chapter]), h2:has(> a[id^=CHAPTER])")
+        val headerLink = doc.select("h1:has(a[id]), h2:has(a[id]), h3:has(a[id])")
 
         Log.d(TAG, "Chapter divider count:")
         Log.d(TAG, "  div.header > h2 : ${headerDivH2.size}")
-        Log.d(TAG, "  h2 > a[id^=Chapter|CHAPTER] : ${headerLinkH2.size}")
+        Log.d(TAG, "  h1:has(a[id]), h2:has(a[id]), h3:has(a[id]) : ${headerLink.size}")
         Log.d(TAG, "  div.chapter (with heading) : ${chapterDivs.size}")
         Log.d(TAG, "  hr.chap + h3 : ${hrH3.size}")
 
@@ -266,7 +265,7 @@ object BookParser {
                 return ChapterFormat.CHAPTER_DIV
             }
 
-            headerLinkH2.size >= 2 -> {
+            headerLink.size >= 2 -> {
                 Log.d(TAG, "Detected HEADER_LINK")
                 return ChapterFormat.HEADER_LINK
             }
@@ -289,6 +288,7 @@ object BookParser {
         return when (format) {
             ChapterFormat.HEADER_DIV -> extractChaptersHeaderDiv(doc)
             ChapterFormat.CHAPTER_DIV -> extractChaptersChapterDiv(doc)
+            ChapterFormat.HEADER_LINK -> extractChaptersHeaderLink(doc)
             else -> emptyList()
         }
     }
@@ -461,6 +461,70 @@ object BookParser {
         }
 
         Log.d(TAG, "CHAPTER_DIV: extracted ${chapters.size} chapters")
+        return chapters
+    }
+
+    /**
+     * Extract chapters for the HEADER_LINK format:
+     * Structure: <h2><a id=""></a><img alt="" height="" src="" id=""><br><br></h2>
+
+     *
+     * @param doc The cleaned HEADER_LINK format Jsoup [Document].
+     * @return A [List] of [ParsedChapter] items for storing as files.
+     */
+    fun extractChaptersHeaderLink(doc: Document): List<ParsedChapter> {
+        val headers = doc.select("h1:has(a[id]), h2:has(a[id]), h3:has(a[id])")
+        Log.d(TAG, "HEADER_LINK: found ${headers.size} chapter headers")
+
+        val chapters = mutableListOf<ParsedChapter>()
+
+        headers.forEachIndexed { index, heading ->
+            val rawHeading = heading.text().trim()
+            val displayTitle = (heading?.text()?.trim().orEmpty())
+
+            // Determine the chapter number, providing index as fallback
+            val chapterNumber = parseChapterNumberFromHeading(rawHeading, index + 1)
+
+            // Walk siblings until the next chapter header (h1/h2/h3 with a[id])
+            val htmlBuffer = StringBuilder()
+            var firstParagraphPreview: String? = null
+
+            var node = heading.nextElementSibling()
+            while (node != null) {
+                val isNextHeader =
+                    (node.tagName().matches(Regex("h[1-3]")) && node.select("> a[id]").isNotEmpty())
+
+                if (isNextHeader) break
+
+                // Capture preview (first 50 chars from first <p> text)
+                if (firstParagraphPreview == null && node.tagName() == "p") {
+                    node.select(".dropcap, .letra").unwrap()
+                    val text = node.text().trim()
+                    if (text.isNotEmpty()) firstParagraphPreview = text.take(50)
+                }
+
+                htmlBuffer.append(node.outerHtml()).append('\n')
+                node = node.nextElementSibling()
+            }
+
+            val chapterHtml = htmlBuffer.toString()
+
+            // Determine the word count by counting the amount of spaces
+            val wordCount = Jsoup.parse(chapterHtml).text()
+                .split(Regex("""\s+"""))
+                .count { it.isNotBlank() }
+
+            chapters += ParsedChapter(
+                chapterNumber = chapterNumber,
+                title = displayTitle,
+                contentPreview = firstParagraphPreview ?: "(No preview)",
+                wordCount = wordCount,
+                html = chapterHtml,
+                htmlPath = null
+            )
+        }
+
+        Log.d(TAG, "HEADER_LINK: extracted ${chapters.size} chapters")
         return chapters
     }
 }
