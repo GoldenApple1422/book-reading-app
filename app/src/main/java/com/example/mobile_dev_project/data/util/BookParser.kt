@@ -5,6 +5,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 data class ParsedMetadata(
     val key: String,
@@ -128,7 +129,7 @@ object BookParser {
             }
         }
 
-        val dateAdded = LocalDate.now().toString()
+        val dateAdded = LocalDateTime.now().toString()
 
         Log.d(TAG, "Metadata Parsing Test:")
         Log.d(TAG, "Title: $title")
