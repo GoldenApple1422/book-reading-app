@@ -302,11 +302,3 @@ fun CardInformation(book: Book) {
 //            onToggleImmersive = {})
 //    }
 //}
-/**
- * Formats a date property
- * @return Formated Time [String] to print in the view
- */
-fun formatTime(date: Date?): String? {
-    val formatter = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-    return date?.let { formatter.format(it) }
-}

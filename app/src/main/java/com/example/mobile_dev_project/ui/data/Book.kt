@@ -25,8 +25,8 @@ class Book{
     var filePath: String = ""
     var coverImagePath: String = ""
     // TODO: FIX THIS TO NOT BE NULL AND NOT CRASH THE APP
-    var dateAdded: Date? = null
-    var lastAccessed: Date? = null
+    var dateAdded: LocalDateTime? = null
+    var lastAccessed: LocalDateTime? = null
     var language: String = ""
     var isDownloaded: Boolean = false
     var description: String = ""
@@ -39,8 +39,8 @@ class Book{
         sourceUrl: String,
         filePath: String,
         coverImagePath: String,
-        dateAdded: Date?,
-        lastAccessed: Date?,
+        dateAdded: LocalDateTime?,
+        lastAccessed: LocalDateTime?,
         language: String,
         isDownloaded: Boolean,
         description: String
