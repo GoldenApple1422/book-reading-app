@@ -389,11 +389,7 @@ object BookParser {
             }
 
             val chapterHtml = htmlBuffer.toString()
-
-            // Determine the word count by counting the amount of spaces
-            val wordCount = Jsoup.parse(chapterHtml).text()
-                .split(Regex("""\s+"""))
-                .count { it.isNotBlank() }
+            val wordCount = wordCountFromHtml(chapterHtml)
 
             // Build the ParsedChapter and add to List
             chapters += ParsedChapter(
@@ -440,11 +436,7 @@ object BookParser {
                 append(content.html().trim())
                 append("\n")
             }
-
-            // Determine the word count by counting the amount of spaces
-            val wordCount = Jsoup.parse(chapterHtml).text()
-                .split(Regex("""\s+"""))
-                .count { it.isNotBlank() }
+            val wordCount = wordCountFromHtml(chapterHtml)
 
             chapters += ParsedChapter(
                 chapterNumber = chapterNumber,
@@ -502,11 +494,7 @@ object BookParser {
             }
 
             val chapterHtml = htmlBuffer.toString()
-
-            // Determine the word count by counting the amount of spaces
-            val wordCount = Jsoup.parse(chapterHtml).text()
-                .split(Regex("""\s+"""))
-                .count { it.isNotBlank() }
+            val wordCount = wordCountFromHtml(chapterHtml)
 
             chapters += ParsedChapter(
                 chapterNumber = chapterNumber,
@@ -585,11 +573,7 @@ object BookParser {
             }
 
             val chapterHtml = htmlBuffer.toString()
-
-            // Determine the word count by counting the amount of spaces
-            val wordCount = Jsoup.parse(chapterHtml).text()
-                .split(Regex("""\s+"""))
-                .count { it.isNotBlank() }
+            val wordCount = wordCountFromHtml(chapterHtml)
 
             chapters += ParsedChapter(
                 chapterNumber = chapterNumber,
@@ -643,5 +627,16 @@ object BookParser {
 
         if (text.isEmpty()) return "(No preview)"
         return text.take(limit)
+    }
+
+    /**
+     * Returns the approximate word count from an html string.
+     * Counts the amount of spaces in the given string.
+     *
+     * @param html: The html string to count the words from.
+     * @return The approximate word count based on the spaces.
+     */
+    private fun wordCountFromHtml(html: String): Int {
+        return Jsoup.parse(html).text().split(Regex("""\s+""")).count { it.isNotBlank() }
     }
 }
