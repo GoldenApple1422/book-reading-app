@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.data.util
 import android.util.Log
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import java.io.File
 import java.time.LocalDateTime
 
@@ -211,7 +212,6 @@ object BookParser {
         cleanedDoc.select(
             "#pg-header, #pg-footer, .transnote, .pagenum, table#TOC, table#LOI, table#LOD"
         ).remove()
-        cleanedDoc.select(".dropcap, .letra").unwrap()
         cleanedDoc.select("p").forEach { if (it.text().isBlank()) it.remove() }
 
         Log.d(TAG, "Cleaned HTML stats:")
@@ -378,11 +378,8 @@ object BookParser {
                 if (node.hasClass("header") && node.select("> h2").isNotEmpty()) break
 
                 // Capture preview (first 50 chars from first <p> text)
-                if (firstParagraphPreview == null && node.tagName() == "p") {
-                    // Should be clean, but just in case it was missed
-                    node.select(".dropcap, .letra").unwrap()
-                    val text = node.text().trim()
-                    if (text.isNotEmpty()) firstParagraphPreview = text.take(50)
+                if (firstParagraphPreview == null && node.tagName().equals("p", true)) {
+                    firstParagraphPreview = previewFromParagraph(node)
                 }
 
                 // Add new line after elements for logging/debugging
@@ -435,11 +432,9 @@ object BookParser {
 
             val content = chapterDiv.clone()
             content.selectFirst("h1, h2, h3")?.remove()
-            content.select(".dropcap, .letra").unwrap()
 
-            // Capture preview (first 50 chars from first <p> text)
-            val firstP = content.selectFirst("p")?.text()?.trim()
-            val firstParagraphPreview = if (!firstP.isNullOrBlank()) firstP.take(50) else null
+            val firstParagraph = content.selectFirst("p")
+            val firstParagraphPreview = firstParagraph?.let { previewFromParagraph(it) }
 
             val chapterHtml = buildString {
                 append(content.html().trim())
@@ -498,10 +493,8 @@ object BookParser {
                 if (isNextHeader) break
 
                 // Capture preview (first 50 chars from first <p> text)
-                if (firstParagraphPreview == null && node.tagName() == "p") {
-                    node.select(".dropcap, .letra").unwrap()
-                    val text = node.text().trim()
-                    if (text.isNotEmpty()) firstParagraphPreview = text.take(50)
+                if (firstParagraphPreview == null && node.tagName().equals("p", true)) {
+                    firstParagraphPreview = previewFromParagraph(node)
                 }
 
                 htmlBuffer.append(node.outerHtml()).append('\n')
@@ -583,12 +576,8 @@ object BookParser {
                 if (isBoundary) break
 
                 // Capture preview (first 50 chars from first <p> text)
-                if (firstParagraphPreview == null && node.tagName()
-                        .equals("p", ignoreCase = true)
-                ) {
-                    node.select(".dropcap, .letra").unwrap()
-                    val text = node.text().trim()
-                    if (text.isNotEmpty()) firstParagraphPreview = text.take(50)
+                if (firstParagraphPreview == null && node.tagName().equals("p", true)) {
+                    firstParagraphPreview = previewFromParagraph(node)
                 }
 
                 htmlBuffer.append(node.outerHtml()).append('\n')
@@ -614,5 +603,45 @@ object BookParser {
 
         Log.d(TAG, "HR_DIV_H3: extracted ${chapters.size} chapters")
         return chapters
+    }
+
+    /**
+     * Generates a text preview from a given paragraph [Element], capturing drop-cap initials.
+     * I had issues particularly with Pride and Prejudice because it has spans and img tags for
+     * it's fancy letra/dropcap style chapter starts. So this handles that!
+     *
+     * @param p The Jsoup [Element] representing the paragraph.
+     * @param limit The maximum number of preview characters to return (default: 50).
+     * @return A string snippet for preview, or "(No preview)" if no textual content is found.
+     */
+    private fun previewFromParagraph(p: Element, limit: Int = 50): String {
+        // Clone to prevent mutating the actual element
+        val clone = p.clone()
+
+        var initialFromHtml = ""
+        val initialElement = clone.selectFirst("span.letra, span.dropcap")
+
+        if (initialElement != null) {
+            // Look for letter inside the span, or check for an <img> with alt
+            val img = initialElement.selectFirst("img[alt]")
+            initialFromHtml = when {
+                img != null -> img.attr("alt").take(1)
+                    .trim()
+
+                else -> initialElement.text().take(1)
+                    .trim()
+            }
+        }
+
+        clone.select(".letra, .dropcap").unwrap()
+        var text = clone.text().trim()
+
+        // Prepend initial if not present
+        if (initialFromHtml.isNotEmpty() && text.isNotEmpty() && !text.startsWith(initialFromHtml)) {
+            text = initialFromHtml + text
+        }
+
+        if (text.isEmpty()) return "(No preview)"
+        return text.take(limit)
     }
 }
