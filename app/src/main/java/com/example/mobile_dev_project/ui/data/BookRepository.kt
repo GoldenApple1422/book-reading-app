@@ -3,6 +3,7 @@ import androidx.room.withTransaction
 import com.example.mobile_dev_project.data.util.ParsedBook
 import com.example.mobile_dev_project.data.util.ParsedChapter
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 class BookRepository @Inject constructor(
@@ -72,6 +73,8 @@ class BookRepository @Inject constructor(
                     sourceUrl = parsed.sourceUrl,
                     filePath = parsed.filePath,
                     coverImagePath = parsed.coverImagePath,
+                    dateAdded = LocalDateTime.parse(parsed.dateAdded),
+                    lastAccessed = null,
                     language = parsed.language,
                     isDownloaded = true,
                     description = parsed.description
