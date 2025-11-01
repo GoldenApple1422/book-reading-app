@@ -18,7 +18,7 @@ class BookRepository @Inject constructor(
     fun findBookByTitle(title: String): Flow<List<Book>> {
         return bookDao.findBookByTitle(title)
     }
-    fun findBookByUrl(sourceUrl: String): Flow<Book> {
+    fun findBookByUrl(sourceUrl: String): Flow<Book?> {
         return bookDao.findBookByUrl(sourceUrl)
     }
 

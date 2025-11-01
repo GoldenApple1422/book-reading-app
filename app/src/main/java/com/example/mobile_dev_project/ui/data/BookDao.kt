@@ -15,7 +15,7 @@ interface BookDao {
     fun findBookByTitle(title: String): Flow<List<Book>>
 
     @Query("SELECT * FROM books WHERE sourceUrl = :sourceUrl")
-    fun findBookByUrl(sourceUrl: String): Flow<Book>
+    fun findBookByUrl(sourceUrl: String): Flow<Book?>
 
     @Query("SELECT bookId FROM books WHERE sourceUrl = :sourceUrl LIMIT 1")
     suspend fun getBookIdBySource(sourceUrl: String): Int?

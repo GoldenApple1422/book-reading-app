@@ -73,20 +73,27 @@ class BookViewModel @Inject constructor(
      * Update displayed books last accessed
      * @param bookTitle A [String] of the book title you want to display
      **/
-    fun setDisplayedBook(bookTitle: String){
+    fun setDisplayedBook(url: String){
         currentChapterIndex = 0
         searchText = ""
         downloadText = ""
         viewModelScope.launch{
-            repository.findBook(bookTitle).collect{
-                books -> displayedBook = books[0]
+            repository.findBookByUrl(url).collect{ book ->
+                _displayedBook.value = book
+                book?.let{
+                    launch{
+                        repository.findChapters(it.bookId).collect {
+                            chapters -> _allChapters.value = chapters
+                        }
+                    }
+                    launch{
+                        repository.findMetadata(it.bookId).collect {
+                            metadata -> _allMetaData.value = metadata
+                        }
+                    }
+                }
             }
         }
-//        if (displayedBook != null) {
-//            displayedBook!!.lastAccessed = LocalDateTime.now()
-//        }else {
-            displayedBook = null
-//        }
     }
 
     /**
