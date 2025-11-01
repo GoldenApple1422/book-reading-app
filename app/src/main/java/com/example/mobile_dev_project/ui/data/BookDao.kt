@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.ui.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -25,4 +26,7 @@ interface BookDao {
 
     @Query("SELECT * FROM books")
     fun getAllBook():  Flow<List<Book>>
+
+    @Update
+    suspend fun updateBook(book: Book)
 }

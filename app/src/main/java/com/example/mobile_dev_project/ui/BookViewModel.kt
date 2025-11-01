@@ -81,6 +81,8 @@ class BookViewModel @Inject constructor(
             repository.findBookByUrl(url).collect{ book ->
                 _displayedBook.value = book
                 book?.let{
+                    book.lastAccessed = LocalDateTime.now()
+                    repository.updateBook(book)
                     launch{
                         repository.findChapters(it.bookId).collect {
                             chapters -> _allChapters.value = chapters
@@ -101,7 +103,7 @@ class BookViewModel @Inject constructor(
      * @return [String] of the displayed book
      */
     fun getDisplayedBookTitle(): String? {
-        return displayedBook?.title
+        return _displayedBook.value?.title
     }
 
     /**
@@ -109,9 +111,8 @@ class BookViewModel @Inject constructor(
      * Uses currentChapterIndex [Int]
      * @return [String] of the current chapter
      */
-    fun getCurrentChapter(): String?{
-//        return displayedBook?.sampleChapters?.get(currentChapterIndex)
-        return null
+    fun getCurrentChapter(): String{
+        return _allChapters.value[currentChapterIndex].htmlPath
     }
 
     /**
@@ -120,20 +121,18 @@ class BookViewModel @Inject constructor(
      * @param newChapterIndex [Int] of the new chapter to display
      */
     fun setCurrentChapter(newChapterIndex: Int){
-//        val chapters = displayedBook?.sampleChapters ?: return
-//        if(newChapterIndex >= 0 && newChapterIndex < chapters.size){
-//            currentChapterIndex = newChapterIndex
-//        }
+        if(newChapterIndex >= 0 && newChapterIndex < _allChapters.value.size){
+            currentChapterIndex = newChapterIndex
+        }
     }
     /**
      * Goes to the next chapter using an index value
      * Updates the currentChapterIndex by 1
      **/
     fun nextChapter(){
-//        val chapters = displayedBook?.sampleChapters ?: return
-//        if((currentChapterIndex + 1) < chapters.size){
-//            currentChapterIndex ++
-//        }
+        if((currentChapterIndex + 1) < _allChapters.value.size){
+            currentChapterIndex ++
+        }
     }
     /**
      * Goes to previous chapter using an index value
