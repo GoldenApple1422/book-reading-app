@@ -15,9 +15,13 @@ class BookRepository @Inject constructor(
     val allBooks: Flow<List<Book>> = bookDao.getAllBook()
 
 
-    fun findBook(title: String): Flow<List<Book>> {
-        return bookDao.findBook(title)
+    fun findBookByTitle(title: String): Flow<List<Book>> {
+        return bookDao.findBookByTitle(title)
     }
+    fun findBookByUrl(sourceUrl: String): Flow<Book> {
+        return bookDao.findBookByUrl(sourceUrl)
+    }
+
 
     suspend fun insertBook(newBook: Book) {
         bookDao.insertBook(newBook)

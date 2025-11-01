@@ -45,17 +45,19 @@ class BookViewModel @Inject constructor(
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
     val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+
+    private val _displayedBook = MutableStateFlow<Book?>(null)
+    var displayedBook: StateFlow<Book?> = _displayedBook.asStateFlow()
+
+
     private val _allChapters = MutableStateFlow<List<Chapter>>(emptyList())
     val allChapters: StateFlow<List<Chapter>> = _allChapters.asStateFlow()
     private val _allMetaData = MutableStateFlow<List<Metadata>>(emptyList())
     val allMetadata: StateFlow<List<Metadata>> = _allMetaData.asStateFlow()
 
 
-    /**
-     * State Values
-     */
-    var displayedBook by mutableStateOf<Book?>(null)
-    var books = mutableStateListOf<Book>()
+
+//    var books = mutableStateListOf<Book>()
     var searchText by mutableStateOf<String>("")
     var downloadText by mutableStateOf("")
     var currentChapterIndex by mutableIntStateOf(0)

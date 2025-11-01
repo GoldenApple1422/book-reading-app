@@ -12,7 +12,10 @@ interface BookDao {
     suspend fun insertBook(book: Book): Long
 
     @Query("SELECT * FROM books WHERE title = :title")
-    fun findBook(title: String): Flow<List<Book>>
+    fun findBookByTitle(title: String): Flow<List<Book>>
+
+    @Query("SELECT * FROM books WHERE sourceUrl = :sourceUrl")
+    fun findBookByUrl(sourceUrl: String): Flow<Book>
 
     @Query("SELECT bookId FROM books WHERE sourceUrl = :sourceUrl LIMIT 1")
     suspend fun getBookIdBySource(sourceUrl: String): Int?
