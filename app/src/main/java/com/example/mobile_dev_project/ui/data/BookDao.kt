@@ -6,11 +6,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookDao {
+    // How to get the id of the new row
+    // https://stackoverflow.com/questions/44364240/android-room-get-the-id-of-new-inserted-row-with-auto-generate
     @Insert
-    suspend fun insertBook(book: Book)
+    suspend fun insertBook(book: Book): Long
 
     @Query("SELECT * FROM books WHERE title = :title")
     fun findBook(title: String): Flow<List<Book>>
+
+    @Query("SELECT bookId FROM books WHERE sourceUrl = :sourceUrl LIMIT 1")
+    suspend fun getBookIdBySource(sourceUrl: String): Int?
 
     @Query("DELETE FROM books WHERE title = :title")
     suspend fun deleteBook(title: String)

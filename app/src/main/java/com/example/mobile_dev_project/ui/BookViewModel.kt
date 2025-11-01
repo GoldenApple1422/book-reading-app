@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.data.UnzipUtils
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.util.BookParser
+import java.io.File
 
 private const val TAG = "BookViewModel"
 
@@ -159,29 +161,108 @@ class BookViewModel @Inject constructor(
 //        val bookData = bookData.find { it.url == url } ?: return false
 //        val bookName = bookData.title
         // TODO: SET BOOK NAME PROPERLY WITH RES VALUES
+        // TODO: Refactor this monolithic method into helpers
         try {
-
-            val bookName = "testbook"
-
-            Log.d(TAG, "Starting download for: $url")
-            val file = fileRepository!!.createFile(bookName, "${bookName}.zip")
             statusMessageId.value = R.string.downloading_files
-            Log.d(TAG, "Saving to: ${file.absolutePath}")
+            Log.d(TAG, "Starting download for: $url")
 
-            val success = fileRepository.downloadFile(url, file)
+            // Create work directory
+            val work = fileRepository.createWorkDir()
+            val originalDir = File(work, "original").apply { mkdirs() }
+            val imagesDir = File(work, "images").apply { mkdirs() }
+
+            // Download ZIP into work/original and unzip there
+            val zipFile = File(originalDir, "payload.zip")
+            Log.d(TAG, "Saving to: ${zipFile.absolutePath}")
+
+            val success = fileRepository.downloadFile(url, zipFile)
             Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
-            if(!success) return false
+            if (!success) {
+                work.deleteRecursively()
+                return false
+            }
 
-            UnzipUtils.unzip(file, fileRepository.getDownloadFolderPath(bookName))
+            // Unzip file
             statusMessageId.value = R.string.unzipping
-            Log.d(TAG, "Unzipped: $bookName")
+            UnzipUtils.unzip(zipFile, originalDir.absolutePath)
+            Log.d(TAG, "Unzipped into: ${originalDir.absolutePath}")
 
-            val contents = fileRepository.listDirectoryContents(bookName)
-            Log.d(TAG, "Contents: $contents")
+            // Parse HTML
+            val loaded = BookParser.loadHtml(originalDir.absolutePath)
+            if (loaded == null) {
+                Log.e(TAG, "No HTML found to parse")
+                work.deleteRecursively()
+                return false
+            }
 
+            // Extract metadata + chapters
+            val parsed = BookParser.extractBookAndMetadata(loaded.doc, loaded.htmlFilePath)
+            val cleaned = BookParser.cleanHtml(loaded.doc)
+            val format = BookParser.detectChapterFormat(cleaned)
+            val chapters = BookParser.extractChapters(cleaned, format)
+
+            Log.d(TAG, "Extracted ${chapters.size} chapters for '${parsed.title}'")
+
+            // Copy the images over
+            val sourceImagesDir = File(originalDir, "images")
+            if (sourceImagesDir.exists()) {
+                sourceImagesDir.walkTopDown()
+                    .filter { it.isFile }
+                    .forEach { src -> fileRepository.copyInto(src, imagesDir) }
+            } else {
+                Log.w(TAG, "No images directory found at: ${sourceImagesDir.absolutePath}")
+            }
+
+            // Write chapters to work directory root
+            chapters.forEachIndexed { i, ch ->
+                val fileName = "chapter${i + 1}.html"
+                fileRepository.writeTextToFile(
+                    File(work, fileName),
+                    ch.html
+                )
+            }
+
+            // Delete the original directory
+            if (originalDir.exists()) {
+                val deleted = originalDir.deleteRecursively()
+                Log.d(TAG, "Deleted originalDir: $deleted")
+            }
+
+            // Create the final directory name and finalize
+            val name = fileRepository.createSafeFileName(parsed.title)
+            val id = fileRepository.createShortId()
+            val finalName = "${name}-${id}"
+            val finalDir = fileRepository.finalizeWorkDir(work, finalName)
+            Log.d(TAG, "Finalized book at: ${finalDir.absolutePath}")
+
+            // Add htmlPath to the ParsedChapters
+            // TODO: Maybe this should be based on the chapter number?
+            // Need to fix the 4 non-chapters issue first
+            val chaptersWithPath = chapters.mapIndexed { i, chapter ->
+                val fileName = "chapter${i + 1}.html"
+                chapter.copy(htmlPath = File(finalDir, fileName).absolutePath)
+            }
+
+            // Update the book filePath attribute
+            val parsedWithPath = parsed.copy(filePath = finalDir.absolutePath)
+
+            // Save to Room Database
+            val newId = repository.saveParsedBook(parsedWithPath, chaptersWithPath)
+            Log.d(TAG, "Saved book #$newId to DB")
+
+            statusMessageId.value = R.string.download_success
             return true
-        } catch(e: Exception) {
+        } catch (e: Exception) {
+            Log.e(TAG, "downloadBook failed", e)
+            try {
+                fileRepository.cleanupWorkDirs()
+            } catch (_: Exception) {
+                // Eat exception to prevent it from bubbling up
+            }
+            statusMessageId.value = R.string.download_failed
             return false
+        } finally {
+            fileRepository.cleanupWorkDirs()
         }
     }
 
