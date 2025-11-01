@@ -639,4 +639,52 @@ object BookParser {
     private fun wordCountFromHtml(html: String): Int {
         return Jsoup.parse(html).text().split(Regex("""\s+""")).count { it.isNotBlank() }
     }
+
+    /**
+     * Splits a cleaned book [Document] into chapters using a list of header elements.
+     *
+     * @param chapterHeaders Ordered list of elements that denote chapter starts.
+     * @param getTitle Lambda to produce the human-readable chapter title from a header element.
+     * @param getNextChapterCondition Boundary condition evaluated on sibling nodes while walking
+     * forward from a header; when it returns true, the current chapter ends.
+     */
+    private fun extractChaptersGeneric(
+        chapterHeaders: List<Element>,
+        getTitle: (Element) -> String,
+        getNextChapterCondition: (Element) -> Boolean
+    ): List<ParsedChapter> {
+        val chapters = mutableListOf<ParsedChapter>()
+        chapterHeaders.forEachIndexed { index, header ->
+            val rawHeading = getTitle(header).trim()
+            val displayTitle = rawHeading.ifEmpty { "Untitled Chapter" }
+
+            val chapterNumber = parseChapterNumberFromHeading(rawHeading, index + 1)
+            val htmlBuffer = StringBuilder()
+            var firstParagraphPreview: String? = null
+
+            var node = header.nextElementSibling()
+            while (node != null && !getNextChapterCondition(node)) {
+                if (firstParagraphPreview == null && node.tagName()
+                        .equals("p", ignoreCase = true)
+                ) {
+                    firstParagraphPreview = previewFromParagraph(node)
+                }
+                htmlBuffer.append(node.outerHtml()).append('\n')
+                node = node.nextElementSibling()
+            }
+
+            val chapterHtml = htmlBuffer.toString()
+            val wordCount = wordCountFromHtml(chapterHtml)
+
+            chapters += ParsedChapter(
+                chapterNumber = chapterNumber,
+                title = displayTitle,
+                contentPreview = firstParagraphPreview ?: "(No preview)",
+                wordCount = wordCount,
+                html = chapterHtml,
+                htmlPath = null
+            )
+        }
+        return chapters
+    }
 }
