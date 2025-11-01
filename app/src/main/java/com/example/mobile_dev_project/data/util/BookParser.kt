@@ -289,6 +289,7 @@ object BookParser {
             ChapterFormat.HEADER_DIV -> extractChaptersHeaderDiv(doc)
             ChapterFormat.CHAPTER_DIV -> extractChaptersChapterDiv(doc)
             ChapterFormat.HEADER_LINK -> extractChaptersHeaderLink(doc)
+            ChapterFormat.HR_DIV_H3 -> extractChaptersHrDivH3(doc)
             else -> emptyList()
         }
     }
@@ -525,6 +526,93 @@ object BookParser {
         }
 
         Log.d(TAG, "HEADER_LINK: extracted ${chapters.size} chapters")
+        return chapters
+    }
+
+    /**
+     * Extract chapters for the HR_DIV_H3 format:
+     * Structure: <hr class="chap"><div class="chapter"></div>
+     *            <h3><a id=""></a><a href="" class=""></a><br>
+     *            <br><span class="fs80"></span></h3>
+     *
+     * @param doc The cleaned HR_DIV_H3 format Jsoup [Document].
+     * @return A [List] of [ParsedChapter] items for storing as files.
+     */
+    fun extractChaptersHrDivH3(doc: Document): List<ParsedChapter> {
+        val hrs = doc.select("hr.chap")
+        Log.d(TAG, "HR_DIV_H3: found ${hrs.size} chapter separators")
+
+        val chapters = mutableListOf<ParsedChapter>()
+
+        hrs.forEachIndexed { index, hr ->
+            // Find the chapter heading following this <hr class="chap">
+            var node = hr.nextElementSibling()
+
+            // Skip empty <div class="chapter"> blocks
+            while (node != null && node.tagName().equals("div", ignoreCase = true) && node.hasClass(
+                    "chapter"
+                )
+            ) {
+                node = node.nextElementSibling()
+            }
+
+            // Handle h1-3 just to be safe
+            val heading = when {
+                node != null && node.tagName().matches(Regex("h[1-3]")) -> node
+                else -> null
+            }
+
+            if (heading == null) {
+                Log.w(TAG, "HR_DIV_H3: no heading found after hr.chap #$index — skipping")
+                return@forEachIndexed
+            }
+
+            val rawHeading = heading.text().trim()
+            val displayTitle = rawHeading.replace(Regex("\\s+"), " ")
+
+            // Determine the chapter number, providing index as fallback
+            val chapterNumber = parseChapterNumberFromHeading(rawHeading, index + 1)
+
+            val htmlBuffer = StringBuilder()
+            var firstParagraphPreview: String? = null
+
+            node = heading.nextElementSibling()
+            while (node != null) {
+                val isBoundary =
+                    node.tagName().equals("hr", ignoreCase = true) && node.hasClass("chap")
+                if (isBoundary) break
+
+                // Capture preview (first 50 chars from first <p> text)
+                if (firstParagraphPreview == null && node.tagName()
+                        .equals("p", ignoreCase = true)
+                ) {
+                    node.select(".dropcap, .letra").unwrap()
+                    val text = node.text().trim()
+                    if (text.isNotEmpty()) firstParagraphPreview = text.take(50)
+                }
+
+                htmlBuffer.append(node.outerHtml()).append('\n')
+                node = node.nextElementSibling()
+            }
+
+            val chapterHtml = htmlBuffer.toString()
+
+            // Determine the word count by counting the amount of spaces
+            val wordCount = Jsoup.parse(chapterHtml).text()
+                .split(Regex("""\s+"""))
+                .count { it.isNotBlank() }
+
+            chapters += ParsedChapter(
+                chapterNumber = chapterNumber,
+                title = displayTitle,
+                contentPreview = firstParagraphPreview ?: "(No preview)",
+                wordCount = wordCount,
+                html = chapterHtml,
+                htmlPath = null
+            )
+        }
+
+        Log.d(TAG, "HR_DIV_H3: extracted ${chapters.size} chapters")
         return chapters
     }
 }
