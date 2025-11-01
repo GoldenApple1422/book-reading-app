@@ -288,6 +288,7 @@ object BookParser {
     fun extractChapters(doc: Document, format: ChapterFormat?): List<ParsedChapter> {
         return when (format) {
             ChapterFormat.HEADER_DIV -> extractChaptersHeaderDiv(doc)
+            ChapterFormat.CHAPTER_DIV -> extractChaptersChapterDiv(doc)
             else -> emptyList()
         }
     }
@@ -408,6 +409,58 @@ object BookParser {
         }
 
         Log.d(TAG, "HEADER_DIV: extracted ${chapters.size} chapters")
+        return chapters
+    }
+
+    /**
+     * Extract chapters for the CHAPTER_DIV format:
+     * Structure: <div class="chapter"><h2><a id=""></a></h2><!-- Chapter content --></div>
+     *
+     * @param doc The cleaned CHAPTER_DIV format Jsoup [Document].
+     * @return A [List] of [ParsedChapter] items for storing as files.
+     */
+    fun extractChaptersChapterDiv(doc: Document): List<ParsedChapter> {
+        val headers = doc.select("div.chapter:has(h1, h2, h3)")
+        Log.d(TAG, "CHAPTER_DIV: found ${headers.size} chapter headers")
+
+        val chapters = mutableListOf<ParsedChapter>()
+
+        headers.forEachIndexed { index, chapterDiv ->
+            val heading = chapterDiv.selectFirst("h1, h2, h3")
+            val displayTitle = (heading?.text()?.trim().orEmpty())
+
+            // Determine the chapter number, providing index as fallback
+            val chapterNumber = parseChapterNumberFromHeading(displayTitle, index + 1)
+
+            val content = chapterDiv.clone()
+            content.selectFirst("h1, h2, h3")?.remove()
+            content.select(".dropcap, .letra").unwrap()
+
+            // Capture preview (first 50 chars from first <p> text)
+            val firstP = content.selectFirst("p")?.text()?.trim()
+            val firstParagraphPreview = if (!firstP.isNullOrBlank()) firstP.take(50) else null
+
+            val chapterHtml = buildString {
+                append(content.html().trim())
+                append("\n")
+            }
+
+            // Determine the word count by counting the amount of spaces
+            val wordCount = Jsoup.parse(chapterHtml).text()
+                .split(Regex("""\s+"""))
+                .count { it.isNotBlank() }
+
+            chapters += ParsedChapter(
+                chapterNumber = chapterNumber,
+                title = displayTitle,
+                contentPreview = firstParagraphPreview ?: "(No preview)",
+                wordCount = wordCount,
+                html = chapterHtml,
+                htmlPath = null
+            )
+        }
+
+        Log.d(TAG, "CHAPTER_DIV: extracted ${chapters.size} chapters")
         return chapters
     }
 }
