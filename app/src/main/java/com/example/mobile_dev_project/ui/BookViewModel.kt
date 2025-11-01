@@ -26,6 +26,9 @@ import com.example.mobile_dev_project.data.UnzipUtils
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.util.BookParser
 import java.io.File
+import java.util.Date
+import java.util.Locale
+import java.util.logging.SimpleFormatter
 
 private const val TAG = "BookViewModel"
 
@@ -60,6 +63,8 @@ class BookViewModel @Inject constructor(
     val isDownloading = MutableStateFlow(false)
     val statusMessageId = MutableStateFlow<Int?>(null)
     val downloadSuccessful = MutableStateFlow(false)
+
+
 
     /**
      * Find the book using title

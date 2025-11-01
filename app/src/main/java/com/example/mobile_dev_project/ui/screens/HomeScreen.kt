@@ -49,6 +49,8 @@ import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.time.LocalDateTime
+import java.util.Date
+import java.util.Locale
 
 /**
  * The Home Screen for the Readroid App.
@@ -300,3 +302,11 @@ fun CardInformation(book: Book) {
 //            onToggleImmersive = {})
 //    }
 //}
+/**
+ * Formats a date property
+ * @return Formated Time [String] to print in the view
+ */
+fun formatTime(date: Date?): String? {
+    val formatter = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+    return date?.let { formatter.format(it) }
+}
