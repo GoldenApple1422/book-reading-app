@@ -1,8 +1,12 @@
 package com.example.mobile_dev_project.ui.data
+import androidx.room.withTransaction
+import com.example.mobile_dev_project.data.util.ParsedBook
+import com.example.mobile_dev_project.data.util.ParsedChapter
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class BookRepository @Inject constructor(
+    private val db: BookRoomDatabase,
     private val bookDao: BookDao,
     private val chapterDao: ChapterDao,
     private val metadataDao: MetadataDao
@@ -28,11 +32,76 @@ class BookRepository @Inject constructor(
     suspend fun insertChapter(newChapter: Chapter){
         return chapterDao.insertChapter(newChapter)
     }
+
+    suspend fun insertChapters(chapters: List<Chapter>) {
+        chapterDao.insertChapters(chapters)
+    }
+
     fun findMetadata(bookId: Int): Flow<List<Metadata>>{
         return metadataDao.findMetadata(bookId)
     }
+
+    suspend fun insertAllMetadata(metadata: List<Metadata>) {
+        metadataDao.insertAllMetadata(metadata)
+    }
+
     suspend fun insertMetadata(newMetadata: Metadata){
         return metadataDao.insertMetadata(newMetadata)
     }
 
+    /**
+     * Save a parsed book with its chapters and metadata atomically.
+     * Returns the resolved bookId.
+     *
+     * db.withTransaction allows atomicity.
+     * https://developer.android.com/reference/androidx/room/RoomDatabaseKt?hl=en
+     */
+    suspend fun saveParsedBook(
+        parsed: ParsedBook,
+        chapters: List<ParsedChapter>
+    ): Int = db.withTransaction {
+        // Insert Book
+        val existingId = bookDao.getBookIdBySource(parsed.sourceUrl)
+        val bookId = if (existingId != null) {
+            existingId
+        } else {
+            val rowId = bookDao.insertBook(
+                Book(
+                    title = parsed.title,
+                    author = parsed.author,
+                    sourceUrl = parsed.sourceUrl,
+                    filePath = parsed.filePath,
+                    coverImagePath = parsed.coverImagePath,
+                    language = parsed.language,
+                    isDownloaded = true,
+                    description = parsed.description
+                )
+            )
+            if (rowId <= 0L) {
+                bookDao.getBookIdBySource(parsed.sourceUrl) ?: error("Could not resolve bookId")
+            } else rowId.toInt()
+        }
+
+        // Insert Chapters
+        val chapterEntities = chapters.map {
+            Chapter(
+                bookId = bookId,
+                chapterNumber = it.chapterNumber,
+                title = it.title,
+                htmlPath = it.htmlPath!!,
+                contentPreview = it.contentPreview,
+                wordCount = it.wordCount,
+                lastReadPos = null
+            )
+        }
+        chapterDao.insertChapters(chapterEntities)
+
+        // Insert Metadata
+        val metadataEntities = parsed.metadataList.map {
+            Metadata(bookId = bookId, key = it.key, value = it.value)
+        }
+        metadataDao.insertAllMetadata(metadataEntities)
+
+        bookId
+    }
 }

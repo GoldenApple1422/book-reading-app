@@ -10,6 +10,10 @@ import java.io.InputStream
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 private const val TAG = "FileRepo"
@@ -109,5 +113,118 @@ class FileRepository @Inject constructor(
     suspend fun deleteDirectoryContents(directoryName: String) {
         val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         downloadFolder.listFiles()?.forEach { it.delete() }
+    }
+
+    /**
+     * Gets the root directory for all books.
+     * Creates the directory if it doesn't exist yet.
+     * @return The 'books' root directory.
+     */
+    fun getBooksRoot(): File {
+        val root = File(context.getExternalFilesDir(null), "books")
+        if (!root.exists()) root.mkdirs()
+        return root
+    }
+
+    /**
+     * Creates a work directory with random UUID for uniqueness.
+     * @return The created work directory.
+     * @throws IOException if unable to create work directory.
+     */
+    fun createWorkDir(): File {
+        val work = File(getBooksRoot(), "work-${UUID.randomUUID()}")
+        if (!work.mkdirs()) {
+            throw IOException("Failed to create work dir: ${work.absolutePath}")
+        }
+        return work
+    }
+
+    /**
+     * Finalize a work directory to books/<name>.
+     * If target exists, it is removed first.
+     * @param work The work directory to finalize.
+     * @param name The name of the finalized directory.
+     * @return The finalized directory.
+     * @throws IOException if work directory doesn't exist or renaming fails.
+     */
+    fun finalizeWorkDir(work: File, name: String): File {
+        require(work.exists() && work.isDirectory) { "Work directory does not exist: ${work.absolutePath}" }
+
+        // Create finalized directory, delete if already exists
+        val finalDir = File(getBooksRoot(), name)
+        if (finalDir.exists()) {
+            finalDir.deleteRecursively()
+        }
+
+        // Rename the work directory to our final directory name
+        val success = work.renameTo(finalDir)
+        if (!success) {
+            throw IOException("Failed to rename ${work.absolutePath} to ${finalDir.absolutePath}")
+        }
+        return finalDir
+    }
+
+    /**
+     * Copy a file into a destination directory. Returns the destination file.
+     * Creates the destination if it does not exist.
+     * @param src The source directory/file we are copying.
+     * @param destDir The destination directory/file we are copying to.
+     * @return ]The destination file.
+     * @throws IOException if source directory/file does not exist.
+     */
+    fun copyInto(src: File, destDir: File): File {
+        require(src.exists() && src.isFile) { "Source does not exist: ${src.absolutePath}" }
+        if (!destDir.exists()) destDir.mkdirs()
+        val dest = File(destDir, src.name)
+        src.inputStream().use { input ->
+            FileOutputStream(dest).use { output ->
+                copyStream(input, output)
+            }
+        }
+        return dest
+    }
+
+    /**
+     * Write text to a file, creating parent directories if needed.
+     * @param file The file to save the text to.
+     * @param text The text to save to [file].
+     */
+    fun writeTextToFile(file: File, text: String) {
+        file.parentFile?.let { if (!it.exists()) it.mkdirs() }
+        file.writeText(text, Charsets.UTF_8)
+    }
+
+    /**
+     * Makes a safe file name: lowercase, dashes, no leading/trailing '-'.
+     * @param input The input string to convert into safe file name.
+     * @return The safe file name, or "untitled" if empty.
+     */
+    fun createSafeFileName(input: String): String {
+        return input
+            .lowercase(Locale.CANADA)
+            .replace("[^a-z0-9]+".toRegex(), "-")
+            .trim('-')
+            .ifEmpty { "untitled" }
+    }
+
+    /**
+     * Creates a short, sortable timestamp ID. Example: 20251031-174500
+     * @return The short timestamp ID created.
+     */
+    fun createShortId(): String {
+        val fmt = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.CANADA)
+        return fmt.format(Date())
+    }
+
+    /**
+     * Utility to clean up any lingering work-* directories.
+     * @return The count of removed directories.
+     */
+    fun cleanupWorkDirs(): Int {
+        val root = getBooksRoot()
+        val workDirs = root.listFiles { f -> f.isDirectory && f.name.startsWith("work-") } ?: emptyArray()
+        var removed = 0
+        workDirs.forEach { if (it.deleteRecursively()) removed++ }
+        return removed
     }
 }

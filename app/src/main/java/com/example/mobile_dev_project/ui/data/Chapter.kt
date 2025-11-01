@@ -18,6 +18,8 @@ class Chapter {
     @PrimaryKey(autoGenerate = true)
     var chapterId: Int = 0
 
+    var chapterNumber = 0
+
     @ColumnInfo(index = true)
     var bookId: Int = 0
     var title: String = ""
@@ -31,6 +33,7 @@ class Chapter {
     constructor()
     constructor(
         bookId: Int,
+        chapterNumber: Int,
         title: String,
         htmlPath: String,
         contentPreview: String,
@@ -38,6 +41,7 @@ class Chapter {
         lastReadPos: Int?
     ) {
         this.bookId = bookId
+        this.chapterNumber = chapterNumber
         this.title = title
         this.htmlPath = htmlPath
         this.contentPreview = contentPreview
