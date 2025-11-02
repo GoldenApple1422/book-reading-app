@@ -1,7 +1,9 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import android.view.MotionEvent
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +31,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
 import java.io.File
+
+private const val TAG = "ReadingScreen"
 
 /**
  * The Reading Screen that enables the user to read their book.
@@ -123,7 +127,6 @@ fun BookTextSection(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
@@ -164,27 +167,42 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
                 false
             }
             // Performs the toggle immersive function when clicked
-            setOnClickListener {
-                onToggleImmersive()
+            setOnClickListener { onToggleImmersive() }
+            // https://developer.android.com/reference/android/view/ViewTreeObserver.OnScrollChangedListener
+            // https://developer.android.com/reference/android/view/View.OnScrollChangeListener
+            setOnScrollChangeListener { _, _, scrollY, _, _ ->
+                bookViewModel.setReadPos(page, scrollY)
             }
+            // https://developer.android.com/reference/android/webkit/WebViewClient
+            webViewClient = object : WebViewClient() {
+                // https://developer.android.com/reference/android/webkit/WebViewClient#onPageFinished(android.webkit.WebView,%20java.lang.String)
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    val savedY = bookViewModel.getScrollPosition(page) ?: 0
+                    if (savedY > 0) {
+                        // https://stackoverflow.com/questions/49541871/whats-the-postdelayed-uses-in-kotlin
+                        view?.postDelayed({ view.scrollTo(0, savedY) }, 60)
+                    }
+                }
+            }
+            // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
+            val chapterPath = bookViewModel.getChapterByIndex(page)
+            // https://developer.android.com/reference/java/io/File
+            // Done so that the WebView can load the HTML file
+            val file = File(chapterPath)
+            val htmlContent = file.readText()
+            val baseUrl = "file://${file.parent}/"
+            // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
+            loadDataWithBaseURL(
+                baseUrl,
+                htmlContent,
+                "text/html",
+                "utf-8",
+                null
+            )
         }
-        // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
-        val chapterPath = bookViewModel.getChapterByIndex(page)
-        // https://developer.android.com/reference/java/io/File
-        // Done so that the WebView can load the HTML file
-        val file = File(chapterPath)
-        val htmlContent = file.readText()
-        val baseUrl = "file://${file.parent}/"
-        // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
-        webView.loadDataWithBaseURL(
-            baseUrl,
-            htmlContent,
-            "text/html",
-            "utf-8",
-            null
-        )
         webView
-    }
+        }
     )
 }
 
