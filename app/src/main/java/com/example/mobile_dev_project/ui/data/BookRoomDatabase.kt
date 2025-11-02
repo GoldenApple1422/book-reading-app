@@ -5,7 +5,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-@Database (entities = [(Book::class), (Chapter::class), (Metadata::class)], version = 2)
+@Database (entities = [(Book::class), (Chapter::class), (Metadata::class)], version = 3)
 @TypeConverters(Converters::class)
 abstract class BookRoomDatabase: RoomDatabase(){
     abstract fun bookDao(): BookDao
