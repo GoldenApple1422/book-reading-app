@@ -1,6 +1,5 @@
 package com.example.mobile_dev_project.ui
 
-import android.adservices.adid.AdId
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -53,8 +52,12 @@ class BookViewModel @Inject constructor(
 
     private val _allChapters = MutableStateFlow<List<Chapter>>(emptyList())
     val allChapters: StateFlow<List<Chapter>> = _allChapters.asStateFlow()
-    private val _allMetaData = MutableStateFlow<List<Metadata>>(emptyList())
-    val allMetadata: StateFlow<List<Metadata>> = _allMetaData.asStateFlow()
+
+
+    private val _allMetaData = MutableStateFlow<Map<Int, List<Metadata>>>(emptyMap())
+    val allMetadata: StateFlow<Map<Int, List<Metadata>>> = _allMetaData.asStateFlow()
+
+
 
 
 
@@ -71,9 +74,9 @@ class BookViewModel @Inject constructor(
     val chapterSizes: StateFlow<Map<Int, Int>> = _chapterSizes.asStateFlow()
 
     /**
-     * Find the book using title
+     * Find the book using id
      * Update displayed books last accessed
-     * @param bookTitle A [String] of the book title you want to display
+     * @param bookId A [Int] of the book id you want to display
      **/
     fun setDisplayedBook(bookId: Int){
         currentChapterIndex = 0
@@ -88,11 +91,6 @@ class BookViewModel @Inject constructor(
                     launch{
                         repository.findChapters(it.bookId).collect {
                             chapters -> _allChapters.value = chapters
-                        }
-                    }
-                    launch{
-                        repository.findMetadata(it.bookId).collect {
-                            metadata -> _allMetaData.value = metadata
                         }
                     }
                 }
@@ -284,16 +282,21 @@ class BookViewModel @Inject constructor(
 
     /**
      * Setups the books on initialization
+     * Also setups the size of chapters per book
      */
     init{
         viewModelScope.launch {
             repository.allBooks.collect { books ->
                 _allBooks.value = books
                 val sizes = mutableMapOf<Int, Int>()
+                val metaData = mutableMapOf<Int, List<Metadata>>()
                 books.forEach{
-                    book -> sizes[book.bookId] = repository.getChaptersSize(book.bookId)
+                    book ->
+                    sizes[book.bookId] = repository.getChaptersSize(book.bookId)
+                    metaData[book.bookId] = repository.findMetadata(book.bookId)
                 }
                 _chapterSizes.value = sizes
+                _allMetaData.value = metaData
             }
         }
     }

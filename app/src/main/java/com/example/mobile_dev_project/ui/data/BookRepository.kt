@@ -50,7 +50,7 @@ class BookRepository @Inject constructor(
         chapterDao.insertChapters(chapters)
     }
 
-    fun findMetadata(bookId: Int): Flow<List<Metadata>>{
+    suspend fun findMetadata(bookId: Int): List<Metadata>{
         return metadataDao.findMetadata(bookId)
     }
 
