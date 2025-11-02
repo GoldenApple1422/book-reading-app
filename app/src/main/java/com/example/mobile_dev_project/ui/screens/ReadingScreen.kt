@@ -101,16 +101,21 @@ fun BookInfoBar(bookViewModel: BookViewModel) {
  * The text of the current chapter with vertical and horizontal scrolling.
  *
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
+ * @param onToggleImmersive The function to be called when the user toggles immersive mode.
  */
 @Composable
 fun BookTextSection(
     bookViewModel: BookViewModel,
     onToggleImmersive: () -> Unit
 ) {
+
     // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
-    val pagerState = rememberPagerState(pageCount = {
-        bookViewModel.getNumChapters()
-    })
+    // https://composables.com/docs/androidx.compose.foundation/foundation/composable-functions/rememberPagerState
+    val pagerState = rememberPagerState(
+        // -1 because chapter num is 1-indexed
+        initialPage = bookViewModel.getCurrentChapterNum() - 1,
+        pageCount = { bookViewModel.getNumChapters() }
+    )
 
     // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
     LaunchedEffect(pagerState) {
@@ -123,7 +128,7 @@ fun BookTextSection(
     HorizontalPager(
         state = pagerState,
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .testTag("bookTextPager")
     ) { page ->
         Column(
@@ -133,53 +138,63 @@ fun BookTextSection(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
-            // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
-            // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
-            AndroidView(factory = { context ->
-                val webView = WebView(context).apply {
-                    // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
-                    settings.javaScriptEnabled = true
-                    // https://stackoverflow.com/questions/63559255/err-access-denied-in-webview-in-android-only-with-sdk-30
-                    settings.allowFileAccess = true
-                    settings.allowContentAccess = true
-                    // https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose
-                    // https://developer.android.com/reference/android/view/View.OnTouchListener
-                    // https://developer.android.com/reference/android/view/MotionEvent
-                    setOnTouchListener { v, event ->
-                        if(event.action == MotionEvent.ACTION_UP) {
-                            // If not specified, android studio gives warning
-                            v.performClick()
-                        }
-                        false
-                    }
-                    // Performs the toggle immersive function when clicked
-                    setOnClickListener {
-                        onToggleImmersive()
-                    }
-                }
-
-                // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
-                val chapterPath = bookViewModel.getChapterByIndex(page)
-
-                // https://developer.android.com/reference/java/io/File
-                // Done so that the WebView can load the HTML file
-                val file = File(chapterPath)
-                val htmlContent = file.readText()
-                val baseUrl = "file://${file.parent}/"
-
-                // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
-                webView.loadDataWithBaseURL(
-                    baseUrl,
-                    htmlContent,
-                    "text/html",
-                    "utf-8",
-                    null
-                )
-                webView
-                }
-            )
+            TextView(page, onToggleImmersive, bookViewModel)
         }
     }
+
+}
+
+/**
+ * The display of the html file of the current chapter.
+ *
+ * @param page The current page.
+ * @param onToggleImmersive The function to be called when the user toggles immersive mode.
+ * @param bookViewModel The [BookViewModel] used to get the current reading state.
+ */
+@Composable
+fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
+    // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
+    // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
+    AndroidView(modifier = Modifier.fillMaxSize().testTag("webView"), factory = { context ->
+        val webView = WebView(context).apply {
+            // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
+            settings.javaScriptEnabled = true
+            // https://stackoverflow.com/questions/63559255/err-access-denied-in-webview-in-android-only-with-sdk-30
+            settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            // https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose
+            // https://developer.android.com/reference/android/view/View.OnTouchListener
+            // https://developer.android.com/reference/android/view/MotionEvent
+            setOnTouchListener { v, event ->
+                if(event.action == MotionEvent.ACTION_UP) {
+                    // If not specified, android studio gives warning
+                    v.performClick()
+                }
+                false
+            }
+            // Performs the toggle immersive function when clicked
+            setOnClickListener {
+                onToggleImmersive()
+            }
+        }
+        // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
+        val chapterPath = bookViewModel.getChapterByIndex(page)
+        // https://developer.android.com/reference/java/io/File
+        // Done so that the WebView can load the HTML file
+        val file = File(chapterPath)
+        val htmlContent = file.readText()
+        val baseUrl = "file://${file.parent}/"
+        // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
+        webView.loadDataWithBaseURL(
+            baseUrl,
+            htmlContent,
+            "text/html",
+            "utf-8",
+            null
+        )
+        webView
+        }
+    )
 }
 
 /**
