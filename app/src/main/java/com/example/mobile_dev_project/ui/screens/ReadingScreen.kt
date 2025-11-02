@@ -1,6 +1,9 @@
 package com.example.mobile_dev_project.ui.screens
 
 import android.annotation.SuppressLint
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,13 +30,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookData
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import java.io.File
 import java.time.LocalDateTime
+import android.view.MotionEvent
 
 /**
  * The Reading Screen that enables the user to read their book.
@@ -55,7 +61,7 @@ fun ReadingScreen(
             .testTag("mainColumn")
     ) {
         BookInfoBar(bookViewModel = bookViewModel)
-        BookTextSection(bookViewModel = bookViewModel)
+        BookTextSection(bookViewModel = bookViewModel, onToggleImmersive = onToggleImmersive)
     }
 }
 
@@ -85,7 +91,7 @@ fun BookInfoBar(bookViewModel: BookViewModel) {
         )
         Text(
             modifier = Modifier.testTag("bookChapter"),
-            text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
+            text = bookViewModel.getCurrentChapterNum().toString(),
             style = MaterialTheme.typography.titleMedium
         )
     }
@@ -95,16 +101,21 @@ fun BookInfoBar(bookViewModel: BookViewModel) {
  * The text of the current chapter with vertical and horizontal scrolling.
  *
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
+ * @param onToggleImmersive The function to be called when the user toggles immersive mode.
  */
 @Composable
 fun BookTextSection(
-    bookViewModel: BookViewModel
+    bookViewModel: BookViewModel,
+    onToggleImmersive: () -> Unit
 ) {
+
     // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
-    val pagerState = rememberPagerState(pageCount = {
-//        bookViewModel.displayedBook?.sampleChapters?.size ?: 0
-        0
-    })
+    // https://composables.com/docs/androidx.compose.foundation/foundation/composable-functions/rememberPagerState
+    val pagerState = rememberPagerState(
+        // -1 because chapter num is 1-indexed
+        initialPage = bookViewModel.getCurrentChapterNum() - 1,
+        pageCount = { bookViewModel.getNumChapters() }
+    )
 
     // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
     LaunchedEffect(pagerState) {
@@ -117,9 +128,9 @@ fun BookTextSection(
     HorizontalPager(
         state = pagerState,
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .testTag("bookTextPager")
-    ) {
+    ) { page ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -127,14 +138,63 @@ fun BookTextSection(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
-            Text(
-                modifier = Modifier.testTag("bookText"),
-                textAlign = TextAlign.Justify,
-                text = stringResource(R.string.chapter_text_placeholder),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            TextView(page, onToggleImmersive, bookViewModel)
         }
     }
+
+}
+
+/**
+ * The display of the html file of the current chapter.
+ *
+ * @param page The current page.
+ * @param onToggleImmersive The function to be called when the user toggles immersive mode.
+ * @param bookViewModel The [BookViewModel] used to get the current reading state.
+ */
+@Composable
+fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
+    // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
+    // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
+    AndroidView(modifier = Modifier.fillMaxSize().testTag("webView"), factory = { context ->
+        val webView = WebView(context).apply {
+            // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
+            settings.javaScriptEnabled = true
+            // https://stackoverflow.com/questions/63559255/err-access-denied-in-webview-in-android-only-with-sdk-30
+            settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            // https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose
+            // https://developer.android.com/reference/android/view/View.OnTouchListener
+            // https://developer.android.com/reference/android/view/MotionEvent
+            setOnTouchListener { v, event ->
+                if(event.action == MotionEvent.ACTION_UP) {
+                    // If not specified, android studio gives warning
+                    v.performClick()
+                }
+                false
+            }
+            // Performs the toggle immersive function when clicked
+            setOnClickListener {
+                onToggleImmersive()
+            }
+        }
+        // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
+        val chapterPath = bookViewModel.getChapterByIndex(page)
+        // https://developer.android.com/reference/java/io/File
+        // Done so that the WebView can load the HTML file
+        val file = File(chapterPath)
+        val htmlContent = file.readText()
+        val baseUrl = "file://${file.parent}/"
+        // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
+        webView.loadDataWithBaseURL(
+            baseUrl,
+            htmlContent,
+            "text/html",
+            "utf-8",
+            null
+        )
+        webView
+        }
+    )
 }
 
 /**
