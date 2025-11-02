@@ -329,6 +329,46 @@ class BookViewModel @Inject constructor(
             fileRepository.writeTextToFile(File(work, fileName), ch.html)
         }
     }
+
+    /**
+     * Finalizes the book directory by creating a safe directory name based on the book title,
+     * appending a short unique ID, and moving the working directory to the final location.
+     *
+     * @param work The current working directory containing book files.
+     * @param title The title of the book, used for the directory name.
+     * @return The finalized book directory as a [File] object.
+     */
+    private fun finalizeBookDir(work: File, title: String): File {
+        val name = fileRepository.createSafeFileName(title)
+        val id = fileRepository.createShortId()
+        val finalName = "$name-$id"
+        return fileRepository.finalizeWorkDir(work, finalName)
+    }
+
+    /**
+     * Saves the parsed book metadata along with its chapters to the database.
+     *
+     * @param parsed The parsed book metadata.
+     * @param chapters The list of parsed chapters.
+     * @return The ID of the newly saved book record.
+     */
+    private suspend fun saveBookToDatabase(parsed: ParsedBook, chapters: List<ParsedChapter>): Int {
+        return repository.saveParsedBook(parsed, chapters)
+    }
+
+    /**
+     * Handles failures during the download or processing by deleting the working directory,
+     * setting the status message to failed, and returning false to indicate failure.
+     *
+     * @param work The working directory to be cleaned up.
+     * @return Always returns false to indicate failure.
+     */
+    private fun handleDownloadFailure(work: File): Boolean {
+        work.deleteRecursively()
+        statusMessageId.value = R.string.download_failed
+        return false
+    }
+
     /**
      * Setups the books on initialization
      */
