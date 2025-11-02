@@ -366,6 +366,10 @@ class BookViewModel @Inject constructor(
         return false
     }
 
+
+    private val storedSizes = mutableMapOf<Int, Int>()
+    private val storedMeta = mutableMapOf<Int, List<Metadata>>()
+
     /**
      * Setups the books on initialization
      * Also setups the size of chapters per book
@@ -374,14 +378,15 @@ class BookViewModel @Inject constructor(
         viewModelScope.launch {
             repository.allBooks.collect { books ->
                 _allBooks.value = books
-                val sizes = mutableMapOf<Int, Int>()
-                val metaData = mutableMapOf<Int, List<Metadata>>()
+
                 books.forEach { book ->
-                    sizes[book.bookId] = repository.getChaptersSize(book.bookId)
-                    metaData[book.bookId] = repository.findMetadata(book.bookId)
+                    if (!storedSizes.containsKey(book.bookId)) {
+                        storedSizes[book.bookId] = repository.getChaptersSize(book.bookId)
+                        storedMeta[book.bookId] = repository.findMetadata(book.bookId)
+                    }
                 }
-                _chapterSizes.value = sizes
-                _allMetaData.value = metaData
+                _chapterSizes.value = storedSizes.toMap()
+                _allMetaData.value = storedMeta.toMap()
             }
         }
     }
