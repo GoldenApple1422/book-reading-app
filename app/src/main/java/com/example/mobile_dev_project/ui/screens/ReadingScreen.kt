@@ -39,6 +39,7 @@ import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.io.File
 import java.time.LocalDateTime
+import android.view.MotionEvent
 
 /**
  * The Reading Screen that enables the user to read their book.
@@ -60,7 +61,7 @@ fun ReadingScreen(
             .testTag("mainColumn")
     ) {
         BookInfoBar(bookViewModel = bookViewModel)
-        BookTextSection(bookViewModel = bookViewModel)
+        BookTextSection(bookViewModel = bookViewModel, onToggleImmersive = onToggleImmersive)
     }
 }
 
@@ -103,18 +104,22 @@ fun BookInfoBar(bookViewModel: BookViewModel) {
  */
 @Composable
 fun BookTextSection(
-    bookViewModel: BookViewModel
+    bookViewModel: BookViewModel,
+    onToggleImmersive: () -> Unit
 ) {
+    // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
     val pagerState = rememberPagerState(pageCount = {
         bookViewModel.getNumChapters()
     })
 
+    // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             bookViewModel.setCurrentChapter(page)
         }
     }
 
+    // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
     HorizontalPager(
         state = pagerState,
         modifier = Modifier
@@ -137,6 +142,20 @@ fun BookTextSection(
                     // https://stackoverflow.com/questions/63559255/err-access-denied-in-webview-in-android-only-with-sdk-30
                     settings.allowFileAccess = true
                     settings.allowContentAccess = true
+                    // https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose
+                    // https://developer.android.com/reference/android/view/View.OnTouchListener
+                    // https://developer.android.com/reference/android/view/MotionEvent
+                    setOnTouchListener { v, event ->
+                        if(event.action == MotionEvent.ACTION_UP) {
+                            // If not specified, android studio gives warning
+                            v.performClick()
+                        }
+                        false
+                    }
+                    // Performs the toggle immersive function when clicked
+                    setOnClickListener {
+                        onToggleImmersive()
+                    }
                 }
 
                 // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
