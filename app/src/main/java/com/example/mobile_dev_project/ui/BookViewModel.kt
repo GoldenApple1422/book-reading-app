@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
@@ -146,11 +147,6 @@ class BookViewModel @Inject constructor(
             isDownloading.value = true
             val success = downloadBook(url)
             isDownloading.value = false
-            if (!success) {
-                statusMessageId.value = R.string.download_failed
-            } else {
-                statusMessageId.value = R.string.download_success
-            }
             downloadSuccessful.value = success
         }
     }
@@ -178,6 +174,15 @@ class BookViewModel @Inject constructor(
 
             // Extract metadata + chapters
             val parsed = BookParser.extractBookAndMetadata(loaded.doc, loaded.htmlFilePath)
+
+            // Check if book already exists
+            if (checkBookTitleExists(parsed.title)) {
+                Log.i(TAG, "Book with title '${parsed.title}' already exists. Skipping download.")
+                work.deleteRecursively()
+                statusMessageId.value = R.string.book_already_exists
+                return false
+            }
+
             val cleaned = BookParser.cleanHtml(loaded.doc)
             val format = BookParser.detectChapterFormat(cleaned)
             val chapters = BookParser.extractChapters(cleaned, format)
@@ -216,6 +221,19 @@ class BookViewModel @Inject constructor(
         } finally {
             fileRepository.cleanupWorkDirs()
         }
+    }
+
+    /**
+     * Checks if the book with the title exists in the database already.
+     *
+     * @param title The book title to check.
+     * @return True if the book title exists; false otherwise.
+     */
+    private suspend fun checkBookTitleExists(title: String): Boolean {
+        return repository.findBook(title)
+            .firstOrNull()
+            .orEmpty()
+            .isNotEmpty()
     }
 
     /**
