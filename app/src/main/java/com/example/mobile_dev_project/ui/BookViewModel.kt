@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.io.File
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 private const val TAG = "BookViewModel"
@@ -43,16 +44,19 @@ class BookViewModel @Inject constructor(
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
     val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+
+    private val _displayedBook = MutableStateFlow<Book?>(null)
+    var displayedBook: StateFlow<Book?> = _displayedBook.asStateFlow()
+
+
     private val _allChapters = MutableStateFlow<List<Chapter>>(emptyList())
     val allChapters: StateFlow<List<Chapter>> = _allChapters.asStateFlow()
-    private val _allMetaData = MutableStateFlow<List<Metadata>>(emptyList())
-    val allMetadata: StateFlow<List<Metadata>> = _allMetaData.asStateFlow()
 
 
-    /**
-     * State Values
-     */
-    var displayedBook by mutableStateOf<Book?>(null)
+    private val _allMetaData = MutableStateFlow<Map<Int, List<Metadata>>>(emptyMap())
+    val allMetadata: StateFlow<Map<Int, List<Metadata>>> = _allMetaData.asStateFlow()
+
+
     var books = mutableStateListOf<Book>()
     var searchText by mutableStateOf<String>("")
     var downloadText by mutableStateOf("")
@@ -63,26 +67,32 @@ class BookViewModel @Inject constructor(
     val statusMessageId = MutableStateFlow<Int?>(null)
     val downloadSuccessful = MutableStateFlow(false)
 
+    private val _chapterSizes = MutableStateFlow<Map<Int, Int>>(emptyMap())
+    val chapterSizes: StateFlow<Map<Int, Int>> = _chapterSizes.asStateFlow()
 
     /**
-     * Find the book using title
+     * Find the book using id
      * Update displayed books last accessed
-     * @param bookTitle A [String] of the book title you want to display
+     * @param bookId A [Int] of the book id you want to display
      **/
-    fun setDisplayedBook(bookTitle: String) {
+    fun setDisplayedBook(bookId: Int) {
         currentChapterIndex = 0
         searchText = ""
         downloadText = ""
         viewModelScope.launch {
-            repository.findBook(bookTitle).collect { books ->
-                displayedBook = books[0]
+            repository.findBookById(bookId).collect { book ->
+                _displayedBook.value = book
+                book?.let {
+                    book.lastAccessed = LocalDateTime.now()
+                    repository.updateBook(book)
+                    launch {
+                        repository.findChapters(it.bookId).collect { chapters ->
+                            _allChapters.value = chapters
+                        }
+                    }
+                }
             }
         }
-//        if (displayedBook != null) {
-//            displayedBook!!.lastAccessed = LocalDateTime.now()
-//        }else {
-        displayedBook = null
-//        }
     }
 
     /**
@@ -90,7 +100,7 @@ class BookViewModel @Inject constructor(
      * @return [String] of the displayed book
      */
     fun getDisplayedBookTitle(): String? {
-        return displayedBook?.title
+        return _displayedBook.value?.title
     }
 
     /**
@@ -98,9 +108,8 @@ class BookViewModel @Inject constructor(
      * Uses currentChapterIndex [Int]
      * @return [String] of the current chapter
      */
-    fun getCurrentChapter(): String? {
-//        return displayedBook?.sampleChapters?.get(currentChapterIndex)
-        return null
+    fun getCurrentChapter(): String {
+        return _allChapters.value[currentChapterIndex].htmlPath
     }
 
     /**
@@ -109,10 +118,9 @@ class BookViewModel @Inject constructor(
      * @param newChapterIndex [Int] of the new chapter to display
      */
     fun setCurrentChapter(newChapterIndex: Int) {
-//        val chapters = displayedBook?.sampleChapters ?: return
-//        if(newChapterIndex >= 0 && newChapterIndex < chapters.size){
-//            currentChapterIndex = newChapterIndex
-//        }
+        if (newChapterIndex >= 0 && newChapterIndex < _allChapters.value.size) {
+            currentChapterIndex = newChapterIndex
+        }
     }
 
     /**
@@ -120,10 +128,9 @@ class BookViewModel @Inject constructor(
      * Updates the currentChapterIndex by 1
      **/
     fun nextChapter() {
-//        val chapters = displayedBook?.sampleChapters ?: return
-//        if((currentChapterIndex + 1) < chapters.size){
-//            currentChapterIndex ++
-//        }
+        if ((currentChapterIndex + 1) < _allChapters.value.size) {
+            currentChapterIndex++
+        }
     }
 
     /**
@@ -230,7 +237,7 @@ class BookViewModel @Inject constructor(
      * @return True if the book title exists; false otherwise.
      */
     private suspend fun checkBookTitleExists(title: String): Boolean {
-        return repository.findBook(title)
+        return repository.findBookByTitle(title)
             .firstOrNull()
             .orEmpty()
             .isNotEmpty()
@@ -336,11 +343,20 @@ class BookViewModel @Inject constructor(
 
     /**
      * Setups the books on initialization
+     * Also setups the size of chapters per book
      */
     init {
         viewModelScope.launch {
             repository.allBooks.collect { books ->
                 _allBooks.value = books
+                val sizes = mutableMapOf<Int, Int>()
+                val metaData = mutableMapOf<Int, List<Metadata>>()
+                books.forEach { book ->
+                    sizes[book.bookId] = repository.getChaptersSize(book.bookId)
+                    metaData[book.bookId] = repository.findMetadata(book.bookId)
+                }
+                _chapterSizes.value = sizes
+                _allMetaData.value = metaData
             }
         }
     }

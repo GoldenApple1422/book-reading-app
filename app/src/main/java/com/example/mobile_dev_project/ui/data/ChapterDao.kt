@@ -14,4 +14,7 @@ interface ChapterDao {
 
     @Query("SELECT * FROM chapters WHERE bookId = :bookId")
     fun findChapters(bookId: Int): Flow<List<Chapter>>
+
+    @Query("SELECT COUNT(*) FROM chapters WHERE bookId = :bookId ")
+    suspend fun getChaptersSize(bookId: Int): Int
 }

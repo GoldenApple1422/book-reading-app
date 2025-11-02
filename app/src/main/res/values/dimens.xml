@@ -31,5 +31,6 @@
     <dimen name="logo_size">125dp</dimen>
     <dimen name="logo_border">1dp</dimen>
 
+    <dimen name="card_size">200dp</dimen>
 
 </resources>

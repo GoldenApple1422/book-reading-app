@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.ui.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -12,7 +13,12 @@ interface BookDao {
     suspend fun insertBook(book: Book): Long
 
     @Query("SELECT * FROM books WHERE title = :title")
-    fun findBook(title: String): Flow<List<Book>>
+    fun findBookByTitle(title: String): Flow<List<Book>>
+
+    @Query("SELECT * FROM books WHERE sourceUrl = :sourceUrl")
+    fun findBookByUrl(sourceUrl: String): Flow<Book?>
+    @Query("SELECT * FROM books WHERE bookId = :bookId")
+    fun findBookById(bookId: Int): Flow<Book?>
 
     @Query("SELECT bookId FROM books WHERE sourceUrl = :sourceUrl LIMIT 1")
     suspend fun getBookIdBySource(sourceUrl: String): Int?
@@ -22,4 +28,7 @@ interface BookDao {
 
     @Query("SELECT * FROM books")
     fun getAllBook():  Flow<List<Book>>
+
+    @Update
+    suspend fun updateBook(book: Book)
 }
