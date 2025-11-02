@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.io.File
@@ -80,18 +81,17 @@ class BookViewModel @Inject constructor(
         searchText = ""
         downloadText = ""
         viewModelScope.launch {
-            repository.findBookById(bookId).collect { book ->
-                _displayedBook.value = book
-                book?.let {
-                    book.lastAccessed = LocalDateTime.now()
-                    repository.updateBook(book)
-                    launch {
-                        repository.findChapters(it.bookId).collect { chapters ->
-                            _allChapters.value = chapters
-                        }
-                    }
-                }
+            val book = repository.findBookById(bookId).first()
+            _displayedBook.value = book
+            Log.d(TAG, "Loaded displayed book: ${book?.title}")
+            book?.let {
+                it.lastAccessed = LocalDateTime.now()
+                repository.updateBook(it)
             }
+
+            val chapters = repository.findChapters(bookId).first()
+            _allChapters.value = chapters
+            Log.d(TAG, "Loaded ${chapters.size} chapters for bookId $bookId")
         }
     }
 
@@ -366,6 +366,10 @@ class BookViewModel @Inject constructor(
         return false
     }
 
+
+    private val storedSizes = mutableMapOf<Int, Int>()
+    private val storedMeta = mutableMapOf<Int, List<Metadata>>()
+
     /**
      * Setups the books on initialization
      * Also setups the size of chapters per book
@@ -373,16 +377,39 @@ class BookViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             repository.allBooks.collect { books ->
+                Log.d(TAG, "Eagerly loaded allBooks count: ${books.size}")
                 _allBooks.value = books
-                val sizes = mutableMapOf<Int, Int>()
-                val metaData = mutableMapOf<Int, List<Metadata>>()
-                books.forEach { book ->
-                    sizes[book.bookId] = repository.getChaptersSize(book.bookId)
-                    metaData[book.bookId] = repository.findMetadata(book.bookId)
-                }
-                _chapterSizes.value = sizes
-                _allMetaData.value = metaData
             }
+        }
+    }
+    fun getChapterSize(bookId: Int): StateFlow<Int>{
+        val stored = storedSizes[bookId]
+        if(stored != null){
+            return MutableStateFlow(stored)
+        }else{
+            val sizeFlow = MutableStateFlow(0)
+            viewModelScope.launch {
+                val size = repository.getChaptersSize(bookId)
+                storedSizes[bookId] = size
+                sizeFlow.value = size
+                _chapterSizes.value = storedSizes.toMap()
+            }
+            return sizeFlow
+        }
+    }
+    fun getMetadata(bookId: Int): StateFlow<List<Metadata>> {
+        val stored = storedMeta[bookId]
+        if (stored != null) {
+            return MutableStateFlow(stored)
+        } else {
+            val metadataFlow = MutableStateFlow<List<Metadata>>(emptyList())
+            viewModelScope.launch {
+                val meta = repository.findMetadata(bookId)
+                storedMeta[bookId] = meta
+                metadataFlow.value = meta
+                _allMetaData.value = storedMeta.toMap()
+            }
+            return metadataFlow
         }
     }
 }

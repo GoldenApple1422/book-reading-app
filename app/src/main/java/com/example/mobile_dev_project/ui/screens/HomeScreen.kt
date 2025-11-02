@@ -167,18 +167,18 @@ fun ListLayout(
             .verticalScroll(rememberScrollState())
             .testTag("bookListColumn")
     ) {
-        val sizes = bookViewModel.chapterSizes.collectAsState()
         val bookList by books.collectAsState()
-        val metadata = bookViewModel.allMetadata.collectAsState()
         for (book in bookList) {
+            val chapterSize by bookViewModel.getChapterSize(book.bookId).collectAsState()
+            val metadata by bookViewModel.getMetadata(book.bookId).collectAsState()
             BookCard(
                 onCardClick = {
                     bookViewModel.setDisplayedBook(book.bookId)
                     navController.navigate(NavRoutes.TableOfContents.route)
                 },
                 book = book,
-                chapterSize = sizes.value[book.bookId] ?: 0,
-                metadata = metadata.value[book.bookId]
+                chapterSize = chapterSize ?: 0,
+                metadata = metadata
             )
             Spacer(
                 Modifier
