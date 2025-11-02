@@ -88,7 +88,15 @@ fun TableOfContentsScreen(
                     .testTag("ToCSpacer")
             )
 //            ToCList(chapters = book.sampleChapters, onChapterSelected = onChapterSelected)
-            ToCList(chapters = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"), onChapterSelected = onChapterSelected)
+            ToCList(
+                chapters = listOf(
+                    "Chapter 1",
+                    "Chapter 2",
+                    "Chapter 3",
+                    "Chapter 4",
+                    "Chapter 5"
+                ), onChapterSelected = onChapterSelected
+            )
         }
     }
 }

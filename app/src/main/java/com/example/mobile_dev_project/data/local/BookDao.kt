@@ -1,4 +1,5 @@
 package com.example.mobile_dev_project.data.local
+
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -18,6 +19,7 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE sourceUrl = :sourceUrl")
     fun findBookByUrl(sourceUrl: String): Flow<Book?>
+
     @Query("SELECT * FROM books WHERE bookId = :bookId")
     fun findBookById(bookId: Int): Flow<Book?>
 
@@ -28,7 +30,7 @@ interface BookDao {
     suspend fun deleteBook(title: String)
 
     @Query("SELECT * FROM books")
-    fun getAllBook():  Flow<List<Book>>
+    fun getAllBook(): Flow<List<Book>>
 
     @Update
     suspend fun updateBook(book: Book)

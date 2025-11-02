@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.view.MotionEvent
 import android.webkit.WebView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,7 +29,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
 import java.io.File
-import android.view.MotionEvent
 
 /**
  * The Reading Screen that enables the user to read their book.
@@ -144,7 +144,9 @@ fun BookTextSection(
 fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
     // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
     // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
-    AndroidView(modifier = Modifier.fillMaxSize().testTag("webView"), factory = { context ->
+    AndroidView(modifier = Modifier
+        .fillMaxSize()
+        .testTag("webView"), factory = { context ->
         val webView = WebView(context).apply {
             // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
             settings.javaScriptEnabled = true
@@ -155,7 +157,7 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
             // https://developer.android.com/reference/android/view/View.OnTouchListener
             // https://developer.android.com/reference/android/view/MotionEvent
             setOnTouchListener { v, event ->
-                if(event.action == MotionEvent.ACTION_UP) {
+                if (event.action == MotionEvent.ACTION_UP) {
                     // If not specified, android studio gives warning
                     v.performClick()
                 }
@@ -182,7 +184,7 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
             null
         )
         webView
-        }
+    }
     )
 }
 

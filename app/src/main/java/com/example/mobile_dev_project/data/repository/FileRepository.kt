@@ -4,12 +4,12 @@ import android.content.Context
 import android.os.Environment
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStream
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -35,9 +35,10 @@ class FileRepository @Inject constructor(
      * @param fileName The name of the file.
      * @return The path to the download folder.
      */
-    fun getDownloadFolderPath(fileName: String) : String {
+    fun getDownloadFolderPath(fileName: String): String {
         // https://stackoverflow.com/questions/5971964/when-should-i-use-file-separator-and-when-file-pathseparator
-        return context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS).toString() + File.separator + fileName
+        return context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            .toString() + File.separator + fileName
     }
 
     /**
@@ -47,7 +48,8 @@ class FileRepository @Inject constructor(
      * @return The file.
      */
     fun createFile(directoryName: String, fileName: String): File {
-        val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        val downloadFolder =
+            File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         if (!downloadFolder.exists()) downloadFolder.mkdirs()
         return File(downloadFolder, fileName)
     }
@@ -58,7 +60,8 @@ class FileRepository @Inject constructor(
      * @return The list of files in the directory.
      */
     suspend fun listDirectoryContents(directoryName: String): List<String> {
-        val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        val downloadFolder =
+            File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         return downloadFolder.listFiles()?.map { it.name } ?: emptyList()
     }
 
@@ -111,7 +114,8 @@ class FileRepository @Inject constructor(
      * @param directoryName The name of the directory.
      */
     suspend fun deleteDirectoryContents(directoryName: String) {
-        val downloadFolder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
+        val downloadFolder =
+            File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), directoryName)
         downloadFolder.listFiles()?.forEach { it.delete() }
     }
 
@@ -222,7 +226,8 @@ class FileRepository @Inject constructor(
      */
     fun cleanupWorkDirs(): Int {
         val root = getBooksRoot()
-        val workDirs = root.listFiles { f -> f.isDirectory && f.name.startsWith("work-") } ?: emptyArray()
+        val workDirs =
+            root.listFiles { f -> f.isDirectory && f.name.startsWith("work-") } ?: emptyArray()
         var removed = 0
         workDirs.forEach { if (it.deleteRecursively()) removed++ }
         return removed

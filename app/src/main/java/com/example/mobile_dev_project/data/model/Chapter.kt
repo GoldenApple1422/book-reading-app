@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "chapters",
     foreignKeys = [ForeignKey(
-        entity=Book::class,
+        entity = Book::class,
         parentColumns = ["bookId"],
         childColumns = ["bookId"],
         onDelete = ForeignKey.CASCADE
@@ -27,7 +27,6 @@ class Chapter {
     var contentPreview: String = ""
     var wordCount: Int = 0
     var lastReadPos: Int? = null
-
 
 
     constructor()
