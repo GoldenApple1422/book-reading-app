@@ -1,9 +1,10 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
-import kotlinx.coroutines.flow.Flow
+import com.example.mobile_dev_project.data.model.Metadata
+
 @Dao
 interface MetadataDao {
     @Insert

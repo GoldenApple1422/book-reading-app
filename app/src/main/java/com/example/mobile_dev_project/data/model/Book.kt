@@ -1,12 +1,8 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.model
 
-import androidx.annotation.DrawableRes
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import java.util.Date
+import java.time.LocalDateTime
 
 /**
  * Data class to represents a [Book]
@@ -16,7 +12,7 @@ import java.util.Date
  * @param lastAccessedAt The last time the book as [LocalDateTime]
  */
 @Entity(tableName = "books")
-class Book{
+class Book {
     @PrimaryKey(autoGenerate = true)
     var bookId: Int = 0
     var title: String = ""
@@ -24,6 +20,7 @@ class Book{
     var sourceUrl: String = ""
     var filePath: String = ""
     var coverImagePath: String = ""
+
     // TODO: FIX THIS TO NOT BE NULL AND NOT CRASH THE APP
     var dateAdded: LocalDateTime? = null
     var lastAccessed: LocalDateTime? = null

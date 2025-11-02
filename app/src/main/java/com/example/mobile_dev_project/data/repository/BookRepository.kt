@@ -1,5 +1,13 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.repository
+
 import androidx.room.withTransaction
+import com.example.mobile_dev_project.data.local.BookDao
+import com.example.mobile_dev_project.data.local.BookRoomDatabase
+import com.example.mobile_dev_project.data.local.ChapterDao
+import com.example.mobile_dev_project.data.local.MetadataDao
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.data.model.Metadata
 import com.example.mobile_dev_project.data.util.ParsedBook
 import com.example.mobile_dev_project.data.util.ParsedChapter
 import kotlinx.coroutines.flow.Flow
@@ -18,13 +26,16 @@ class BookRepository @Inject constructor(
     fun findBookByTitle(title: String): Flow<List<Book>> {
         return bookDao.findBookByTitle(title)
     }
+
     fun findBookByUrl(sourceUrl: String): Flow<Book?> {
         return bookDao.findBookByUrl(sourceUrl)
     }
+
     fun findBookById(bookId: Int): Flow<Book?> {
         return bookDao.findBookById(bookId)
     }
-    suspend fun updateBook(book: Book){
+
+    suspend fun updateBook(book: Book) {
         bookDao.updateBook(book)
     }
 
@@ -35,14 +46,16 @@ class BookRepository @Inject constructor(
     suspend fun deleteBook(title: String) {
         bookDao.deleteBook(title)
     }
-    suspend fun getChaptersSize(bookId: Int): Int{
+
+    suspend fun getChaptersSize(bookId: Int): Int {
         return chapterDao.getChaptersSize(bookId)
     }
 
-    fun findChapters(bookId: Int): Flow<List<Chapter>>{
+    fun findChapters(bookId: Int): Flow<List<Chapter>> {
         return chapterDao.findChapters(bookId)
     }
-    suspend fun insertChapter(newChapter: Chapter){
+
+    suspend fun insertChapter(newChapter: Chapter) {
         return chapterDao.insertChapter(newChapter)
     }
 
@@ -50,7 +63,7 @@ class BookRepository @Inject constructor(
         chapterDao.insertChapters(chapters)
     }
 
-    suspend fun findMetadata(bookId: Int): List<Metadata>{
+    suspend fun findMetadata(bookId: Int): List<Metadata> {
         return metadataDao.findMetadata(bookId)
     }
 
@@ -58,7 +71,7 @@ class BookRepository @Inject constructor(
         metadataDao.insertAllMetadata(metadata)
     }
 
-    suspend fun insertMetadata(newMetadata: Metadata){
+    suspend fun insertMetadata(newMetadata: Metadata) {
         return metadataDao.insertMetadata(newMetadata)
     }
 

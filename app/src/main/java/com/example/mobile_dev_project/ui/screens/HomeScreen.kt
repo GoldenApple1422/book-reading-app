@@ -40,10 +40,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.NavRoutes
-import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.model.Metadata
 import com.example.mobile_dev_project.ui.BookViewModel
-import com.example.mobile_dev_project.ui.data.Metadata
+import com.example.mobile_dev_project.ui.NavRoutes
 import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -156,7 +156,11 @@ fun BookShelfTitle() {
  * @param navController The [NavController] for navigation to the selected [Book].
  */
 @Composable
-fun ListLayout(books: StateFlow<List<Book>>, bookViewModel: BookViewModel, navController: NavController) {
+fun ListLayout(
+    books: StateFlow<List<Book>>,
+    bookViewModel: BookViewModel,
+    navController: NavController
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -167,10 +171,15 @@ fun ListLayout(books: StateFlow<List<Book>>, bookViewModel: BookViewModel, navCo
         val bookList by books.collectAsState()
         val metadata = bookViewModel.allMetadata.collectAsState()
         for (book in bookList) {
-            BookCard(onCardClick = {
-                bookViewModel.setDisplayedBook(book.bookId)
-                navController.navigate(NavRoutes.TableOfContents.route)
-            }, book = book, chapterSize = sizes.value[book.bookId] ?: 0, metadata = metadata.value[book.bookId])
+            BookCard(
+                onCardClick = {
+                    bookViewModel.setDisplayedBook(book.bookId)
+                    navController.navigate(NavRoutes.TableOfContents.route)
+                },
+                book = book,
+                chapterSize = sizes.value[book.bookId] ?: 0,
+                metadata = metadata.value[book.bookId]
+            )
             Spacer(
                 Modifier
                     .height(dimensionResource(R.dimen.spacing_small))
@@ -255,11 +264,11 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
         var subject = ""
         var rights = ""
         if (metadata != null) {
-            for(data in metadata){
-                if(data.key == "Subject"){
+            for (data in metadata) {
+                if (data.key == "Subject") {
                     subject = data.value
                 }
-                if(data.key == "Rights"){
+                if (data.key == "Rights") {
                     rights = data.value
                 }
             }
@@ -282,13 +291,14 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
             modifier = Modifier.testTag("bookCardChapterNumberText")
         )
         Text(
-                text = stringResource(R.string.rights) + " " + rights,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.testTag("bookCardChapterNumberText")
+            text = stringResource(R.string.rights) + " " + rights,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag("bookCardChapterNumberText")
         )
         var accessedString = stringResource(R.string.added_at) + " " + formatTime(book.dateAdded!!)
-        if(book.lastAccessed != null){
-            accessedString = stringResource(R.string.last_read)+" "+ formatTime(book.lastAccessed!!)
+        if (book.lastAccessed != null) {
+            accessedString =
+                stringResource(R.string.last_read) + " " + formatTime(book.lastAccessed!!)
         }
 
         Text(

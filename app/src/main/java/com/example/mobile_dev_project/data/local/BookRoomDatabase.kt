@@ -1,13 +1,18 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.local
+
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.data.model.Metadata
+import com.example.mobile_dev_project.data.util.Converters
 
-@Database (entities = [(Book::class), (Chapter::class), (Metadata::class)], version = 3)
+@Database(entities = [(Book::class), (Chapter::class), (Metadata::class)], version = 3)
 @TypeConverters(Converters::class)
-abstract class BookRoomDatabase: RoomDatabase(){
+abstract class BookRoomDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     abstract fun chapterDao(): ChapterDao
     abstract fun metadataDao(): MetadataDao
