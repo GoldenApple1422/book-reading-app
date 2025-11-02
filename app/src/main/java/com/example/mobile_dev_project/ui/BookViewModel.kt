@@ -298,6 +298,37 @@ class BookViewModel @Inject constructor(
         UnzipUtils.unzip(zipFile, originalDir.absolutePath)
         return true
     }
+
+    /**
+     * Copies image files from the 'images' subdirectory within the original
+     * directory to the destination images directory.
+     *
+     * @param originalDir The directory containing the unzipped original content.
+     * @param imagesDir The target directory where image files should be copied.
+     */
+    private fun copyImages(originalDir: File, imagesDir: File) {
+        val sourceImagesDir = File(originalDir, "images")
+        if (sourceImagesDir.exists()) {
+            sourceImagesDir.walkTopDown()
+                .filter { it.isFile }
+                .forEach { src -> fileRepository.copyInto(src, imagesDir) }
+        } else {
+            Log.w(TAG, "No images directory found at: ${sourceImagesDir.absolutePath}")
+        }
+    }
+
+    /**
+     * Writes each chapter's HTML content into separate files within the work directory.
+     *
+     * @param work The directory to write chapter files in.
+     * @param chapters List of parsed chapters to be written.
+     */
+    private fun writeChaptersToFiles(work: File, chapters: List<ParsedChapter>) {
+        chapters.forEachIndexed { i, ch ->
+            val fileName = "chapter${i + 1}.html"
+            fileRepository.writeTextToFile(File(work, fileName), ch.html)
+        }
+    }
     /**
      * Setups the books on initialization
      */
