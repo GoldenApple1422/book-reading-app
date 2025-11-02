@@ -57,7 +57,7 @@ class BookViewModel @Inject constructor(
 
 
 
-//    var books = mutableStateListOf<Book>()
+    var books = mutableStateListOf<Book>()
     var searchText by mutableStateOf<String>("")
     var downloadText by mutableStateOf("")
     var currentChapterIndex by mutableIntStateOf(0)
@@ -66,7 +66,8 @@ class BookViewModel @Inject constructor(
     val statusMessageId = MutableStateFlow<Int?>(null)
     val downloadSuccessful = MutableStateFlow(false)
 
-
+    private val _chapterSizes = MutableStateFlow<Map<Int, Int>>(emptyMap())
+    val chapterSizes: StateFlow<Map<Int, Int>> = _chapterSizes.asStateFlow()
 
     /**
      * Find the book using title
@@ -105,6 +106,7 @@ class BookViewModel @Inject constructor(
     fun getDisplayedBookTitle(): String? {
         return _displayedBook.value?.title
     }
+
 
     /**
      * Returns the current books chapter content
@@ -286,6 +288,11 @@ class BookViewModel @Inject constructor(
         viewModelScope.launch {
             repository.allBooks.collect { books ->
                 _allBooks.value = books
+                val sizes = mutableMapOf<Int, Int>()
+                books.forEach{
+                    book -> sizes[book.bookId] = repository.getChaptersSize(book.bookId)
+                }
+                _chapterSizes.value = sizes
             }
         }
     }

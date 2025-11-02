@@ -21,6 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,7 +55,7 @@ fun TableOfContentsScreen(
     onChapterSelected: (Int) -> Unit,
     onToggleImmersive: () -> Unit,
 ) {
-    val book = bookViewModel.displayedBook
+    val book by bookViewModel.displayedBook.collectAsState()
 
     if (book == null) {
         Box(
@@ -87,7 +89,7 @@ fun TableOfContentsScreen(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("ToCColumn")
         ) {
-            ToCHeader(book.title)
+            ToCHeader(book!!.title)
             Spacer(
                 Modifier
                     .height(dimensionResource(R.dimen.spacing_medium))

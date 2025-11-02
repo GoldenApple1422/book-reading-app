@@ -32,6 +32,9 @@ class BookRepository @Inject constructor(
     suspend fun deleteBook(title: String) {
         bookDao.deleteBook(title)
     }
+    suspend fun getChaptersSize(bookId: Int): Int{
+        return chapterDao.getChaptersSize(bookId)
+    }
 
     fun findChapters(bookId: Int): Flow<List<Chapter>>{
         return chapterDao.findChapters(bookId)
