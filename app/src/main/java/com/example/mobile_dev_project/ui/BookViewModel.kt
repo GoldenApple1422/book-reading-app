@@ -4,31 +4,28 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.mobile_dev_project.ui.data.Book
-import java.time.LocalDateTime
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.FileRepository
+import com.example.mobile_dev_project.data.UnzipUtils
+import com.example.mobile_dev_project.data.util.BookParser
+import com.example.mobile_dev_project.data.util.ParsedBook
+import com.example.mobile_dev_project.data.util.ParsedChapter
+import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.ui.data.BookRepository
 import com.example.mobile_dev_project.ui.data.Chapter
 import com.example.mobile_dev_project.ui.data.Metadata
-import com.example.mobile_dev_project.ui.data.BookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
 import kotlinx.coroutines.launch
-import com.example.mobile_dev_project.data.FileRepository
-import com.example.mobile_dev_project.data.UnzipUtils
-import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.data.util.BookParser
 import java.io.File
-import java.util.Date
-import java.util.Locale
-import java.util.logging.SimpleFormatter
+import javax.inject.Inject
 
 private const val TAG = "BookViewModel"
 
@@ -41,7 +38,7 @@ private const val TAG = "BookViewModel"
 class BookViewModel @Inject constructor(
     private val repository: BookRepository,
     private val fileRepository: FileRepository
-): ViewModel() {
+) : ViewModel() {
 
     private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
     val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
@@ -59,11 +56,11 @@ class BookViewModel @Inject constructor(
     var searchText by mutableStateOf<String>("")
     var downloadText by mutableStateOf("")
     var currentChapterIndex by mutableIntStateOf(0)
+
     // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
     val isDownloading = MutableStateFlow(false)
     val statusMessageId = MutableStateFlow<Int?>(null)
     val downloadSuccessful = MutableStateFlow(false)
-
 
 
     /**
@@ -71,19 +68,19 @@ class BookViewModel @Inject constructor(
      * Update displayed books last accessed
      * @param bookTitle A [String] of the book title you want to display
      **/
-    fun setDisplayedBook(bookTitle: String){
+    fun setDisplayedBook(bookTitle: String) {
         currentChapterIndex = 0
         searchText = ""
         downloadText = ""
-        viewModelScope.launch{
-            repository.findBook(bookTitle).collect{
-                books -> displayedBook = books[0]
+        viewModelScope.launch {
+            repository.findBook(bookTitle).collect { books ->
+                displayedBook = books[0]
             }
         }
 //        if (displayedBook != null) {
 //            displayedBook!!.lastAccessed = LocalDateTime.now()
 //        }else {
-            displayedBook = null
+        displayedBook = null
 //        }
     }
 
@@ -100,7 +97,7 @@ class BookViewModel @Inject constructor(
      * Uses currentChapterIndex [Int]
      * @return [String] of the current chapter
      */
-    fun getCurrentChapter(): String?{
+    fun getCurrentChapter(): String? {
 //        return displayedBook?.sampleChapters?.get(currentChapterIndex)
         return null
     }
@@ -110,29 +107,31 @@ class BookViewModel @Inject constructor(
      * Validates the index to be in chapter size range
      * @param newChapterIndex [Int] of the new chapter to display
      */
-    fun setCurrentChapter(newChapterIndex: Int){
+    fun setCurrentChapter(newChapterIndex: Int) {
 //        val chapters = displayedBook?.sampleChapters ?: return
 //        if(newChapterIndex >= 0 && newChapterIndex < chapters.size){
 //            currentChapterIndex = newChapterIndex
 //        }
     }
+
     /**
      * Goes to the next chapter using an index value
      * Updates the currentChapterIndex by 1
      **/
-    fun nextChapter(){
+    fun nextChapter() {
 //        val chapters = displayedBook?.sampleChapters ?: return
 //        if((currentChapterIndex + 1) < chapters.size){
 //            currentChapterIndex ++
 //        }
     }
+
     /**
      * Goes to previous chapter using an index value
      * Updates the currentChapterIndex by -1
      **/
-    fun previousChapter(){
-        if((currentChapterIndex - 1) >= 0){
-            currentChapterIndex --
+    fun previousChapter() {
+        if ((currentChapterIndex - 1) >= 0) {
+            currentChapterIndex--
         }
     }
 
@@ -147,10 +146,9 @@ class BookViewModel @Inject constructor(
             isDownloading.value = true
             val success = downloadBook(url)
             isDownloading.value = false
-            if(!success) {
+            if (!success) {
                 statusMessageId.value = R.string.download_failed
-            }
-            else {
+            } else {
                 statusMessageId.value = R.string.download_success
             }
             downloadSuccessful.value = success
@@ -162,43 +160,21 @@ class BookViewModel @Inject constructor(
      * @param url [String] of the book to download
      **/
     suspend fun downloadBook(url: String): Boolean {
-        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/find.html
-//        val bookData = bookData.find { it.url == url } ?: return false
-//        val bookName = bookData.title
-        // TODO: SET BOOK NAME PROPERLY WITH RES VALUES
-        // TODO: Refactor this monolithic method into helpers
+        statusMessageId.value = R.string.downloading_files
+        Log.d(TAG, "Starting download for: $url")
+
         try {
-            statusMessageId.value = R.string.downloading_files
-            Log.d(TAG, "Starting download for: $url")
-
-            // Create work directory
-            val work = fileRepository.createWorkDir()
-            val originalDir = File(work, "original").apply { mkdirs() }
-            val imagesDir = File(work, "images").apply { mkdirs() }
-
-            // Download ZIP into work/original and unzip there
-            val zipFile = File(originalDir, "payload.zip")
-            Log.d(TAG, "Saving to: ${zipFile.absolutePath}")
-
-            val success = fileRepository.downloadFile(url, zipFile)
-            Log.d(TAG, "Download ${if (success) "succeeded" else "failed"}")
-            if (!success) {
-                work.deleteRecursively()
+            // Prepare work directory and download/unzip
+            val (work, originalDir, imagesDir) = prepareWorkDirs()
+            if (!downloadAndUnzipBook(url, originalDir)) {
+                handleDownloadFailure(work)
                 return false
             }
 
-            // Unzip file
-            statusMessageId.value = R.string.unzipping
-            UnzipUtils.unzip(zipFile, originalDir.absolutePath)
-            Log.d(TAG, "Unzipped into: ${originalDir.absolutePath}")
-
-            // Parse HTML
+            // Load HTML and parse
+            statusMessageId.value = R.string.parsing
             val loaded = BookParser.loadHtml(originalDir.absolutePath)
-            if (loaded == null) {
-                Log.e(TAG, "No HTML found to parse")
-                work.deleteRecursively()
-                return false
-            }
+                ?: return handleDownloadFailure(work)
 
             // Extract metadata + chapters
             val parsed = BookParser.extractBookAndMetadata(loaded.doc, loaded.htmlFilePath)
@@ -206,64 +182,35 @@ class BookViewModel @Inject constructor(
             val format = BookParser.detectChapterFormat(cleaned)
             val chapters = BookParser.extractChapters(cleaned, format)
 
+            // Copy the images over and write chapter fils
             Log.d(TAG, "Extracted ${chapters.size} chapters for '${parsed.title}'")
+            copyImages(originalDir, imagesDir)
+            writeChaptersToFiles(work, chapters)
 
-            // Copy the images over
-            val sourceImagesDir = File(originalDir, "images")
-            if (sourceImagesDir.exists()) {
-                sourceImagesDir.walkTopDown()
-                    .filter { it.isFile }
-                    .forEach { src -> fileRepository.copyInto(src, imagesDir) }
-            } else {
-                Log.w(TAG, "No images directory found at: ${sourceImagesDir.absolutePath}")
-            }
-
-            // Write chapters to work directory root
-            chapters.forEachIndexed { i, ch ->
-                val fileName = "chapter${i + 1}.html"
-                fileRepository.writeTextToFile(
-                    File(work, fileName),
-                    ch.html
-                )
-            }
-
-            // Delete the original directory
-            if (originalDir.exists()) {
-                val deleted = originalDir.deleteRecursively()
-                Log.d(TAG, "Deleted originalDir: $deleted")
-            }
+            originalDir.deleteRecursively()
 
             // Create the final directory name and finalize
-            val name = fileRepository.createSafeFileName(parsed.title)
-            val id = fileRepository.createShortId()
-            val finalName = "${name}-${id}"
-            val finalDir = fileRepository.finalizeWorkDir(work, finalName)
+            val finalDir = finalizeBookDir(work, parsed.title)
             Log.d(TAG, "Finalized book at: ${finalDir.absolutePath}")
 
-            // Add htmlPath to the ParsedChapters
-            // TODO: Maybe this should be based on the chapter number?
-            // Need to fix the 4 non-chapters issue first
+            // Save the chapter file paths to chapters
             val chaptersWithPath = chapters.mapIndexed { i, chapter ->
                 val fileName = "chapter${i + 1}.html"
                 chapter.copy(htmlPath = File(finalDir, fileName).absolutePath)
             }
 
-            // Update the book filePath attribute
+            // Save the book file path to book
             val parsedWithPath = parsed.copy(filePath = finalDir.absolutePath)
 
-            // Save to Room Database
-            val newId = repository.saveParsedBook(parsedWithPath, chaptersWithPath)
+            // Save to the database
+            statusMessageId.value = R.string.populating
+            val newId = saveBookToDatabase(parsedWithPath, chaptersWithPath)
             Log.d(TAG, "Saved book #$newId to DB")
 
             statusMessageId.value = R.string.download_success
             return true
         } catch (e: Exception) {
             Log.e(TAG, "downloadBook failed", e)
-            try {
-                fileRepository.cleanupWorkDirs()
-            } catch (_: Exception) {
-                // Eat exception to prevent it from bubbling up
-            }
             statusMessageId.value = R.string.download_failed
             return false
         } finally {
@@ -372,7 +319,7 @@ class BookViewModel @Inject constructor(
     /**
      * Setups the books on initialization
      */
-    init{
+    init {
         viewModelScope.launch {
             repository.allBooks.collect { books ->
                 _allBooks.value = books
