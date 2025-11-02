@@ -1,6 +1,9 @@
 package com.example.mobile_dev_project.ui.screens
 
 import android.annotation.SuppressLint
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +30,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookData
 import com.example.mobile_dev_project.data.FileRepository
 import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import java.io.File
 import java.time.LocalDateTime
 
 /**
@@ -83,11 +88,11 @@ fun BookInfoBar(bookViewModel: BookViewModel) {
             text = bookViewModel.getDisplayedBookTitle() ?: stringResource(R.string.no_book_found),
             style = MaterialTheme.typography.titleMedium
         )
-        Text(
-            modifier = Modifier.testTag("bookChapter"),
-            text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
-            style = MaterialTheme.typography.titleMedium
-        )
+//        Text(
+//            modifier = Modifier.testTag("bookChapter"),
+//            text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
+//            style = MaterialTheme.typography.titleMedium
+//        )
     }
 }
 
@@ -100,26 +105,22 @@ fun BookInfoBar(bookViewModel: BookViewModel) {
 fun BookTextSection(
     bookViewModel: BookViewModel
 ) {
-    // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
     val pagerState = rememberPagerState(pageCount = {
-//        bookViewModel.displayedBook?.sampleChapters?.size ?: 0
-        0
+        bookViewModel.getNumChapters()
     })
 
-    // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             bookViewModel.setCurrentChapter(page)
         }
     }
 
-    // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
     HorizontalPager(
         state = pagerState,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("bookTextPager")
-    ) {
+    ) { page ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -127,11 +128,35 @@ fun BookTextSection(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
-            Text(
-                modifier = Modifier.testTag("bookText"),
-                textAlign = TextAlign.Justify,
-                text = stringResource(R.string.chapter_text_placeholder),
-                style = MaterialTheme.typography.bodyLarge,
+            // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
+            // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
+            AndroidView(factory = { context ->
+                val webView = WebView(context).apply {
+                    // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
+                    settings.javaScriptEnabled = true
+                    // https://stackoverflow.com/questions/63559255/err-access-denied-in-webview-in-android-only-with-sdk-30
+                    settings.allowFileAccess = true
+                    settings.allowContentAccess = true
+                }
+
+                val chapterPath = "/storage/emulated/0/Android/data/com.example.mobile_dev_project/files/books/science-for-the-school-and-family-part-i-natural-philosophy-20251102-015228/chapter1.html"
+
+                // https://developer.android.com/reference/java/io/File
+                // Done so that the WebView can load the HTML file
+                val file = File(chapterPath)
+                val htmlContent = file.readText()
+                val baseUrl = "file://${file.parent}/"
+
+                // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
+                webView.loadDataWithBaseURL(
+                    baseUrl,
+                    htmlContent,
+                    "text/html",
+                    "utf-8",
+                    null
+                )
+                webView
+                }
             )
         }
     }

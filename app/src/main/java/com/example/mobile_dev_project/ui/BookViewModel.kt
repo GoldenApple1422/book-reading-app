@@ -124,6 +124,14 @@ class BookViewModel @Inject constructor(
     }
 
     /**
+     * Returns the number of chapters in the displayed book
+     * @return [Int] of the number of chapters
+     */
+    fun getNumChapters(): Int {
+        return _allChapters.value.size
+    }
+
+    /**
      * Goes to the next chapter using an index value
      * Updates the currentChapterIndex by 1
      **/
