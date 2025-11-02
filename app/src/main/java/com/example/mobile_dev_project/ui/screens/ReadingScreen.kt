@@ -88,11 +88,11 @@ fun BookInfoBar(bookViewModel: BookViewModel) {
             text = bookViewModel.getDisplayedBookTitle() ?: stringResource(R.string.no_book_found),
             style = MaterialTheme.typography.titleMedium
         )
-//        Text(
-//            modifier = Modifier.testTag("bookChapter"),
-//            text = bookViewModel.getCurrentChapter() ?: stringResource(R.string.no_chapter_found),
-//            style = MaterialTheme.typography.titleMedium
-//        )
+        Text(
+            modifier = Modifier.testTag("bookChapter"),
+            text = bookViewModel.getCurrentChapterNum().toString(),
+            style = MaterialTheme.typography.titleMedium
+        )
     }
 }
 
@@ -139,7 +139,8 @@ fun BookTextSection(
                     settings.allowContentAccess = true
                 }
 
-                val chapterPath = "/storage/emulated/0/Android/data/com.example.mobile_dev_project/files/books/science-for-the-school-and-family-part-i-natural-philosophy-20251102-015228/chapter1.html"
+                // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
+                val chapterPath = bookViewModel.getChapterByIndex(page)
 
                 // https://developer.android.com/reference/java/io/File
                 // Done so that the WebView can load the HTML file

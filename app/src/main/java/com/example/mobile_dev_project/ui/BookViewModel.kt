@@ -113,6 +113,23 @@ class BookViewModel @Inject constructor(
     }
 
     /**
+     * Returns the chapter at the given index
+     * @param index [Int] of the chapter to return
+     * @return [String] of the chapter
+     */
+    fun getChapterByIndex(index: Int): String {
+        return _allChapters.value[index].htmlPath
+    }
+
+    /**
+     * Returns the current chapter number
+     * @return [Int] of the current chapter
+     */
+    fun getCurrentChapterNum(): Int {
+        return currentChapterIndex + 1
+    }
+
+    /**
      * Sets the current chapter using an index
      * Validates the index to be in chapter size range
      * @param newChapterIndex [Int] of the new chapter to display
