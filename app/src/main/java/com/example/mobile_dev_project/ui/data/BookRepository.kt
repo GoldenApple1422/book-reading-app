@@ -21,6 +21,9 @@ class BookRepository @Inject constructor(
     fun findBookByUrl(sourceUrl: String): Flow<Book?> {
         return bookDao.findBookByUrl(sourceUrl)
     }
+    fun findBookById(bookId: Int): Flow<Book?> {
+        return bookDao.findBookById(bookId)
+    }
     suspend fun updateBook(book: Book){
         bookDao.updateBook(book)
     }

@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui
 
+import android.adservices.adid.AdId
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -74,12 +75,12 @@ class BookViewModel @Inject constructor(
      * Update displayed books last accessed
      * @param bookTitle A [String] of the book title you want to display
      **/
-    fun setDisplayedBook(url: String){
+    fun setDisplayedBook(bookId: Int){
         currentChapterIndex = 0
         searchText = ""
         downloadText = ""
         viewModelScope.launch{
-            repository.findBookByUrl(url).collect{ book ->
+            repository.findBookById(bookId).collect{ book ->
                 _displayedBook.value = book
                 book?.let{
                     book.lastAccessed = LocalDateTime.now()

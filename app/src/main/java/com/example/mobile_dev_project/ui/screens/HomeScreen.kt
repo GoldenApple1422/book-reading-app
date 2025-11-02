@@ -177,7 +177,7 @@ fun ListLayout(books: StateFlow<List<Book>>, bookViewModel: BookViewModel, navCo
         for (book in bookList) {
 
             BookCard(onCardClick = {
-                bookViewModel.setDisplayedBook(book.sourceUrl)
+                bookViewModel.setDisplayedBook(book.bookId)
                 navController.navigate(NavRoutes.TableOfContents.route)
             }, book = book, chapterSize = sizes.value[book.bookId] ?: 0)
             Spacer(
@@ -202,6 +202,7 @@ fun BookCard(onCardClick: () -> Unit, book: Book, chapterSize: Int) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .height(dimensionResource(R.dimen.card_size))
             .padding(dimensionResource(R.dimen.spacing_small))
             .clickable { onCardClick() }
             .testTag("bookListCard"),
@@ -240,7 +241,7 @@ fun CardImage(book: Book) {
         model = book.coverImagePath,
         contentDescription = stringResource(R.string.cover),
         modifier = Modifier
-            .size(dimensionResource(R.dimen.image_size_medium))
+            .width(dimensionResource(R.dimen.image_size_medium))
             .clip(MaterialTheme.shapes.small)
             .testTag("bookCardImage"),
         contentScale = ContentScale.Crop
