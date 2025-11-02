@@ -1,4 +1,4 @@
-package com.example.mobile_dev_project.data
+package com.example.mobile_dev_project.data.model
 
 /**
  * Data class to hold the needed values to parse a book

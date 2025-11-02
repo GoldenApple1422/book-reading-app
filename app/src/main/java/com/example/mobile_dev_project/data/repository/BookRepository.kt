@@ -1,5 +1,12 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.repository
 import androidx.room.withTransaction
+import com.example.mobile_dev_project.data.local.BookDao
+import com.example.mobile_dev_project.data.local.BookRoomDatabase
+import com.example.mobile_dev_project.data.local.ChapterDao
+import com.example.mobile_dev_project.data.local.MetadataDao
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.data.model.Metadata
 import com.example.mobile_dev_project.data.util.ParsedBook
 import com.example.mobile_dev_project.data.util.ParsedChapter
 import kotlinx.coroutines.flow.Flow

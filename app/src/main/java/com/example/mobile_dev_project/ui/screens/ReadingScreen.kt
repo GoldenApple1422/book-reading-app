@@ -1,9 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.annotation.SuppressLint
-import android.view.ViewGroup
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,22 +20,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.data.BookData
-import com.example.mobile_dev_project.data.FileRepository
-import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.BookViewModel
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.io.File
-import java.time.LocalDateTime
 import android.view.MotionEvent
 
 /**

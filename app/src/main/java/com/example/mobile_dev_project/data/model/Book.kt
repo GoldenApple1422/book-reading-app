@@ -1,12 +1,8 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.model
 
-import androidx.annotation.DrawableRes
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import java.util.Date
 
 /**
  * Data class to represents a [Book]

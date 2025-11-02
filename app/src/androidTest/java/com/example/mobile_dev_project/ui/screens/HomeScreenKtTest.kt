@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.data.model.Book
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Before

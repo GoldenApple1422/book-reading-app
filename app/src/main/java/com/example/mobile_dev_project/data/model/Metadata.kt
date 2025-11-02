@@ -1,4 +1,4 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

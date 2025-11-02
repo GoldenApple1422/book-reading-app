@@ -41,9 +41,9 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.NavRoutes
-import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.data.model.Book
 import com.example.mobile_dev_project.ui.BookViewModel
-import com.example.mobile_dev_project.ui.data.Metadata
+import com.example.mobile_dev_project.data.model.Metadata
 import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter

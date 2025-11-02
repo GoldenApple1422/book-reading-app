@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.data.Book
+import com.example.mobile_dev_project.data.model.Book
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Before

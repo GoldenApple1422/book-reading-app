@@ -1,9 +1,8 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.util
 
 import androidx.room.TypeConverter
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Date
 
 /**
  * Used to convert object references, like Dates, to simpler types Room can store
