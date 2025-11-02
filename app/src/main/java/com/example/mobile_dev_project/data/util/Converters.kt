@@ -1,9 +1,8 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.util
 
 import androidx.room.TypeConverter
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Date
 
 /**
  * Used to convert object references, like Dates, to simpler types Room can store
@@ -14,12 +13,12 @@ class Converters {
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
 
     @TypeConverter
-    fun fromString (value: String?): LocalDateTime?{
+    fun fromString(value: String?): LocalDateTime? {
         return value?.let { LocalDateTime.parse(it, formatter) }
     }
 
     @TypeConverter
-    fun toString (date: LocalDateTime?): String? {
+    fun toString(date: LocalDateTime?): String? {
         return date?.format(formatter)
     }
 

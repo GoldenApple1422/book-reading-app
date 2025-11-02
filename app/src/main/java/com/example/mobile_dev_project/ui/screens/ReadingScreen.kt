@@ -1,9 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.annotation.SuppressLint
-import android.view.ViewGroup
+import android.view.MotionEvent
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,23 +21,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.data.BookData
-import com.example.mobile_dev_project.data.FileRepository
-import com.example.mobile_dev_project.ui.data.Book
 import com.example.mobile_dev_project.ui.BookViewModel
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import java.io.File
-import java.time.LocalDateTime
-import android.view.MotionEvent
 
 /**
  * The Reading Screen that enables the user to read their book.
@@ -155,7 +144,9 @@ fun BookTextSection(
 fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
     // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
     // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
-    AndroidView(modifier = Modifier.fillMaxSize().testTag("webView"), factory = { context ->
+    AndroidView(modifier = Modifier
+        .fillMaxSize()
+        .testTag("webView"), factory = { context ->
         val webView = WebView(context).apply {
             // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
             settings.javaScriptEnabled = true
@@ -166,7 +157,7 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
             // https://developer.android.com/reference/android/view/View.OnTouchListener
             // https://developer.android.com/reference/android/view/MotionEvent
             setOnTouchListener { v, event ->
-                if(event.action == MotionEvent.ACTION_UP) {
+                if (event.action == MotionEvent.ACTION_UP) {
                     // If not specified, android studio gives warning
                     v.performClick()
                 }
@@ -193,7 +184,7 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
             null
         )
         webView
-        }
+    }
     )
 }
 

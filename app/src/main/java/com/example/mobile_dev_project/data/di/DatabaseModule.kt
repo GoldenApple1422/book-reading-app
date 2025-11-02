@@ -1,11 +1,10 @@
-package com.example.mobile_dev_project.ui.di
+package com.example.mobile_dev_project.data.di
+
 import android.content.Context
-import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookDao
-import com.example.mobile_dev_project.ui.data.ChapterDao
-import com.example.mobile_dev_project.ui.data.MetadataDao
-import com.example.mobile_dev_project.ui.data.BookRepository
-import com.example.mobile_dev_project.ui.data.BookRoomDatabase
+import com.example.mobile_dev_project.data.local.BookDao
+import com.example.mobile_dev_project.data.local.BookRoomDatabase
+import com.example.mobile_dev_project.data.local.ChapterDao
+import com.example.mobile_dev_project.data.local.MetadataDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,10 +26,12 @@ object DatabaseModule {
     fun provideBookDao(database: BookRoomDatabase): BookDao {
         return database.bookDao()
     }
+
     @Provides
     fun provideChapterDao(database: BookRoomDatabase): ChapterDao {
         return database.chapterDao()
     }
+
     @Provides
     fun provideMetadataDao(database: BookRoomDatabase): MetadataDao {
         return database.metadataDao()

@@ -1,4 +1,4 @@
-package com.example.mobile_dev_project.ui.data
+package com.example.mobile_dev_project.data.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "chapters",
     foreignKeys = [ForeignKey(
-        entity=Book::class,
+        entity = Book::class,
         parentColumns = ["bookId"],
         childColumns = ["bookId"],
         onDelete = ForeignKey.CASCADE
@@ -27,7 +27,6 @@ class Chapter {
     var contentPreview: String = ""
     var wordCount: Int = 0
     var lastReadPos: Int? = null
-
 
 
     constructor()

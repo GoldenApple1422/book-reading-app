@@ -3,11 +3,11 @@
 package com.example.mobile_dev_project
 
 import android.app.Activity
-import android.content.res.TypedArray
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +49,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -58,18 +60,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
-import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -77,16 +77,6 @@ import com.example.mobile_dev_project.ui.screens.SearchScreen
 import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 
@@ -162,7 +152,10 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                     }
                 }, navigationIcon = {
                     if (currentRoute != NavRoutes.Home.route) {
-                        IconButton(onClick = { navController.popBackStack() }, modifier = Modifier.testTag("backButton")) {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.testTag("backButton")
+                        ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Default.ArrowBack,
                                 contentDescription = stringResource(R.string.navigate_back)
@@ -172,7 +165,10 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
                 }, actions = {
                     // Search button only appears on reading screen
                     if (currentRoute == NavRoutes.Reading.route) {
-                        Button(onClick = { navController.navigate(NavRoutes.Search.route) }, modifier = Modifier.testTag("searchButton")) {
+                        Button(
+                            onClick = { navController.navigate(NavRoutes.Search.route) },
+                            modifier = Modifier.testTag("searchButton")
+                        ) {
                             Text(
                                 text = stringResource(R.string.search),
                                 style = MaterialTheme.typography.titleSmall
@@ -412,10 +408,10 @@ private fun getInitialBooks(): List<Book> {
     // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
     val context = LocalContext.current
     val bookNames = stringArrayResource(R.array.book_names)
-    val chapters = stringArrayResource(R.array.chapters).toList()
+    stringArrayResource(R.array.chapters).toList()
     val books = mutableListOf<Book>()
     // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
-    val imageResources: TypedArray = context.resources.obtainTypedArray(R.array.image_array)
+    context.resources.obtainTypedArray(R.array.image_array)
     // https://kotlinlang.org/docs/control-flow.html#arrays
     for (i in bookNames.indices) {
         // https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources
