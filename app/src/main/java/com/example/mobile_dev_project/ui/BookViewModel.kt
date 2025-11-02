@@ -272,6 +272,33 @@ class BookViewModel @Inject constructor(
     }
 
     /**
+     * Prepares the working directories required for downloading and processing the book.
+     *
+     * @return A [Triple] containing the work directory, the original subdirectory, and the images subdirectory.
+     */
+    private fun prepareWorkDirs(): Triple<File, File, File> {
+        val work = fileRepository.createWorkDir()
+        val originalDir = File(work, "original").apply { mkdirs() }
+        val imagesDir = File(work, "images").apply { mkdirs() }
+        return Triple(work, originalDir, imagesDir)
+    }
+
+    /**
+     * Downloads a ZIP file from the specified URL and unzips it into the given original directory.
+     *
+     * @param url The URL of the book ZIP file to download.
+     * @param originalDir The directory where the ZIP file will be saved and unzipped.
+     * @return True if the download and unzip succeeded; false otherwise.
+     */
+    private suspend fun downloadAndUnzipBook(url: String, originalDir: File): Boolean {
+        val zipFile = File(originalDir, "payload.zip")
+        val success = fileRepository.downloadFile(url, zipFile)
+        if (!success) return false
+        statusMessageId.value = R.string.unzipping
+        UnzipUtils.unzip(zipFile, originalDir.absolutePath)
+        return true
+    }
+    /**
      * Setups the books on initialization
      */
     init{
