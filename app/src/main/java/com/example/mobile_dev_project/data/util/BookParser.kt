@@ -237,43 +237,24 @@ object BookParser {
      * @return The [ChapterFormat] of the book, or null if format is not detected.
      */
     fun detectChapterFormat(doc: Document): ChapterFormat? {
-        // Get any potential chapter dividers
-        val hrH3 = doc.select("hr.chap ~ h3")
-        val headerDivH2 = doc.select("div.header > h2")
         val chapterDivs = doc.select("div.chapter:has(h1, h2, h3)")
-        val headerLink = doc.select("h1:has(a[id]), h2:has(a[id]), h3:has(a[id])")
+        val headerDivH2 = doc.select("div.header > h2")
+        val hrHeading = doc.select("hr.chap ~ h1, hr.chap ~ h2, hr.chap ~ h3")
+        val headerLink = doc.select("h1:has(> a[id]), h2:has(> a[id]), h3:has(> a[id])")
+
 
         Log.d(TAG, "Chapter divider count:")
-        Log.d(TAG, "  div.header > h2 : ${headerDivH2.size}")
-        Log.d(TAG, "  h1:has(a[id]), h2:has(a[id]), h3:has(a[id]) : ${headerLink.size}")
         Log.d(TAG, "  div.chapter (with heading) : ${chapterDivs.size}")
-        Log.d(TAG, "  hr.chap + h3 : ${hrH3.size}")
+        Log.d(TAG, "  div.header > h2            : ${headerDivH2.size}")
+        Log.d(TAG, "  hr.chap ~ h[1-3]           : ${hrHeading.size}")
+        Log.d(TAG, "  h[1-3]:has(> a[id])        : ${headerLink.size}")
 
-        when {
-            hrH3.size >= 2 -> {
-                Log.d(TAG, "Detected HR_DIV_H3")
-                return ChapterFormat.HR_DIV_H3
-            }
-
-            headerDivH2.size >= 2 -> {
-                Log.d(TAG, "Detected HEADER_DIV")
-                return ChapterFormat.HEADER_DIV
-            }
-
-            chapterDivs.size >= 2 -> {
-                Log.d(TAG, "Detected CHAPTER_DIV")
-                return ChapterFormat.CHAPTER_DIV
-            }
-
-            headerLink.size >= 2 -> {
-                Log.d(TAG, "Detected HEADER_LINK")
-                return ChapterFormat.HEADER_LINK
-            }
-
-            else -> {
-                Log.d(TAG, "Unable to detect chapter format")
-                return null
-            }
+        return when {
+            chapterDivs.size >= 2 -> ChapterFormat.CHAPTER_DIV
+            headerDivH2.size >= 2 -> ChapterFormat.HEADER_DIV
+            hrHeading.size >= 2 -> ChapterFormat.HR_DIV_H3
+            headerLink.size >= 2 -> ChapterFormat.HEADER_LINK
+            else -> null
         }
     }
 
