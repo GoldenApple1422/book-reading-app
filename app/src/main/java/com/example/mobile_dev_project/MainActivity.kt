@@ -311,23 +311,6 @@ fun PermanentNavigationDrawerComponent(
     )
 }
 
-//@Composable
-//fun viewModelInitialization(): BookViewModel {
-//    val book1Title = stringResource(R.string.book1)
-//    val book2Title = stringResource(R.string.book2)
-//    val book3Title = stringResource(R.string.book3)
-//    val chapters = stringArrayResource(R.array.chapters).toList()
-//    val bookImage = R.drawable.tempbookimage
-//    val baseBooks = mutableListOf<Book>()
-//    baseBooks.add(Book(book1Title, bookImage, chapters, null))
-//    baseBooks.add(Book(book2Title, bookImage, chapters, null))
-//    baseBooks.add(Book(book3Title, bookImage, chapters, null))
-//    val factory = viewModelFactory {
-//        initializer { BookViewModel(baseBooks) }
-//    }
-//    return viewModel(factory = factory)
-//}
-
 
 @Composable
 fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
