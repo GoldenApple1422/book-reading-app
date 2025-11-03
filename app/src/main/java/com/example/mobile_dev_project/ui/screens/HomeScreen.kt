@@ -70,28 +70,7 @@ fun HomeScreen(
             .testTag("homeScreenColumn"),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(R.drawable.croppedlogo),
-            contentDescription = stringResource(R.string.logo),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(dimensionResource(R.dimen.logo_size))
-                .clip(MaterialTheme.shapes.extraLarge)
-                .border(
-                    dimensionResource(R.dimen.logo_border),
-                    MaterialTheme.colorScheme.primary,
-                    MaterialTheme.shapes.extraLarge
-                )
-                .testTag("applicationLogo")
-        )
-        Text(
-            text = stringResource(R.string.home),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .padding(vertical = dimensionResource(R.dimen.spacing_small))
-                .testTag("homeTitleText")
-        )
+        Logo()
         Text(
             text = stringResource(R.string.app_information),
             style = MaterialTheme.typography.titleLarge,
@@ -115,6 +94,32 @@ fun HomeScreen(
             navController = navController
         )
     }
+}
+
+@Composable
+private fun Logo() {
+    Image(
+        painter = painterResource(R.drawable.croppedlogo),
+        contentDescription = stringResource(R.string.logo),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(dimensionResource(R.dimen.logo_size))
+            .clip(MaterialTheme.shapes.extraLarge)
+            .border(
+                dimensionResource(R.dimen.logo_border),
+                MaterialTheme.colorScheme.primary,
+                MaterialTheme.shapes.extraLarge
+            )
+            .testTag("applicationLogo")
+    )
+    Text(
+        text = stringResource(R.string.home),
+        style = MaterialTheme.typography.headlineLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .padding(vertical = dimensionResource(R.dimen.spacing_small))
+            .testTag("homeTitleText")
+    )
 }
 
 /**
@@ -165,29 +170,51 @@ fun ListLayout(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .testTag("bookListColumn")
+            .testTag("bookListColumn"),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         val bookList by books.collectAsState()
-        for (book in bookList) {
-            val chapterSize by bookViewModel.getChapterSize(book.bookId).collectAsState()
-            val metadata by bookViewModel.getMetadata(book.bookId).collectAsState()
-            BookCard(
-                onCardClick = {
-                    bookViewModel.setDisplayedBook(book.bookId)
-                    navController.navigate(NavRoutes.TableOfContents.route)
-                },
-                book = book,
-                chapterSize = chapterSize ?: 0,
-                metadata = metadata
-            )
-            Spacer(
-                Modifier
-                    .height(dimensionResource(R.dimen.spacing_small))
-                    .testTag("bookListSpacer")
+        if(bookList.isNotEmpty()){
+            BookList(bookList, bookViewModel, navController)
+        }else{
+            Text(
+                text = stringResource(R.string.no_books),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(vertical = dimensionResource(R.dimen.spacing_small))
+                    .testTag("noBookText")
             )
         }
+
     }
 
+}
+
+@Composable
+private fun BookList(
+    bookList: List<Book>,
+    bookViewModel: BookViewModel,
+    navController: NavController
+) {
+    for (book in bookList) {
+        val chapterSize by bookViewModel.getChapterSize(book.bookId).collectAsState()
+        val metadata by bookViewModel.getMetadata(book.bookId).collectAsState()
+        BookCard(
+            onCardClick = {
+                bookViewModel.setDisplayedBook(book.bookId)
+                navController.navigate(NavRoutes.TableOfContents.route)
+            },
+            book = book,
+            chapterSize = chapterSize ?: 0,
+            metadata = metadata
+        )
+        Spacer(
+            Modifier
+                .height(dimensionResource(R.dimen.spacing_small))
+                .testTag("bookListSpacer")
+        )
+    }
 }
 
 /**
@@ -236,8 +263,6 @@ fun BookCard(onCardClick: () -> Unit, book: Book, chapterSize: Int, metadata: Li
 @Composable
 fun CardImage(book: Book) {
     AsyncImage(
-//        painter = painterResource(book.bookImageRes),
-//        mode = painterResource(R.drawable.tempbookimage),
         model = book.coverImagePath,
         contentDescription = stringResource(R.string.cover),
         modifier = Modifier
@@ -261,18 +286,7 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
             .testTag("bookCardInformationColumn"),
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
-        var subject = ""
-        var rights = ""
-        if (metadata != null) {
-            for (data in metadata) {
-                if (data.key == "Subject") {
-                    subject = data.value
-                }
-                if (data.key == "Rights") {
-                    rights = data.value
-                }
-            }
-        }
+        val (subject, rights) = getMetaData(metadata)
         Text(
             text = book.title,
             style = MaterialTheme.typography.titleLarge,
@@ -282,31 +296,62 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
         )
         Text(
             text = stringResource(R.string.number_of_chapters) + " " + chapterSize,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.testTag("bookCardChapterNumberText")
         )
-        Text(
-            text = stringResource(R.string.subject) + " " + subject,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.testTag("bookCardChapterNumberText")
-        )
-        Text(
-            text = stringResource(R.string.rights) + " " + rights,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.testTag("bookCardChapterNumberText")
-        )
-        var accessedString = stringResource(R.string.added_at) + " " + formatTime(book.dateAdded!!)
-        if (book.lastAccessed != null) {
-            accessedString =
-                stringResource(R.string.last_read) + " " + formatTime(book.lastAccessed!!)
-        }
+        CardMetadata(subject, rights)
+
+        val accessedString = getAccessString(book)
 
         Text(
             text = accessedString,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.testTag("bookCardLastAccessedTest")
         )
     }
+}
+
+@Composable
+private fun getMetaData(metadata: List<Metadata>?): Pair<String, String> {
+    var subject = ""
+    var rights = ""
+    if (metadata != null) {
+        for (data in metadata) {
+            if (data.key == "Subject") {
+                subject = data.value
+            }
+            if (data.key == "Rights") {
+                rights = data.value
+            }
+        }
+    }
+    return Pair(subject, rights)
+}
+
+@Composable
+private fun getAccessString(book: Book): String {
+    var accessedString = stringResource(R.string.added_at) + " " + formatTime(book.dateAdded!!)
+    if (book.lastAccessed != null) {
+        accessedString =
+            stringResource(R.string.last_read) + " " + formatTime(book.lastAccessed!!)
+    }
+    return accessedString
+}
+
+@Composable
+private fun CardMetadata(subject: String, rights: String) {
+    Text(
+        text = stringResource(R.string.subject) + " " + subject,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.testTag("bookCardChapterNumberText")
+    )
+    Text(
+        text = stringResource(R.string.rights) + " " + rights,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.testTag("bookCardChapterNumberText")
+    )
 }
 
 fun formatTime(time: LocalDateTime): String {
