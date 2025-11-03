@@ -409,10 +409,10 @@ object BookParser {
      * it's fancy letra/dropcap style chapter starts. So this handles that!
      *
      * @param p The Jsoup [Element] representing the paragraph.
-     * @param limit The maximum number of preview characters to return (default: 50).
+     * @param limit The maximum number of preview characters to return (default: 150).
      * @return A string snippet for preview, or "(No preview)" if no textual content is found.
      */
-    private fun previewFromParagraph(p: Element, limit: Int = 50): String {
+    private fun previewFromParagraph(p: Element, limit: Int = 150): String {
         // Clone to prevent mutating the actual element
         val clone = p.clone()
 
