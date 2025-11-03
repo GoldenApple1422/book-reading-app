@@ -220,6 +220,7 @@ object BookParser {
         return result.takeIf { it.isNotEmpty() }
     }
 
+
     /**
      * Detects the [ChapterFormat] of the cleaned HTML document.
      *
@@ -231,7 +232,6 @@ object BookParser {
         val headerDivH2 = doc.select("div.header > h2")
         val hrHeading = doc.select("hr.chap ~ h1, hr.chap ~ h2, hr.chap ~ h3")
         val headerLink = doc.select("h1:has(> a[id]), h2:has(> a[id]), h3:has(> a[id])")
-
 
         Log.d(TAG, "Chapter divider count:")
         Log.d(TAG, "  div.chapter (with heading) : ${chapterDivs.size}")
@@ -256,13 +256,53 @@ object BookParser {
      * @return A [List] or [ParsedChapter]s extracted from the Jsoup [Document].
      */
     fun extractChapters(doc: Document, format: ChapterFormat?): List<ParsedChapter> {
-        return when (format) {
+        val chapters = when (format) {
             ChapterFormat.HEADER_DIV -> extractChaptersHeaderDiv(doc)
             ChapterFormat.CHAPTER_DIV -> extractChaptersChapterDiv(doc)
             ChapterFormat.HEADER_LINK -> extractChaptersHeaderLink(doc)
             ChapterFormat.HR_DIV_H3 -> extractChaptersHrDivH3(doc)
             else -> emptyList()
+        }.toMutableList()
+
+        val frontHtml = extractFrontMatterHtml(doc)
+        val backHtml = extractBackMatterHtml(doc)
+
+        // Prepend front matter
+        frontHtml?.let {
+            chapters.add(
+                0,
+                ParsedChapter(
+                    chapterNumber = 0,
+                    title = "Front Matter",
+                    contentPreview = Jsoup.parse(it).text().take(150),
+                    wordCount = wordCountFromHtml(it),
+                    html = it,
+                    htmlPath = null
+                )
+            )
         }
+
+        // Append back matter
+        backHtml?.let {
+            chapters.add(
+                ParsedChapter(
+                    chapterNumber = chapters.size,
+                    title = "Back Matter",
+                    contentPreview = Jsoup.parse(it).text().take(150),
+                    wordCount = wordCountFromHtml(it),
+                    html = it,
+                    htmlPath = null
+                )
+            )
+        }
+
+        // Normalize numbering
+        chapters.forEachIndexed { index, chapter ->
+            chapters[index] = chapter.copy(chapterNumber = index)
+        }
+
+        Log.d(TAG, "Total chapters: ${chapters.size}")
+        return chapters
     }
 
     /**
