@@ -6,6 +6,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -162,6 +164,7 @@ fun BookTextSection(
  */
 @Composable
 fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
+    val isDark = isSystemInDarkTheme()
     // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
 
     // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
@@ -169,6 +172,7 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
         .fillMaxSize()
         .testTag("webView"), factory = { context ->
         val webView = WebView(context).apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
             // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
             settings.javaScriptEnabled = true
             // https://stackoverflow.com/questions/63559255/err-access-denied-in-webview-in-android-only-with-sdk-30
@@ -211,10 +215,30 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
             val file = File(chapterPath)
             val htmlContent = file.readText()
             val baseUrl = "file://${file.parent}/"
+            val styledHtml = """
+                                <style>
+                                    body {
+                                        color: ${if (isDark) "white" else "black"};
+                                    }
+                                    img {
+                                        max-width: 100%;
+                                        height: auto;
+                                        margin: 0 auto;
+                                    }
+                                    table {
+                                        max-width: 100%;
+                                        word-wrap: break-word;
+                                    }
+                                    p {
+                                        line-height: 1.5em;
+                                    }
+                                </style>
+                                $htmlContent
+                            """.trimIndent()
             // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
             loadDataWithBaseURL(
                 baseUrl,
-                htmlContent,
+                styledHtml,
                 "text/html",
                 "utf-8",
                 null
