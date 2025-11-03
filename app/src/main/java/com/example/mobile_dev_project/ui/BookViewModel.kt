@@ -152,6 +152,10 @@ class BookViewModel @Inject constructor(
         return _allChapters.value[currentChapterIndex].htmlPath
     }
 
+    fun getCurrentChapterTitle(): String {
+        return _allChapters.value[currentChapterIndex].title
+    }
+
     /**
      * Returns the chapter at the given index
      * @param index [Int] of the chapter to return

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.model.Chapter
 import com.example.mobile_dev_project.ui.BookViewModel
 
 /**
@@ -81,21 +82,16 @@ fun TableOfContentsScreen(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("ToCColumn")
         ) {
-            ToCHeader(book!!.title)
+            ToCHeader(book!!.title, book!!.description, book!!.author, book!!.language)
             Spacer(
                 Modifier
                     .height(dimensionResource(R.dimen.spacing_medium))
                     .testTag("ToCSpacer")
             )
 //            ToCList(chapters = book.sampleChapters, onChapterSelected = onChapterSelected)
+            val chapters by bookViewModel.allChapters.collectAsState()
             ToCList(
-                chapters = listOf(
-                    "Chapter 1",
-                    "Chapter 2",
-                    "Chapter 3",
-                    "Chapter 4",
-                    "Chapter 5"
-                ), onChapterSelected = onChapterSelected
+                chapters = chapters, onChapterSelected = onChapterSelected
             )
         }
     }
@@ -107,7 +103,7 @@ fun TableOfContentsScreen(
  * @param bookTitle The title of the book currently displayed.
  */
 @Composable
-private fun ToCHeader(bookTitle: String) {
+private fun ToCHeader(bookTitle: String, bookDescription: String, bookAuthor: String, bookLanguage: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -124,6 +120,7 @@ private fun ToCHeader(bookTitle: String) {
                 )
                 .testTag("ToCBookTitle")
         )
+        ToCDescription(bookDescription, bookAuthor, bookLanguage)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xsmall)),
@@ -148,6 +145,39 @@ private fun ToCHeader(bookTitle: String) {
         }
     }
 }
+@Composable
+private fun ToCDescription(description: String, author: String, language: String){
+    Column(
+        modifier = Modifier
+            .padding(
+                top = dimensionResource(R.dimen.spacing_small),
+                start = dimensionResource(R.dimen.spacing_xsmall)
+            )
+            .testTag("ToCDescriptionRow")
+    ) {
+        Text(
+            text = author,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag("ToCAuthorText")
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag("ToCDescriptionText")
+        )
+        Text(
+            text = language,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag("ToCLanguageText")
+        )
+
+
+    }
+
+}
 
 /**
  * The list of chapters for the [TableOfContentsScreen] of the currently selected book.
@@ -156,14 +186,14 @@ private fun ToCHeader(bookTitle: String) {
  * @param onChapterSelected Callback used to navigate to the chapter selected by the user.
  */
 @Composable
-private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
+private fun ToCList(chapters: List<Chapter>, onChapterSelected: (Int) -> Unit) {
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
         modifier = Modifier.testTag("ToCList")
     ) {
-        itemsIndexed(chapters) { index, chapterTitle ->
+        itemsIndexed(chapters) { index, chapter ->
             ToCListItem(
-                title = chapterTitle, index = index, onClick = { onChapterSelected(index) })
+                title = chapter.title, index = index, placeholder = chapter.contentPreview, onClick = { onChapterSelected(index) })
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
             if (index < chapters.lastIndex) {
                 HorizontalDivider(
@@ -184,7 +214,7 @@ private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
  * @param onClick Callback used for navigation to the selected chapter on click.
  */
 @Composable
-private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
+private fun ToCListItem(title: String, index: Int, placeholder: String, onClick: () -> Unit) {
     Surface(
         tonalElevation = dimensionResource(R.dimen.elevation_high),
         shape = MaterialTheme.shapes.medium,
@@ -204,10 +234,13 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.testTag("ToCListItemTitle_$index")
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("ToCListItemTitle_$index"),
             )/* TODO: Replace with snippet from actual chapter later */
             Text(
-                text = stringResource(R.string.chapter_text_placeholder),
+                text = placeholder,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
