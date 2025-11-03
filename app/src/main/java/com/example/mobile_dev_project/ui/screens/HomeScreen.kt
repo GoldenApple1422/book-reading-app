@@ -170,29 +170,51 @@ fun ListLayout(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .testTag("bookListColumn")
+            .testTag("bookListColumn"),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         val bookList by books.collectAsState()
-        for (book in bookList) {
-            val chapterSize by bookViewModel.getChapterSize(book.bookId).collectAsState()
-            val metadata by bookViewModel.getMetadata(book.bookId).collectAsState()
-            BookCard(
-                onCardClick = {
-                    bookViewModel.setDisplayedBook(book.bookId)
-                    navController.navigate(NavRoutes.TableOfContents.route)
-                },
-                book = book,
-                chapterSize = chapterSize ?: 0,
-                metadata = metadata
-            )
-            Spacer(
-                Modifier
-                    .height(dimensionResource(R.dimen.spacing_small))
-                    .testTag("bookListSpacer")
+        if(bookList.isNotEmpty()){
+            BookList(bookList, bookViewModel, navController)
+        }else{
+            Text(
+                text = stringResource(R.string.no_books),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(vertical = dimensionResource(R.dimen.spacing_small))
+                    .testTag("noBookText")
             )
         }
+
     }
 
+}
+
+@Composable
+private fun BookList(
+    bookList: List<Book>,
+    bookViewModel: BookViewModel,
+    navController: NavController
+) {
+    for (book in bookList) {
+        val chapterSize by bookViewModel.getChapterSize(book.bookId).collectAsState()
+        val metadata by bookViewModel.getMetadata(book.bookId).collectAsState()
+        BookCard(
+            onCardClick = {
+                bookViewModel.setDisplayedBook(book.bookId)
+                navController.navigate(NavRoutes.TableOfContents.route)
+            },
+            book = book,
+            chapterSize = chapterSize ?: 0,
+            metadata = metadata
+        )
+        Spacer(
+            Modifier
+                .height(dimensionResource(R.dimen.spacing_small))
+                .testTag("bookListSpacer")
+        )
+    }
 }
 
 /**

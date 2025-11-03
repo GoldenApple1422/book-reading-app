@@ -53,6 +53,7 @@
     <string name="added_at">Ajouté le : </string>
     <string name="rights">Droits : </string>
     <string name="subject">Sujet : </string>
+    <string name="no_books">Aucun Livre</string>
 
     <!-- Table of Contents Screen -->
     <string name="table_of_contents_label">Table des matières</string>
