@@ -1,9 +1,12 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import android.view.MotionEvent
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,18 +20,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
 import java.io.File
+
+private const val TAG = "ReadingScreen"
 
 /**
  * The Reading Screen that enables the user to read their book.
@@ -43,6 +54,17 @@ fun ReadingScreen(
     onToggleImmersive: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    // https://developer.android.com/topic/libraries/architecture/compose#run-code
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        bookViewModel.persistReadPos()
+    }
+
+    // https://developer.android.com/topic/libraries/architecture/compose#run-code
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        bookViewModel.persistReadPos()
+    }
+
     Column(
         modifier = Modifier
             .clickable { onToggleImmersive() }
@@ -108,7 +130,8 @@ fun BookTextSection(
 
     // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { page ->
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            bookViewModel.persistReadPos()
             bookViewModel.setCurrentChapter(page)
         }
     }
@@ -123,7 +146,6 @@ fun BookTextSection(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
@@ -142,12 +164,15 @@ fun BookTextSection(
  */
 @Composable
 fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
+    val isDark = isSystemInDarkTheme()
     // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
+
     // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
     AndroidView(modifier = Modifier
         .fillMaxSize()
         .testTag("webView"), factory = { context ->
         val webView = WebView(context).apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
             // https://developer.android.com/develop/ui/views/layout/webapps/webview#EnablingJavaScript
             settings.javaScriptEnabled = true
             // https://stackoverflow.com/questions/63559255/err-access-denied-in-webview-in-android-only-with-sdk-30
@@ -164,27 +189,63 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
                 false
             }
             // Performs the toggle immersive function when clicked
-            setOnClickListener {
-                onToggleImmersive()
+            setOnClickListener { onToggleImmersive() }
+            // https://developer.android.com/reference/android/view/ViewTreeObserver.OnScrollChangedListener
+            // https://developer.android.com/reference/android/view/View.OnScrollChangeListener
+            setOnScrollChangeListener { _, _, scrollY, _, _ ->
+                bookViewModel.setReadPos(scrollY)
             }
+            // https://developer.android.com/reference/android/webkit/WebViewClient
+            webViewClient = object : WebViewClient() {
+                // https://developer.android.com/reference/android/webkit/WebViewClient#onPageFinished(android.webkit.WebView,%20java.lang.String)
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    val savedY = bookViewModel.getScrollPosition() ?: 0
+                    Log.d(TAG, "onPageFinished: savedY = $savedY | page = $page")
+                    if (savedY > 0) {
+                        // https://stackoverflow.com/questions/49541871/whats-the-postdelayed-uses-in-kotlin
+                        view?.postDelayed({ view.scrollTo(0, savedY) }, 1000)
+                    }
+                }
+            }
+            // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
+            val chapterPath = bookViewModel.getChapterByIndex(page)
+            // https://developer.android.com/reference/java/io/File
+            // Done so that the WebView can load the HTML file
+            val file = File(chapterPath)
+            val htmlContent = file.readText()
+            val baseUrl = "file://${file.parent}/"
+            val styledHtml = """
+                                <style>
+                                    body {
+                                        color: ${if (isDark) "white" else "black"};
+                                    }
+                                    img {
+                                        max-width: 100%;
+                                        height: auto;
+                                        margin: 0 auto;
+                                    }
+                                    table {
+                                        max-width: 100%;
+                                        word-wrap: break-word;
+                                    }
+                                    p {
+                                        line-height: 1.5em;
+                                    }
+                                </style>
+                                $htmlContent
+                            """.trimIndent()
+            // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
+            loadDataWithBaseURL(
+                baseUrl,
+                styledHtml,
+                "text/html",
+                "utf-8",
+                null
+            )
         }
-        // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
-        val chapterPath = bookViewModel.getChapterByIndex(page)
-        // https://developer.android.com/reference/java/io/File
-        // Done so that the WebView can load the HTML file
-        val file = File(chapterPath)
-        val htmlContent = file.readText()
-        val baseUrl = "file://${file.parent}/"
-        // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
-        webView.loadDataWithBaseURL(
-            baseUrl,
-            htmlContent,
-            "text/html",
-            "utf-8",
-            null
-        )
         webView
-    }
+        }
     )
 }
 
