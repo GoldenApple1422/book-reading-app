@@ -26,6 +26,7 @@
     <string name="no_chapter_found">Aucun chapitre trouvé</string>
     <string name="search">Recherche</string>
     <string name="search_icon">Icône de recherche</string>
+    <string name="tap_indication">Appuyez ici pour basculer le mode immersif</string>
 
     <!-- Search Screen -->
     <string name="search_title">Recherche dans %s</string>

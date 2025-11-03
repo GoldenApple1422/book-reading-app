@@ -25,6 +25,7 @@
     <string name="no_chapter_found">No Chapter Found</string>
     <string name="search">Search</string>
     <string name="search_icon">Search Icon</string>
+    <string name="tap_indication">Tap here to toggle immersive mode</string>
 
     <!-- Search Screen -->
     <string name="search_title">Search Within %s</string>
