@@ -72,6 +72,46 @@ class BookViewModel @Inject constructor(
     val chapterSizes: StateFlow<Map<Int, Int>> = _chapterSizes.asStateFlow()
 
     /**
+     * Sets the read position for a chapter
+     * @param posY [Int] of the y position to set
+     */
+    fun setReadPos(posY: Int){
+        val currentChapters = _allChapters.value.toMutableList()
+        val chapter = currentChapters[currentChapterIndex]
+
+        // Update scroll position directly
+        chapter.lastReadPos = posY
+
+        // Emit updated list to trigger UI recomposition
+        _allChapters.value = currentChapters
+
+        Log.d(TAG, "setReadPos: updated chapter ${currentChapterIndex+1} to pos $posY")
+    }
+
+    /**
+     * Saves the read position for a chapter to the database
+     */
+    fun persistReadPos(){
+        val chapter = _allChapters.value.getOrNull(currentChapterIndex) ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.updateChapter(chapter)
+                Log.d(TAG, "Persisted chapter ${chapter.chapterNumber} scroll position = ${chapter.lastReadPos}")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving chapter scroll position", e)
+            }
+        }
+    }
+
+    /**
+     * Gets the scroll position for a chapter
+     * @return [Int] of the scroll position
+     */
+    fun getScrollPosition(): Int? {
+        return _allChapters.value[currentChapterIndex].lastReadPos
+    }
+
+    /**
      * Find the book using id
      * Update displayed books last accessed
      * @param bookId A [Int] of the book id you want to display
