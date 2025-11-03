@@ -73,30 +73,26 @@ class BookViewModel @Inject constructor(
 
     /**
      * Sets the read position for a chapter
-     * @param chapterIndex [Int] of the chapter to set the read position for
      * @param posY [Int] of the y position to set
      */
-    fun setReadPos(chapterIndex: Int, posY: Int) {
+    fun setReadPos(posY: Int){
         val currentChapters = _allChapters.value.toMutableList()
-        if (chapterIndex in currentChapters.indices) {
-            val chapter = currentChapters[chapterIndex]
+        val chapter = currentChapters[currentChapterIndex]
 
-            // Update scroll position directly
-            chapter.lastReadPos = posY
+        // Update scroll position directly
+        chapter.lastReadPos = posY
 
-            // Emit updated list to trigger UI recomposition
-            _allChapters.value = currentChapters
+        // Emit updated list to trigger UI recomposition
+        _allChapters.value = currentChapters
 
-            Log.d(TAG, "setReadPos: updated chapter $chapterIndex to pos $posY")
-        }
+        Log.d(TAG, "setReadPos: updated chapter ${currentChapterIndex+1} to pos $posY")
     }
 
     /**
      * Saves the read position for a chapter to the database
-     * @param chapterIndex [Int] of the chapter to save the read position for
      */
-    fun persistReadPos(chapterIndex: Int) {
-        val chapter = _allChapters.value.getOrNull(chapterIndex) ?: return
+    fun persistReadPos(){
+        val chapter = _allChapters.value.getOrNull(currentChapterIndex) ?: return
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 repository.updateChapter(chapter)
@@ -109,11 +105,10 @@ class BookViewModel @Inject constructor(
 
     /**
      * Gets the scroll position for a chapter
-     * @param chapterIndex [Int] of the chapter to get the scroll position for
      * @return [Int] of the scroll position
      */
-    fun getScrollPosition(chapterIndex: Int): Int? {
-        return _allChapters.value[chapterIndex].lastReadPos
+    fun getScrollPosition(): Int? {
+        return _allChapters.value[currentChapterIndex].lastReadPos
     }
 
     /**

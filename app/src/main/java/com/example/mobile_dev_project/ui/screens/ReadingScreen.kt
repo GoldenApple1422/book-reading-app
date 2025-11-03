@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
@@ -51,6 +52,17 @@ fun ReadingScreen(
     onToggleImmersive: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    // https://developer.android.com/topic/libraries/architecture/compose#run-code
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        bookViewModel.persistReadPos()
+    }
+
+    // https://developer.android.com/topic/libraries/architecture/compose#run-code
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        bookViewModel.persistReadPos()
+    }
+
     Column(
         modifier = Modifier
             .clickable { onToggleImmersive() }
@@ -116,7 +128,8 @@ fun BookTextSection(
 
     // https://developer.android.com/develop/ui/compose/layouts/pager#get-notified
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { page ->
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            bookViewModel.persistReadPos()
             bookViewModel.setCurrentChapter(page)
         }
     }
@@ -150,21 +163,6 @@ fun BookTextSection(
 @Composable
 fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
     // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
-    // https://developer.android.com/develop/ui/compose/side-effects#disposableeffect
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE ||
-                event == Lifecycle.Event.ON_STOP) {
-                bookViewModel.persistReadPos(page)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            bookViewModel.persistReadPos(page)
-        }
-    }
 
     // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
     AndroidView(modifier = Modifier
@@ -191,17 +189,18 @@ fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewMo
             // https://developer.android.com/reference/android/view/ViewTreeObserver.OnScrollChangedListener
             // https://developer.android.com/reference/android/view/View.OnScrollChangeListener
             setOnScrollChangeListener { _, _, scrollY, _, _ ->
-                bookViewModel.setReadPos(page, scrollY)
+                bookViewModel.setReadPos(scrollY)
             }
             // https://developer.android.com/reference/android/webkit/WebViewClient
             webViewClient = object : WebViewClient() {
                 // https://developer.android.com/reference/android/webkit/WebViewClient#onPageFinished(android.webkit.WebView,%20java.lang.String)
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    val savedY = bookViewModel.getScrollPosition(page) ?: 0
+                    val savedY = bookViewModel.getScrollPosition() ?: 0
+                    Log.d(TAG, "onPageFinished: savedY = $savedY | page = $page")
                     if (savedY > 0) {
                         // https://stackoverflow.com/questions/49541871/whats-the-postdelayed-uses-in-kotlin
-                        view?.postDelayed({ view.scrollTo(0, savedY) }, 60)
+                        view?.postDelayed({ view.scrollTo(0, savedY) }, 1000)
                     }
                 }
             }
