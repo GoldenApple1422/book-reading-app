@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -28,6 +29,9 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
 import java.io.File
@@ -146,6 +150,22 @@ fun BookTextSection(
 @Composable
 fun TextView(page: Int, onToggleImmersive: () -> Unit, bookViewModel: BookViewModel) {
     // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
+    // https://developer.android.com/develop/ui/compose/side-effects#disposableeffect
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE ||
+                event == Lifecycle.Event.ON_STOP) {
+                bookViewModel.persistReadPos(page)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            bookViewModel.persistReadPos(page)
+        }
+    }
+
     // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
     AndroidView(modifier = Modifier
         .fillMaxSize()

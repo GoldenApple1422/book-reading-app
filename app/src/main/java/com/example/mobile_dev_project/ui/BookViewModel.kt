@@ -87,17 +87,23 @@ class BookViewModel @Inject constructor(
             // Emit updated list to trigger UI recomposition
             _allChapters.value = currentChapters
 
-            // Save updated position to the database
-            viewModelScope.launch {
-                try {
-                    repository.updateChapter(chapter)
-                    Log.d("BookViewModel", "Updated chapter ${chapter.chapterNumber} scroll position to $posY")
-                } catch (e: Exception) {
-                    Log.e("BookViewModel", "Error updating chapter position", e)
-                }
-            }
-
             Log.d(TAG, "setReadPos: updated chapter $chapterIndex to pos $posY")
+        }
+    }
+
+    /**
+     * Saves the read position for a chapter to the database
+     * @param chapterIndex [Int] of the chapter to save the read position for
+     */
+    fun persistReadPos(chapterIndex: Int) {
+        val chapter = _allChapters.value.getOrNull(chapterIndex) ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.updateChapter(chapter)
+                Log.d(TAG, "Persisted chapter ${chapter.chapterNumber} scroll position = ${chapter.lastReadPos}")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving chapter scroll position", e)
+            }
         }
     }
 
