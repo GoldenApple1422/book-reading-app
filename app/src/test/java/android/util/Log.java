@@ -23,5 +23,14 @@ public class Log {
         return 0;
     }
 
+    public static int e(String tag, String msg, Throwable tr) {
+        System.out.println("ERROR: " + tag + ": " + msg);
+        if (tr != null) {
+            System.out.println("Throwable: " + tr.getMessage());
+            tr.printStackTrace(System.out);
+        }
+        return 0;
+    }
+
     // add other methods if required...
 }
