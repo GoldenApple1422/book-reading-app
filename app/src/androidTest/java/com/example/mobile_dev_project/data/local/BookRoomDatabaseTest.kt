@@ -1,0 +1,76 @@
+package com.example.mobile_dev_project.data.local
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.example.mobile_dev_project.data.model.Book
+import org.junit.Before
+import org.junit.runner.RunWith
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Test
+import java.io.IOException
+import java.time.LocalDateTime
+import junit.framework.TestCase.assertEquals
+import kotlinx.coroutines.flow.first
+
+@RunWith(AndroidJUnit4::class)
+class BookRoomDatabaseTest {
+//    https://developer.android.com/training/data-storage/room/testing-db
+
+    private lateinit var bookDao: BookDao
+    private lateinit var chapterDao: ChapterDao
+    private lateinit var metadataDao: MetadataDao
+    private lateinit var db: BookRoomDatabase
+    private lateinit var staticTime: LocalDateTime
+    @Before
+    fun createDb(){
+        staticTime = LocalDateTime.parse("2025-11-04T17:00:00")
+
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, BookRoomDatabase::class.java).build()
+        bookDao = db.bookDao()
+        chapterDao = db.chapterDao()
+        metadataDao = db.metadataDao()
+    }
+    @After
+    @Throws(IOException::class)
+    fun closeDb() {
+        db.close()
+    }
+
+    private fun getBook(n: Int): Book{
+        return Book("Book$n", "author", "sourceUrl", "filePath", "coverImagePath", staticTime, staticTime,"language", false)
+    }
+
+
+    @Test
+    @Throws(Exception::class)
+    fun addBookAndFindBookByTitle() = runBlocking {
+        val book = getBook(1)
+        bookDao.insertBook(book)
+        val loadedBook = bookDao.findBookByTitle("Book1").first()
+        assertEquals(book.author, loadedBook[0].author)
+        assertEquals(book.title, loadedBook[0].title)
+    }
+    @Test
+    @Throws(Exception::class)
+    fun addBookAndFindBookById() = runBlocking {
+        val book = getBook(1)
+        bookDao.insertBook(book)
+        val loadedBook = bookDao.findBookById(1).first()
+        assertEquals(book.author, loadedBook?.author)
+        assertEquals(book.title, loadedBook?.title)
+    }
+    @Test
+    @Throws(Exception::class)
+    fun addBookAndFindBookByUrl() = runBlocking {
+        val book = getBook(1)
+        bookDao.insertBook(book)
+        val loadedBook = bookDao.findBookByUrl("sourceUrl").first()
+        assertEquals(book.author, loadedBook?.author)
+        assertEquals(book.title, loadedBook?.title)
+    }
+
+}
