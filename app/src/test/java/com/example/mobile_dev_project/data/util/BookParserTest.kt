@@ -64,4 +64,20 @@ class BookParserTest {
         assertNull(cleaned.selectFirst(".pagenum"))
         assertEquals(1, cleaned.select("p").size)
     }
+
+    @Test
+    fun detectChapterFormat_identifiesHeaderDivCorrectly() {
+        val html = """
+        <html><body>
+            <div class="header"><h2>Chapter I<br>THE AEROPLANE</h2></div>
+            <p>Text</p>
+            <div class="header"><h2>Chapter II<br>AEROPLANE DEVELOPMENT</h2></div>
+        </body></html>
+        """
+
+        val doc = parse(html)
+        val format = BookParser.detectChapterFormat(doc)
+
+        assertEquals(BookParser.ChapterFormat.HEADER_DIV, format)
+    }
 }
