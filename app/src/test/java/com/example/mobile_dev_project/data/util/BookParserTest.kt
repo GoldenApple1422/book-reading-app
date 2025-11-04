@@ -32,6 +32,18 @@ class BookParserTest {
     }
 
     @Test
+    fun loadHtml_returnsNull_whenPathIsNotDirectory() {
+        val tempFile = File.createTempFile("fake_dir", ".tmp")
+        assertTrue(tempFile.isFile)
+
+        val result = BookParser.loadHtml(tempFile.absolutePath)
+
+        assertNull(result)
+
+        tempFile.delete()
+    }
+
+    @Test
     fun extractBookAndMetadata_parsesDcMetadataCorrectly() {
         val html = """
             <html><head>
