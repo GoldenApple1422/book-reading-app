@@ -23,6 +23,15 @@ class BookParserTest {
     }
 
     @Test
+    fun loadHtml_returnsNull_whenDirectoryDoesNotExist() {
+        val fakeDir = File("nonexistent_directory_path_12345")
+        assertFalse(fakeDir.exists())
+
+        val result = BookParser.loadHtml(fakeDir.absolutePath)
+        assertNull(result)
+    }
+
+    @Test
     fun extractBookAndMetadata_parsesDcMetadataCorrectly() {
         val html = """
             <html><head>
