@@ -125,6 +125,24 @@ class BookParserTest {
     }
 
     @Test
+    fun extractBookAndMetadata_skipsBlankMetaValues() {
+        val html = """
+            <html><head>
+                <meta name="dc.title" content="">
+                <meta name="" content="SomeValue">
+                <meta name="dc.language" content="en">
+            </head></html>
+        """
+
+        val doc = Jsoup.parse(html)
+        val parsed = BookParser.extractBookAndMetadata(doc, "/skip_blank.html")
+
+        assertEquals("Unknown Title", parsed.title)
+        assertEquals("en", parsed.language)
+        assertTrue(parsed.metadataList.isEmpty())
+    }
+
+    @Test
     fun cleanHtml_removesPageNumbersAndEmptyParagraphs() {
         val html = """
             <html><body>
