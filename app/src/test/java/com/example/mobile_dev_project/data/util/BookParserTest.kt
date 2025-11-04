@@ -133,4 +133,13 @@ class BookParserTest {
 
         assertEquals(BookParser.ChapterFormat.HEADER_LINK, format)
     }
+
+    @Test
+    fun detectChapterFormat_returnsNull_whenNoStructureDetected() {
+        val html = "<html><body><p>No chapters here</p></body></html>"
+        val doc = parse(html)
+        val format = BookParser.detectChapterFormat(doc)
+
+        assertNull(format)
+    }
 }
