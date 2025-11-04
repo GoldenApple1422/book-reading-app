@@ -236,4 +236,26 @@ class BookParserTest {
 
         assertNull(format)
     }
+
+    @Test
+    fun extractChapters_includesFrontMatter_untilFirstTitleDiv() {
+        val html = """
+            <html><body>
+                <div id="pg-header"><p>Header content</p></div>
+                <div><p>Some pre-title text</p></div>
+                <div class="header"><h1>Chapter 1</h1></div>
+                <p>Inside chapter</p>
+            </body></html>
+        """
+
+        val doc = Jsoup.parse(html)
+        val format = BookParser.ChapterFormat.HEADER_DIV
+        val chapters = BookParser.extractChapters(doc, format)
+        val frontMatter = chapters.firstOrNull { it.title == "Front Matter" }
+
+        assertNotNull(frontMatter)
+        assertTrue(frontMatter!!.html.contains("Some pre-title text"))
+        assertTrue(frontMatter.html.contains("Chapter 1"))
+    }
+
 }
