@@ -21,4 +21,30 @@ class BookParserTest {
         assertTrue(result!!.htmlFilePath.endsWith("book.html"))
         assertEquals("Test", result.doc.title())
     }
+
+    @Test
+    fun extractBookAndMetadata_parsesDcMetadataCorrectly() {
+        val html = """
+            <html><head>
+                <meta name="dc.title" content="Test Book">
+                <meta name="dc.creator" content="Talon Dunbar">
+                <meta name="dcterms.source" content="https://example.com">
+                <meta name="og:image" content="cover.jpg">
+                <meta name="dc.language" content="en">
+                <meta name="dc.rights" content="Public Domain">
+            </head></html>
+        """
+
+        val doc = parse(html)
+        val parsed = BookParser.extractBookAndMetadata(doc, "/path/to/file.html")
+
+        assertEquals("Test Book", parsed.title)
+        assertEquals("Talon Dunbar", parsed.author)
+        assertEquals("https://example.com", parsed.sourceUrl)
+        assertEquals("cover.jpg", parsed.coverImagePath)
+        assertEquals("en", parsed.language)
+        assertEquals(1, parsed.metadataList.size)
+        assertEquals("Rights", parsed.metadataList.first().key)
+        assertEquals("Public Domain", parsed.metadataList.first().value)
+    }
 }
