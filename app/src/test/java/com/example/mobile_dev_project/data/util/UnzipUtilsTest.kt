@@ -72,4 +72,17 @@ class UnzipUtilsTest {
         assertTrue("Nested directory should exist", nestedDir.exists())
         assertTrue("Nested directory should be a directory", nestedDir.isDirectory)
     }
+
+    @Test
+    fun testUnzipEmptyZipDoesNotCrash() = runBlocking {
+        val emptyZip = File(tempDir, "empty.zip")
+        ZipOutputStream(FileOutputStream(emptyZip)).close()
+
+        val destDir = File(tempDir, "empty_output").absolutePath
+        UnzipUtils.unzip(emptyZip, destDir)
+
+        val outputDir = File(destDir)
+        assertTrue("Output directory should exist", outputDir.exists())
+        assertTrue("Output directory should be empty", outputDir.listFiles().isNullOrEmpty())
+    }
 }
