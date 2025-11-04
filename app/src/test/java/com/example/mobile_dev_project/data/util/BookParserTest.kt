@@ -318,4 +318,26 @@ class BookParserTest {
         assertEquals(2, chapters.size)
         assertEquals("Chapter 1", chapters[0].title)
     }
+
+    @Test
+    fun extractChapters_callsHrDivH3Extractor() {
+        val html = """
+            <html><body>
+                <hr class="chap">
+                <h3>Chapter 1</h3>
+                <p>First paragraph</p>
+                <hr class="chap">
+                <h3>Chapter 2</h3>
+                <p>Second paragraph</p>
+            </body></html>
+        """
+
+        val doc = Jsoup.parse(html)
+        val format = BookParser.ChapterFormat.HR_DIV_H3
+        val chapters = BookParser.extractChapters(doc, format)
+
+        assertEquals(2, chapters.size)
+        assertEquals("Chapter 1", chapters[0].title)
+    }
+
 }
