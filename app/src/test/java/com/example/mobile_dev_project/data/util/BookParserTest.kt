@@ -44,6 +44,17 @@ class BookParserTest {
     }
 
     @Test
+    fun loadHtml_returnsNull_whenDirectoryHasNoHtmlFiles() {
+        val tempDir = createTempDirectory().toFile()
+        File(tempDir, "file1.txt").writeText("not html")
+        File(tempDir, "file2.pdf").writeText("still not html")
+        File(tempDir, "file3.docx").writeText("no html here either")
+
+        val result = BookParser.loadHtml(tempDir.absolutePath)
+        assertNull(result)
+    }
+
+    @Test
     fun extractBookAndMetadata_parsesDcMetadataCorrectly() {
         val html = """
             <html><head>
