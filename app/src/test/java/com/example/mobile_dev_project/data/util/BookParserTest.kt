@@ -341,6 +341,15 @@ class BookParserTest {
     }
 
     @Test
+    fun extractChapters_returnsEmptyList_whenFormatIsNull() {
+        val html = "<html><body><p>No chapter structure</p></body></html>"
+        val doc = Jsoup.parse(html)
+        val chapters = BookParser.extractChapters(doc, null)
+
+        assertTrue(chapters.isEmpty())
+    }
+
+    @Test
     fun extractChaptersHrDivH3_skipsIntermediateDivChapter() {
         val html = """
             <html><body>
