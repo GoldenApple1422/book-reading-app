@@ -108,7 +108,28 @@ class BookRoomDatabaseTest {
         assertEquals(book3.title, books[2].title)
 
     }
-
+    @Test
+    @Throws(Exception::class)
+    fun addBookAndUpdateBook() = runBlocking {
+        val book = getBook(1)
+        bookDao.insertBook(book)
+        val loadedBook = bookDao.findBookByTitle("Book1").first()[0]
+        val updatedBook = Book(
+           loadedBook.title,
+            "Updated Author",
+            loadedBook.sourceUrl,
+            loadedBook.filePath,
+            loadedBook.coverImagePath,
+            loadedBook.dateAdded,
+            loadedBook.lastAccessed,
+            loadedBook.language,
+            false
+        )
+        updatedBook.bookId = loadedBook.bookId
+        bookDao.updateBook(updatedBook)
+        val loadedBookAfterUpdate = bookDao.findBookByTitle("Book1").first()[0]
+        assertEquals("Updated Author", loadedBookAfterUpdate.author)
+    }
 
 
 }
