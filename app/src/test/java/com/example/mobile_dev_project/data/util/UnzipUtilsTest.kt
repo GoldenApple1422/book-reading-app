@@ -61,4 +61,15 @@ class UnzipUtilsTest {
         assertEquals("Hello world!", extractedHello.readText())
         assertEquals("Nested data", extractedNested.readText())
     }
+
+    @Test
+    fun testUnzipCreatesDirectories() = runBlocking {
+        val destDir = File(tempDir, "output2").absolutePath
+        UnzipUtils.unzip(zipFile, destDir)
+
+        val nestedDir = File(destDir, "nested")
+
+        assertTrue("Nested directory should exist", nestedDir.exists())
+        assertTrue("Nested directory should be a directory", nestedDir.isDirectory)
+    }
 }
