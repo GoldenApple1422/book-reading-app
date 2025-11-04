@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.data.util
 
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -423,7 +424,8 @@ object BookParser {
      * @param limit The maximum number of preview characters to return (default: 150).
      * @return A string snippet for preview, or "(No preview)" if no textual content is found.
      */
-    private fun previewFromParagraph(p: Element, limit: Int = 150): String {
+    @VisibleForTesting
+    internal fun previewFromParagraph(p: Element, limit: Int = 150): String {
         // Clone to prevent mutating the actual element
         val clone = p.clone()
 

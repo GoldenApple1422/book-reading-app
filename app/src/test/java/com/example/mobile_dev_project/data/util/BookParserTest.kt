@@ -365,4 +365,13 @@ class BookParserTest {
         assertEquals("Skipped div then found", chapters[0].title)
     }
 
+    @Test
+    fun previewFromParagraph_handlesDropcapWithImageAlt() {
+        val paragraph = Jsoup.parse("<p><span class='dropcap'><img alt='T'></span>his is text</p>")
+            .selectFirst("p")!!
+        val result = BookParser.previewFromParagraph(paragraph)
+
+        assertEquals("This is text", result)
+    }
+
 }
