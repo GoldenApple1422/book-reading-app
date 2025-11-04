@@ -340,4 +340,20 @@ class BookParserTest {
         assertEquals("Chapter 1", chapters[0].title)
     }
 
+    @Test
+    fun extractChaptersHrDivH3_skipsIntermediateDivChapter() {
+        val html = """
+            <html><body>
+                <hr class="chap">
+                <div class="chapter"></div>
+                <h3>Skipped div then found</h3>
+            </body></html>
+        """
+        val doc = Jsoup.parse(html)
+        val chapters = BookParser.extractChaptersHrDivH3(doc)
+
+        assertEquals(1, chapters.size)
+        assertEquals("Skipped div then found", chapters[0].title)
+    }
+
 }
