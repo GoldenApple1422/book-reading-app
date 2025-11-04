@@ -20,13 +20,10 @@ class Book {
     var sourceUrl: String = ""
     var filePath: String = ""
     var coverImagePath: String = ""
-
-    // TODO: FIX THIS TO NOT BE NULL AND NOT CRASH THE APP
     var dateAdded: LocalDateTime? = null
     var lastAccessed: LocalDateTime? = null
     var language: String = ""
     var isDownloaded: Boolean = false
-    var description: String = ""
 
 
     constructor()
@@ -40,7 +37,6 @@ class Book {
         lastAccessed: LocalDateTime?,
         language: String,
         isDownloaded: Boolean,
-        description: String
     ) {
         this.title = title
         this.author = author
@@ -51,7 +47,6 @@ class Book {
         this.lastAccessed = lastAccessed
         this.language = language
         this.isDownloaded = isDownloaded
-        this.description = description
     }
 }
 

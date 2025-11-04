@@ -10,7 +10,7 @@ import com.example.mobile_dev_project.data.model.Chapter
 import com.example.mobile_dev_project.data.model.Metadata
 import com.example.mobile_dev_project.data.util.Converters
 
-@Database(entities = [(Book::class), (Chapter::class), (Metadata::class)], version = 3)
+@Database(entities = [(Book::class), (Chapter::class), (Metadata::class)], version = 4)
 @TypeConverters(Converters::class)
 abstract class BookRoomDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao

@@ -21,7 +21,6 @@ data class ParsedBook(
     val dateAdded: String,
     val lastAccessed: String?,
     val language: String,
-    val description: String,
     val metadataList: List<ParsedMetadata>
 )
 
@@ -99,8 +98,6 @@ object BookParser {
         val sourceUrl = metaTags["dcterms.source"] ?: "Unknown Source"
         val coverImage = metaTags["og:image"] ?: ""
         val language = metaTags["dc.language"] ?: "Unknown Language"
-        // TODO: Figure out a better way to create the description
-        val description = doc.selectFirst("p")?.text()?.take(500) ?: ""
 
         // Additional metadata keys for Metadata table
         val extraKeys = listOf(
@@ -137,7 +134,6 @@ object BookParser {
         Log.d(TAG, "Source URL: $sourceUrl")
         Log.d(TAG, "Cover: $coverImage")
         Log.d(TAG, "Language: $language")
-        Log.d(TAG, "Description: ${description.take(100)}...")
         Log.d(TAG, "Metadata (${metadataList.size})")
         metadataList.forEach { Log.d(TAG, "${it.key}: ${it.value}") }
 
@@ -150,7 +146,6 @@ object BookParser {
             dateAdded = dateAdded,
             lastAccessed = null,
             language = language,
-            description = description,
             metadataList = metadataList
         )
     }
