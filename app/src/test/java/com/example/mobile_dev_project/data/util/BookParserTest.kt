@@ -111,6 +111,19 @@ class BookParserTest {
     }
 
     @Test
+    fun extractBookAndMetadata_usesDefaultsWhenTagsMissing() {
+        val html = "<html><head></head></html>"
+        val doc = Jsoup.parse(html)
+        val parsed = BookParser.extractBookAndMetadata(doc, "/no_meta.html")
+
+        assertEquals("Unknown Title", parsed.title)
+        assertEquals("Unknown Author", parsed.author)
+        assertEquals("Unknown Source", parsed.sourceUrl)
+        assertEquals("", parsed.coverImagePath)
+        assertEquals("Unknown Language", parsed.language)
+        assertTrue(parsed.metadataList.isEmpty())
+    }
+
     @Test
     fun cleanHtml_removesPageNumbersAndEmptyParagraphs() {
         val html = """
