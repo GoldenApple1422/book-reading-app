@@ -21,7 +21,6 @@ data class ParsedBook(
     val dateAdded: String,
     val lastAccessed: String?,
     val language: String,
-    val description: String,
     val metadataList: List<ParsedMetadata>
 )
 
@@ -99,8 +98,6 @@ object BookParser {
         val sourceUrl = metaTags["dcterms.source"] ?: "Unknown Source"
         val coverImage = metaTags["og:image"] ?: ""
         val language = metaTags["dc.language"] ?: "Unknown Language"
-        // TODO: Figure out a better way to create the description
-        val description = doc.selectFirst("p")?.text()?.take(500) ?: ""
 
         // Additional metadata keys for Metadata table
         val extraKeys = listOf(
@@ -137,7 +134,6 @@ object BookParser {
         Log.d(TAG, "Source URL: $sourceUrl")
         Log.d(TAG, "Cover: $coverImage")
         Log.d(TAG, "Language: $language")
-        Log.d(TAG, "Description: ${description.take(100)}...")
         Log.d(TAG, "Metadata (${metadataList.size})")
         metadataList.forEach { Log.d(TAG, "${it.key}: ${it.value}") }
 
@@ -150,77 +146,20 @@ object BookParser {
             dateAdded = dateAdded,
             lastAccessed = null,
             language = language,
-            description = description,
             metadataList = metadataList
         )
     }
 
     /**
-     * Trims front/back matter by inserting comment markers around the real
-     * book content, then slicing the serialized HTML between them.
+     * Removes extra tags not necessary for parsing from the document.
      *
-     * Pattern handled:
-     *   </div><div id="pg-start-separator"><span>...</span></div></section><div></div>
-     *     [BOOK CONTENT ...]
-     *   <div id="pg-end-separator"><span>...</span></div>
      * @param doc A parsed Jsoup [Document] representing the downloaded HTML book.
      * @return Jsoup [Document] containing trimmed and cleaned Book content.
      */
     fun cleanHtml(doc: Document): Document {
-        Log.d(TAG, "Clean Front/Back Matter:")
-
-        // Find the start/end separators
-        val startMarker = doc.selectFirst("#pg-start-separator")
-        val endMarker = doc.selectFirst("#pg-end-separator")
-
-        // Ensure the start/end separators exist, otherwise return whole document
-        if (startMarker == null || endMarker == null) {
-            Log.w(TAG, "Start or end markers not found — returning original document.")
-            return doc
-        }
-
-        /*
-         * Insert comment markers into DOM to anchor start/end of content
-         *
-         * I had an issue trying to use the #pg-start-separator and #pg-end-separator
-         * elements to extract the content because doc.outerHtml() serialized them,
-         * so I could not actually use them to determine what to trim properly.
-         */
-        val START = "<!-- BOOK_START -->"
-        val END = "<!-- BOOK_END -->"
-        startMarker.after(START)
-        endMarker.before(END)
-
-        // Serialize the document and slice between the inserted comment markers
-        val serialized = doc.outerHtml()
-
-        // Get comment marker indices.
-        val startIdx = serialized.indexOf(START)
-        val endIdx = serialized.indexOf(END)
-
-        // Validate the comment marker insertion worked, if not return entire document
-        if (startIdx == -1 || endIdx == -1 || endIdx <= startIdx) {
-            Log.w(TAG, "Marker comments not found or invalid order, returning original document.")
-            return doc
-        }
-
-        // Slice the book content from the comments and reparse
-        val contentHtml = serialized.substring(startIdx + START.length, endIdx)
-        val cleanedDoc = Jsoup.parse(contentHtml)
-
-        // Clean boilerplate/cosmetic HTML/empty paragraphs
-        cleanedDoc.select(
-            "#pg-header, #pg-footer, .transnote, .pagenum"
-        ).remove()
-        cleanedDoc.select("p").forEach { if (it.text().isBlank()) it.remove() }
-
-        Log.d(TAG, "Cleaned HTML stats:")
-        Log.d(TAG, "  Remaining <div>: ${cleanedDoc.select("div").size}")
-        Log.d(TAG, "  Remaining <h2>:  ${cleanedDoc.select("h2").size}")
-        Log.d(TAG, "  Remaining <p>:   ${cleanedDoc.select("p").size}")
-        Log.d(TAG, "  Remaining <img>: ${cleanedDoc.select("img").size}")
-
-        return cleanedDoc
+        doc.select(".pagenum").remove()
+        doc.select("p").forEach { if (it.text().isBlank()) it.remove() }
+        return doc
     }
 
     enum class ChapterFormat {
@@ -229,6 +168,69 @@ object BookParser {
         CHAPTER_DIV,  // <div class="chapter"><h2></h2></div>
         HR_DIV_H3  // <hr class="chap"> + <h3></h3>
     }
+
+    /**
+     * Extracts all of the front matter from the document.
+     * Gets everything from pg-header to and including the h1 div..
+     *
+     * @param doc The [Document] to extract the front matter form.
+     * @return A [String] containing the extracted front matter HTML.
+     */
+    private fun extractFrontMatterHtml(doc: Document): String? {
+        val buffer = StringBuilder()
+
+        val pgHeader = doc.getElementById("pg-header")
+        if (pgHeader != null) {
+            val startMarker = doc.getElementById("pg-start-separator")
+            var current = pgHeader.firstElementChild()
+
+            while (current != null && current != startMarker) {
+                buffer.append(current.outerHtml()).append('\n')
+                current = current.nextElementSibling()
+            }
+        }
+
+        val firstTitleDiv = doc.selectFirst("div.header:has(h1)")
+
+        if (pgHeader != null && firstTitleDiv != null) {
+            var current = pgHeader.nextElementSibling()
+
+            while (current != null) {
+                buffer.append(current.outerHtml()).append('\n')
+                if (current == firstTitleDiv) {
+                    break
+                }
+                current = current.nextElementSibling()
+            }
+        }
+
+        val result = buffer.toString().trim()
+        Log.d(TAG, "Front matter length: ${result.length}")
+        return result.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * Extracts all of the back matter from the document.
+     * Gets everything from pg-end-separator to the end.
+     *
+     * @param doc The [Document] to extract the back matter form.
+     * @return A [String] containing the extracted back matter HTML.
+     */
+    private fun extractBackMatterHtml(doc: Document): String? {
+        val endMarker = doc.getElementById("pg-end-separator") ?: return null
+        val buffer = StringBuilder()
+
+        var current = endMarker.nextElementSibling()
+        while (current != null) {
+            buffer.append(current.outerHtml()).append('\n')
+            current = current.nextElementSibling()
+        }
+
+        val result = buffer.toString().trim()
+        Log.d(TAG, "Back matter length: ${result.length}")
+        return result.takeIf { it.isNotEmpty() }
+    }
+
 
     /**
      * Detects the [ChapterFormat] of the cleaned HTML document.
@@ -241,7 +243,6 @@ object BookParser {
         val headerDivH2 = doc.select("div.header > h2")
         val hrHeading = doc.select("hr.chap ~ h1, hr.chap ~ h2, hr.chap ~ h3")
         val headerLink = doc.select("h1:has(> a[id]), h2:has(> a[id]), h3:has(> a[id])")
-
 
         Log.d(TAG, "Chapter divider count:")
         Log.d(TAG, "  div.chapter (with heading) : ${chapterDivs.size}")
@@ -266,13 +267,53 @@ object BookParser {
      * @return A [List] or [ParsedChapter]s extracted from the Jsoup [Document].
      */
     fun extractChapters(doc: Document, format: ChapterFormat?): List<ParsedChapter> {
-        return when (format) {
+        val chapters = when (format) {
             ChapterFormat.HEADER_DIV -> extractChaptersHeaderDiv(doc)
             ChapterFormat.CHAPTER_DIV -> extractChaptersChapterDiv(doc)
             ChapterFormat.HEADER_LINK -> extractChaptersHeaderLink(doc)
             ChapterFormat.HR_DIV_H3 -> extractChaptersHrDivH3(doc)
             else -> emptyList()
+        }.toMutableList()
+
+        val frontHtml = extractFrontMatterHtml(doc)
+        val backHtml = extractBackMatterHtml(doc)
+
+        // Prepend front matter
+        frontHtml?.let {
+            chapters.add(
+                0,
+                ParsedChapter(
+                    chapterNumber = 0,
+                    title = "Front Matter",
+                    contentPreview = Jsoup.parse(it).text().take(150),
+                    wordCount = wordCountFromHtml(it),
+                    html = it,
+                    htmlPath = null
+                )
+            )
         }
+
+        // Append back matter
+        backHtml?.let {
+            chapters.add(
+                ParsedChapter(
+                    chapterNumber = chapters.size,
+                    title = "Back Matter",
+                    contentPreview = Jsoup.parse(it).text().take(150),
+                    wordCount = wordCountFromHtml(it),
+                    html = it,
+                    htmlPath = null
+                )
+            )
+        }
+
+        // Normalize numbering
+        chapters.forEachIndexed { index, chapter ->
+            chapters[index] = chapter.copy(chapterNumber = index)
+        }
+
+        Log.d(TAG, "Total chapters: ${chapters.size}")
+        return chapters
     }
 
     /**
@@ -379,10 +420,10 @@ object BookParser {
      * it's fancy letra/dropcap style chapter starts. So this handles that!
      *
      * @param p The Jsoup [Element] representing the paragraph.
-     * @param limit The maximum number of preview characters to return (default: 50).
+     * @param limit The maximum number of preview characters to return (default: 150).
      * @return A string snippet for preview, or "(No preview)" if no textual content is found.
      */
-    private fun previewFromParagraph(p: Element, limit: Int = 50): String {
+    private fun previewFromParagraph(p: Element, limit: Int = 150): String {
         // Clone to prevent mutating the actual element
         val clone = p.clone()
 
