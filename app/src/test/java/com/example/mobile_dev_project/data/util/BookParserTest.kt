@@ -300,4 +300,22 @@ class BookParserTest {
         assertTrue(chapters[0].contentPreview.contains("First"))
     }
 
+    @Test
+    fun extractChapters_callsHeaderLinkExtractor() {
+        val html = """
+            <html><body>
+                <h2><a id="c1"></a>Chapter 1</h2>
+                <p>First paragraph</p>
+                <h2><a id="c2"></a>Chapter 2</h2>
+                <p>Second paragraph</p>
+            </body></html>
+        """
+
+        val doc = Jsoup.parse(html)
+        val format = BookParser.ChapterFormat.HEADER_LINK
+        val chapters = BookParser.extractChapters(doc, format)
+
+        assertEquals(2, chapters.size)
+        assertEquals("Chapter 1", chapters[0].title)
+    }
 }
