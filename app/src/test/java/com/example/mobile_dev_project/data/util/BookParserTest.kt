@@ -117,4 +117,20 @@ class BookParserTest {
 
         assertEquals(BookParser.ChapterFormat.HR_DIV_H3, format)
     }
+
+    @Test
+    fun detectChapterFormat_identifiesHeaderLinkCorrectly() {
+        val html = """
+            <html><body>
+                <h2><a id="ch1"></a>Chapter I</h2>
+                <p>Text</p>
+                <h2><a id="ch2"></a>Chapter II</h2>
+            </body></html>
+        """
+
+        val doc = parse(html)
+        val format = BookParser.detectChapterFormat(doc)
+
+        assertEquals(BookParser.ChapterFormat.HEADER_LINK, format)
+    }
 }
