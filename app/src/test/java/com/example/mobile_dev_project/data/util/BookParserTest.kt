@@ -47,4 +47,21 @@ class BookParserTest {
         assertEquals("Rights", parsed.metadataList.first().key)
         assertEquals("Public Domain", parsed.metadataList.first().value)
     }
+
+    @Test
+    fun cleanHtml_removesPageNumbersAndEmptyParagraphs() {
+        val html = """
+            <html><body>
+                <span class="pagenum">12</span>
+                <p></p>
+                <p>Keep me</p>
+            </body></html>
+        """
+
+        val doc = parse(html)
+        val cleaned = BookParser.cleanHtml(doc)
+
+        assertNull(cleaned.selectFirst(".pagenum"))
+        assertEquals(1, cleaned.select("p").size)
+    }
 }
