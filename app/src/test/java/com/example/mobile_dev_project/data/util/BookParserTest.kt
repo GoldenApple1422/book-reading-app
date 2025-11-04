@@ -258,4 +258,28 @@ class BookParserTest {
         assertTrue(frontMatter.html.contains("Chapter 1"))
     }
 
+    @Test
+    fun extractChapters_handlesHeaderDivFormat_withFrontAndBackMatter() {
+        val html = """
+            <html><body>
+                <div id="pg-header"><p>Intro header</p></div>
+                <div class="header"><h2>Chapter 1</h2></div>
+                <p>Text for C1</p>
+                <div class="header"><h2>Chapter 2</h2></div>
+                <p>Text for C2</p>
+                <div id="pg-end-separator"></div>
+                <p>End content</p>
+            </body></html>
+        """
+
+        val doc = Jsoup.parse(html)
+        val format = BookParser.ChapterFormat.HEADER_DIV
+        val chapters = BookParser.extractChapters(doc, format)
+
+        assertEquals(4, chapters.size)
+        assertEquals("Front Matter", chapters.first().title)
+        assertEquals("Back Matter", chapters.last().title)
+        assertEquals(listOf(0, 1, 2, 3), chapters.map { it.chapterNumber })
+    }
+
 }
