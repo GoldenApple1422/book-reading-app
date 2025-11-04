@@ -171,21 +171,37 @@ object BookParser {
 
     /**
      * Extracts all of the front matter from the document.
-     * Gets everything from pg-header to pg-start-separator.
+     * Gets everything from pg-header to and including the h1 div..
      *
      * @param doc The [Document] to extract the front matter form.
      * @return A [String] containing the extracted front matter HTML.
      */
     private fun extractFrontMatterHtml(doc: Document): String? {
-        val pgHeader = doc.getElementById("pg-header") ?: return null
-        val startMarker = doc.getElementById("pg-start-separator") ?: return null
-
         val buffer = StringBuilder()
-        var current = pgHeader.firstElementChild()
 
-        while (current != null && current != startMarker) {
-            buffer.append(current.outerHtml()).append('\n')
-            current = current.nextElementSibling()
+        val pgHeader = doc.getElementById("pg-header")
+        if (pgHeader != null) {
+            val startMarker = doc.getElementById("pg-start-separator")
+            var current = pgHeader.firstElementChild()
+
+            while (current != null && current != startMarker) {
+                buffer.append(current.outerHtml()).append('\n')
+                current = current.nextElementSibling()
+            }
+        }
+
+        val firstTitleDiv = doc.selectFirst("div.header:has(h1)")
+
+        if (pgHeader != null && firstTitleDiv != null) {
+            var current = pgHeader.nextElementSibling()
+
+            while (current != null) {
+                buffer.append(current.outerHtml()).append('\n')
+                if (current == firstTitleDiv) {
+                    break
+                }
+                current = current.nextElementSibling()
+            }
         }
 
         val result = buffer.toString().trim()
