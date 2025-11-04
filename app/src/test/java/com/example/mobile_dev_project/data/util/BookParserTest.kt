@@ -66,13 +66,32 @@ class BookParserTest {
     }
 
     @Test
+    fun detectChapterFormat_identifiesChapterDivCorrectly() {
+        val html = """
+            <html><body>
+                <div class="chapter">
+                <h2><a id="letter1"></a>Letter 1</h2>
+                </div>
+                <div class="chapter">
+                <h2><a id="chapter1"></a>Chapter 1</h2>
+                </div>
+            </body></html>
+        """
+
+        val doc = parse(html)
+        val format = BookParser.detectChapterFormat(doc)
+
+        assertEquals(BookParser.ChapterFormat.CHAPTER_DIV, format)
+    }
+
+    @Test
     fun detectChapterFormat_identifiesHeaderDivCorrectly() {
         val html = """
-        <html><body>
-            <div class="header"><h2>Chapter I<br>THE AEROPLANE</h2></div>
-            <p>Text</p>
-            <div class="header"><h2>Chapter II<br>AEROPLANE DEVELOPMENT</h2></div>
-        </body></html>
+            <html><body>
+                <div class="header"><h2>Chapter I<br>THE AEROPLANE</h2></div>
+                <p>Text</p>
+                <div class="header"><h2>Chapter II<br>AEROPLANE DEVELOPMENT</h2></div>
+            </body></html>
         """
 
         val doc = parse(html)
