@@ -82,7 +82,7 @@ fun TableOfContentsScreen(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("ToCColumn")
         ) {
-            ToCHeader(book!!.title, book!!.description, book!!.author, book!!.language)
+            ToCHeader(book!!.title, book!!.author, book!!.language)
             Spacer(
                 Modifier
                     .height(dimensionResource(R.dimen.spacing_medium))
@@ -103,7 +103,7 @@ fun TableOfContentsScreen(
  * @param bookTitle The title of the book currently displayed.
  */
 @Composable
-private fun ToCHeader(bookTitle: String, bookDescription: String, bookAuthor: String, bookLanguage: String) {
+private fun ToCHeader(bookTitle: String, bookAuthor: String, bookLanguage: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -120,7 +120,7 @@ private fun ToCHeader(bookTitle: String, bookDescription: String, bookAuthor: St
                 )
                 .testTag("ToCBookTitle")
         )
-        ToCDescription(bookDescription, bookAuthor, bookLanguage)
+        ToCDescription(bookAuthor, bookLanguage)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xsmall)),
@@ -146,7 +146,7 @@ private fun ToCHeader(bookTitle: String, bookDescription: String, bookAuthor: St
     }
 }
 @Composable
-private fun ToCDescription(description: String, author: String, language: String){
+private fun ToCDescription(author: String, language: String){
     Column(
         modifier = Modifier
             .padding(
@@ -162,21 +162,12 @@ private fun ToCDescription(description: String, author: String, language: String
             modifier = Modifier.testTag("ToCAuthorText")
         )
         Text(
-            text = description,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.testTag("ToCDescriptionText")
-        )
-        Text(
             text = language,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.testTag("ToCLanguageText")
         )
-
-
     }
-
 }
 
 /**

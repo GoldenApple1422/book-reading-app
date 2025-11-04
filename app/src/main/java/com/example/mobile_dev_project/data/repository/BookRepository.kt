@@ -106,7 +106,6 @@ class BookRepository @Inject constructor(
                     lastAccessed = null,
                     language = parsed.language,
                     isDownloaded = true,
-                    description = parsed.description
                 )
             )
             if (rowId <= 0L) {
