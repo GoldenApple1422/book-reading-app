@@ -282,4 +282,22 @@ class BookParserTest {
         assertEquals(listOf(0, 1, 2, 3), chapters.map { it.chapterNumber })
     }
 
+    @Test
+    fun extractChapters_callsChapterDivExtractor() {
+        val html = """
+            <html><body>
+                <div class="chapter"><h2>Chapter A</h2><p>First paragraph</p></div>
+                <div class="chapter"><h2>Chapter B</h2><p>Next paragraph</p></div>
+            </body></html>
+        """
+
+        val doc = Jsoup.parse(html)
+        val format = BookParser.ChapterFormat.CHAPTER_DIV
+        val chapters = BookParser.extractChapters(doc, format)
+
+        assertEquals(2, chapters.size)
+        assertEquals("Chapter A", chapters[0].title)
+        assertTrue(chapters[0].contentPreview.contains("First"))
+    }
+
 }
