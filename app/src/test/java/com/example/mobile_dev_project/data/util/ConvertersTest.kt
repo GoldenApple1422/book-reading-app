@@ -34,4 +34,16 @@ class ConvertersTest {
         assertNotNull(result)
         assertEquals(LocalDateTime.of(2025, 5, 3, 14, 30, 45), result)
     }
+
+    @Test
+    fun testToString_nullInput_returnsNull() {
+        val result = converters.toString(null)
+        assertNull(result)
+    }
+
+    @Test
+    fun testFromString_nullInput_returnsNull() {
+        val result = converters.fromString(null)
+        assertNull(result)
+    }
 }
