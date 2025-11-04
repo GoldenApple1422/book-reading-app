@@ -1,10 +1,14 @@
 package com.example.mobile_dev_project.data.util
 
 import org.jsoup.Jsoup
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
-import org.junit.Test
 
 class BookParserTest {
     private fun parse(html: String) = Jsoup.parse(html)
@@ -96,7 +100,10 @@ class BookParserTest {
         assertEquals("The Boy's Book of New Inventions", parsed.title)
         assertEquals("Maule, Harry E. (Harry Edward), 1886-", parsed.author)
         assertEquals("https://www.gutenberg.org/files/46232/46232-h/46232-h.htm", parsed.sourceUrl)
-        assertEquals("https://www.gutenberg.org/cache/epub/46232/pg46232.cover.medium.jpg", parsed.coverImagePath)
+        assertEquals(
+            "https://www.gutenberg.org/cache/epub/46232/pg46232.cover.medium.jpg",
+            parsed.coverImagePath
+        )
         assertEquals("en", parsed.language)
 
         val metadataMap = parsed.metadataList.associate { it.key to it.value }
@@ -374,4 +381,11 @@ class BookParserTest {
         assertEquals("This is text", result)
     }
 
+    @Test
+    fun previewFromParagraph_addsSpanLetterPrefix() {
+        val p = Jsoup.parse("<p><span class='letra'>I</span>t began here.</p>").selectFirst("p")!!
+        val result = BookParser.previewFromParagraph(p)
+
+        assertEquals("It began here.", result)
+    }
 }
