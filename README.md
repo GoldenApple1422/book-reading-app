@@ -45,7 +45,11 @@ With support for **light and dark themes**, **adaptive navigation layouts**, and
 
 Readroid uses a **Room database** to persist books, chapters, and metadata for offline reading.
 
+### ERD Diagram
+
 <img src="screenImages/ReadroidERD.png" alt="ERD for Readroid App" width="550"/>
+
+---
 
 **Why this design?**
 Each entity has a *clear responsibility* and *relationship* to the others.
@@ -53,7 +57,7 @@ Each entity has a *clear responsibility* and *relationship* to the others.
 - A **Book** has many **Chapters** and **Metadata** entries.
 - Storing chapter HTML paths instead of full text keeps the database lightweight.
 - This structure allows efficient updates and queries as the library grows.
-- **Book:** stores general information such as title, author, file paths, and download status.
+- **Book:** Stores general information such as title, author, file paths, and download status.
 - **Chapter:** Linked to a book, contains chapter-specific details including preview text, HTML path, and last read position.
 - **Metadata:** Stores key/value pairs like “Subject” or “Rights” for flexibility.
 
