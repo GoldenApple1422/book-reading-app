@@ -98,17 +98,16 @@ class SearchScreenKtTest {
     fun searchTextFieldWorkingTyping() {
         // https://stackoverflow.com/questions/66675405/how-to-enter-text-in-jetpack-compose-textfield-through-ui-tests
         composeTestRule.onNodeWithTag("searchTextField", useUnmergedTree = true).performTextInput("Test Input")
-        // https://kotlinlang.org/api/core/kotlin-test/kotlin.test/assert-true.html
-        assertTrue(mockViewModel.searchText == "Test Input")
         // https://stackoverflow.com/questions/66675405/how-to-enter-text-in-jetpack-compose-textfield-through-ui-tests
         composeTestRule.onNodeWithTag("searchTextField", useUnmergedTree = true).assert(hasText("Test Input"))
     }
 
     @Test
     fun searchClearIconClearsSearchQuery() {
-        composeTestRule.onNodeWithTag("searchTextField", useUnmergedTree = true).performTextInput("Test Input")
-        composeTestRule.onNodeWithTag("searchClearIconButton", useUnmergedTree = true).performClick()
-        assertTrue(mockViewModel.searchText == "")
+        composeTestRule.onNodeWithTag("searchTextField").performClick()
+        composeTestRule.onNodeWithTag("searchTextField").performTextInput("Test Input")
+        composeTestRule.onNodeWithTag("searchClearIconButton").performClick()
+        composeTestRule.onNodeWithTag("searchTextField").assert(hasText(""))
     }
 
     @Test

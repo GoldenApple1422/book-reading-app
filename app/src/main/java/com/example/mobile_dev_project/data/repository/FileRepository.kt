@@ -124,7 +124,7 @@ open class FileRepository @Inject constructor(
      * Creates the directory if it doesn't exist yet.
      * @return The 'books' root directory.
      */
-    fun getBooksRoot(): File {
+    open fun getBooksRoot(): File {
         val root = File(context.getExternalFilesDir(null), "books")
         if (!root.exists()) root.mkdirs()
         return root
@@ -135,7 +135,7 @@ open class FileRepository @Inject constructor(
      * @return The created work directory.
      * @throws IOException if unable to create work directory.
      */
-    fun createWorkDir(): File {
+    open fun createWorkDir(): File {
         val work = File(getBooksRoot(), "work-${UUID.randomUUID()}")
         if (!work.mkdirs()) {
             throw IOException("Failed to create work dir: ${work.absolutePath}")
@@ -151,7 +151,7 @@ open class FileRepository @Inject constructor(
      * @return The finalized directory.
      * @throws IOException if work directory doesn't exist or renaming fails.
      */
-    fun finalizeWorkDir(work: File, name: String): File {
+    open fun finalizeWorkDir(work: File, name: String): File {
         require(work.exists() && work.isDirectory) { "Work directory does not exist: ${work.absolutePath}" }
 
         // Create finalized directory, delete if already exists
@@ -176,7 +176,7 @@ open class FileRepository @Inject constructor(
      * @return ]The destination file.
      * @throws IOException if source directory/file does not exist.
      */
-    fun copyInto(src: File, destDir: File): File {
+    open fun copyInto(src: File, destDir: File): File {
         require(src.exists() && src.isFile) { "Source does not exist: ${src.absolutePath}" }
         if (!destDir.exists()) destDir.mkdirs()
         val dest = File(destDir, src.name)
@@ -224,7 +224,7 @@ open class FileRepository @Inject constructor(
      * Utility to clean up any lingering work-* directories.
      * @return The count of removed directories.
      */
-    fun cleanupWorkDirs(): Int {
+    open fun cleanupWorkDirs(): Int {
         val root = getBooksRoot()
         val workDirs =
             root.listFiles { f -> f.isDirectory && f.name.startsWith("work-") } ?: emptyArray()

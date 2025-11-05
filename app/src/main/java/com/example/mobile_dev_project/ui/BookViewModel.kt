@@ -116,7 +116,7 @@ open class BookViewModel @Inject constructor(
      * Update displayed books last accessed
      * @param bookId A [Int] of the book id you want to display
      **/
-    fun setDisplayedBook(bookId: Int) {
+    open fun setDisplayedBook(bookId: Int) {
         currentChapterIndex = 0
         searchText = ""
         downloadText = ""

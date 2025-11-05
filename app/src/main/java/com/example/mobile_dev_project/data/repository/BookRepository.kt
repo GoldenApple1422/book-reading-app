@@ -20,7 +20,7 @@ open class BookRepository @Inject constructor(
     private val chapterDao: ChapterDao,
     private val metadataDao: MetadataDao
 ) {
-    val allBooks: Flow<List<Book>> = bookDao.getAllBook()
+    open val allBooks: Flow<List<Book>> = bookDao.getAllBook()
 
 
     fun findBookByTitle(title: String): Flow<List<Book>> {
@@ -31,7 +31,7 @@ open class BookRepository @Inject constructor(
         return bookDao.findBookByUrl(sourceUrl)
     }
 
-    fun findBookById(bookId: Int): Flow<Book?> {
+    open fun findBookById(bookId: Int): Flow<Book?> {
         return bookDao.findBookById(bookId)
     }
 
@@ -47,11 +47,11 @@ open class BookRepository @Inject constructor(
         bookDao.deleteBook(title)
     }
 
-    suspend fun getChaptersSize(bookId: Int): Int {
+    open suspend fun getChaptersSize(bookId: Int): Int {
         return chapterDao.getChaptersSize(bookId)
     }
 
-    fun findChapters(bookId: Int): Flow<List<Chapter>> {
+    open fun findChapters(bookId: Int): Flow<List<Chapter>> {
         return chapterDao.findChapters(bookId)
     }
 
@@ -67,7 +67,7 @@ open class BookRepository @Inject constructor(
         chapterDao.updateChapter(chapter)
     }
 
-    suspend fun findMetadata(bookId: Int): List<Metadata> {
+    open suspend fun findMetadata(bookId: Int): List<Metadata> {
         return metadataDao.findMetadata(bookId)
     }
 
