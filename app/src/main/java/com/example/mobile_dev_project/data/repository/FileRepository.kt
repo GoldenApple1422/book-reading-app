@@ -27,7 +27,8 @@ private const val TAG = "FileRepo"
  */
 open class FileRepository @Inject constructor(
     // https://developer.android.com/training/dependency-injection/hilt-android#predefined-qualifiers
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val client: OkHttpClient
 ) {
 
     /**
@@ -71,9 +72,8 @@ open class FileRepository @Inject constructor(
      * @param file The file to download.
      * @return True if the file was downloaded successfully, false otherwise.
      */
-    suspend fun downloadFile(url: String, file: File): Boolean {
+    open suspend fun downloadFile(url: String, file: File): Boolean {
         return try {
-            val client = OkHttpClient()
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
             Log.d(TAG, "response " + response.code)
