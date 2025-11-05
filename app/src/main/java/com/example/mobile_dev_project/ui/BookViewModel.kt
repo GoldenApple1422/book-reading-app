@@ -38,7 +38,7 @@ private const val TAG = "BookViewModel"
  * @param fileRepository A [FileRepository] that handles file operations
  */
 @HiltViewModel
-class BookViewModel @Inject constructor(
+open class BookViewModel @Inject constructor(
     private val repository: BookRepository,
     private val fileRepository: FileRepository
 ) : ViewModel() {
@@ -59,7 +59,7 @@ class BookViewModel @Inject constructor(
 
 
     var books = mutableStateListOf<Book>()
-    var searchText by mutableStateOf<String>("")
+    open var searchText by mutableStateOf<String>("")
     var downloadText by mutableStateOf("")
     var currentChapterIndex by mutableIntStateOf(0)
 
@@ -116,7 +116,7 @@ class BookViewModel @Inject constructor(
      * Update displayed books last accessed
      * @param bookId A [Int] of the book id you want to display
      **/
-    fun setDisplayedBook(bookId: Int) {
+    open fun setDisplayedBook(bookId: Int) {
         currentChapterIndex = 0
         searchText = ""
         downloadText = ""
@@ -139,7 +139,7 @@ class BookViewModel @Inject constructor(
      * Returns the current books title
      * @return [String] of the displayed book
      */
-    fun getDisplayedBookTitle(): String? {
+    open fun getDisplayedBookTitle(): String? {
         return _displayedBook.value?.title
     }
 
@@ -148,7 +148,7 @@ class BookViewModel @Inject constructor(
      * Uses currentChapterIndex [Int]
      * @return [String] of the current chapter
      */
-    fun getCurrentChapter(): String {
+    open fun getCurrentChapter(): String {
         return _allChapters.value[currentChapterIndex].htmlPath
     }
 
@@ -188,7 +188,7 @@ class BookViewModel @Inject constructor(
      * Returns the number of chapters in the displayed book
      * @return [Int] of the number of chapters
      */
-    fun getNumChapters(): Int {
+    open fun getNumChapters(): Int {
         return _allChapters.value.size
     }
 
