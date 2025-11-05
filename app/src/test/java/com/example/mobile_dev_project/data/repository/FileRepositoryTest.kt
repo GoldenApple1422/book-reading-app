@@ -5,6 +5,8 @@ import android.os.Environment
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -101,6 +103,55 @@ class FileRepositoryTest {
         assertTrue(File(finalDir, "dummy.txt").exists())
     }
 
+    @Test
+    fun copyInto_copiesFileCorrectly() {
+        val src = File(tempDir, "src.txt").apply { writeText("abc") }
+        val destDir = File(tempDir, "destDir")
+
+        val dest = repo.copyInto(src, destDir)
+        assertTrue(dest.exists())
+        assertEquals("abc", dest.readText())
+    }
+
     @Test(expected = IllegalArgumentException::class)
+    fun copyInto_throwsIfSrcMissing() {
+        val missing = File(tempDir, "missing.txt")
+        repo.copyInto(missing, File(tempDir, "dest"))
+    }
+
+    @Test
+    fun writeTextToFile_createsParentsAndWrites() {
+        val nestedFile = File(tempDir, "nested/path/file.txt")
+        repo.writeTextToFile(nestedFile, "content")
+        assertEquals("content", nestedFile.readText())
+    }
+
+    @Test
+    fun createSafeFileName_sanitizesProperly() {
+        assertEquals("hello-world", repo.createSafeFileName("Hello World!!"))
+        assertEquals("untitled", repo.createSafeFileName("   "))
+    }
+
+    @Test
+    fun createShortId_hasTimestampFormat() {
+        val id = repo.createShortId()
+        assertTrue(id.matches(Regex("\\d{8}-\\d{6}")))
+    }
+
+    @Test
+    fun cleanupWorkDirs_removesWorkDirectories() {
+        val root = repo.getBooksRoot()
+        File(root, "work-1").mkdirs()
+        File(root, "work-2").mkdirs()
+        val removed = repo.cleanupWorkDirs()
+        assertEquals(2, removed)
+    }
+
+    @Test
+    fun downloadFile_invalidUrl_returnsFalse() = runTest {
+        val file = File(tempDir, "fake.zip")
+        val result = repo.downloadFile("https://invalid.invalid/", file)
+        // Should fail gracefully and not crash
+        assertFalse(result)
     }
 }
