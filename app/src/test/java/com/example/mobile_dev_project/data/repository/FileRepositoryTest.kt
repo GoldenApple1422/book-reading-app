@@ -173,10 +173,12 @@ class FileRepositoryTest {
         assertEquals("abc", dest.readText())
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun copyInto_throwsIfSrcMissing() {
         val missing = File(tempDir, "missing.txt")
-        repo.copyInto(missing, File(tempDir, "dest"))
+        assertThrows(IllegalArgumentException::class.java) {
+            repo.copyInto(missing, File(tempDir, "dest"))
+        }
     }
 
     @Test
