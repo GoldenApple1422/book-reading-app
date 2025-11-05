@@ -426,7 +426,7 @@ open class BookViewModel @Inject constructor(
             }
         }
     }
-    fun getChapterSize(bookId: Int): StateFlow<Int>{
+    open fun getChapterSize(bookId: Int): StateFlow<Int>{
         val stored = storedSizes[bookId]
         if(stored != null){
             return MutableStateFlow(stored)
@@ -441,7 +441,7 @@ open class BookViewModel @Inject constructor(
             return sizeFlow
         }
     }
-    fun getMetadata(bookId: Int): StateFlow<List<Metadata>> {
+    open fun getMetadata(bookId: Int): StateFlow<List<Metadata>> {
         val stored = storedMeta[bookId]
         if (stored != null) {
             return MutableStateFlow(stored)

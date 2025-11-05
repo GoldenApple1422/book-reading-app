@@ -18,6 +18,8 @@ import org.mockito.kotlin.whenever
 import java.time.LocalDateTime
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class MockBookViewModel : BookViewModel(
     mockBookRepository(),
@@ -37,6 +39,17 @@ class MockBookViewModel : BookViewModel(
 
     override fun getCurrentChapter(): String = "Test Chapter"
     override fun getNumChapters(): Int = 5
+    override fun getChapterSize(bookId: Int): StateFlow<Int> {
+        return MutableStateFlow(3)
+    }
+    // Sample Metadata
+    val sampleMetadata = listOf(
+        Metadata(1, "Subject", "this is a subject"),
+        Metadata(1, "Rights", "this is a right")
+    )
+    override fun getMetadata(bookId: Int): StateFlow<List<Metadata>> {
+        return MutableStateFlow(sampleMetadata)
+    }
 }
 
 fun mockFileRepository(): FileRepository {
@@ -77,16 +90,11 @@ fun mockBookRepository(): BookRepository {
         Chapter(1, 3, "Chapter 3", "/mock/books/mock-book/chapter3.html", "Preview 3", 900, null)
     )
 
-    // Sample Metadata
-    val sampleMetadata = listOf(
-        Metadata(1, "author", "Test Author"),
-        Metadata(1, "genre", "Fiction")
-    )
+
 
     // Stub repository flows and suspending functions
     whenever(repo.allBooks).thenReturn(flowOf(listOf(sampleBook)))
     whenever(repo.findBookById(sampleBook.bookId)).thenReturn(flowOf(sampleBook))
     whenever(repo.findChapters(sampleBook.bookId)).thenReturn(flowOf(sampleChapters))
-
     return repo
 }
