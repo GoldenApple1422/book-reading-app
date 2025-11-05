@@ -58,7 +58,7 @@ class ReadingScreenKtTest {
         // https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitUntil(kotlin.Long,kotlin.Function0)
         vm.downloadBookFromUrl("https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip")
         // Wait for the download to finish for at most 60 seconds
-        composeTestRule.waitUntil(timeoutMillis = 60_000) {
+        composeTestRule.waitUntil(timeoutMillis = 90_000) {
             // Check if the book has been downloaded
             vm.allBooks.value.isNotEmpty()
         }
@@ -85,9 +85,11 @@ class ReadingScreenKtTest {
         composeTestRule.onNodeWithTag("infoRow", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("bookTitle", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("bookChapter", useUnmergedTree = true).assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("tapIndicator", useUnmergedTree = true).assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("homeDivider", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("bookTextPager", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("bookTextSection", useUnmergedTree = true).assertExists().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("bookText", useUnmergedTree = true).assertExists().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("webView", useUnmergedTree = true).assertExists().assertIsDisplayed()
     }
 
     @Test
@@ -126,27 +128,25 @@ class ReadingScreenKtTest {
 
     @Test
     fun bookTitleHasCorrectText() {
-        composeTestRule.onNodeWithTag("bookTitle", useUnmergedTree = true).assertExists().assertTextEquals("Sample Book Title")
+        composeTestRule.onNodeWithTag("bookTitle", useUnmergedTree = true).assertExists().assertTextEquals("Pride and Prejudice")
     }
 
     @Test
     fun bookChapterHasCorrectText() {
-        composeTestRule.onNodeWithTag("bookChapter", useUnmergedTree = true).assertExists().assertTextEquals("Chapter 1")
+        composeTestRule.onNodeWithTag("bookChapter", useUnmergedTree = true).assertExists().assertTextEquals("Front Matter")
     }
 
     @Test
-    fun bookTextHasCorrectText() {
-        val placeholderText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
-        composeTestRule.onNodeWithTag("bookText", useUnmergedTree = true).assertExists().assertTextEquals(placeholderText)
+    fun webViewExists() {
+        composeTestRule.onNodeWithTag("webView", useUnmergedTree = true).assertExists()
     }
 
-//    @Test
-//    fun mainColumnClickFiresToggleImmersive() {
-//        composeTestRule.onNodeWithTag("mainColumn", useUnmergedTree = true).performClick()
-//        // https://kotlinlang.org/api/core/kotlin-test/kotlin.test/assert-true.html
-//        assertTrue(testImmersive)
-//        testImmersive = false
-//    }
+    @Test
+    fun mainColumnClickFiresToggleImmersive() {
+        composeTestRule.onNodeWithTag("tapIndicator", useUnmergedTree = true).assertExists().performClick()
+        // https://kotlinlang.org/api/core/kotlin-test/kotlin.test/assert-true.html
+        assertTrue(composeTestRule.activity.isImmersive)
+    }
 
 //    @Test
 //    fun swipingChangesChapter() {
