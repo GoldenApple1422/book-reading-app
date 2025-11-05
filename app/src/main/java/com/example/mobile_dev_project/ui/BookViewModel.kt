@@ -411,8 +411,8 @@ open class BookViewModel @Inject constructor(
     }
 
 
-    private val storedSizes = mutableMapOf<Int, Int>()
-    private val storedMeta = mutableMapOf<Int, List<Metadata>>()
+    val storedSizes = mutableMapOf<Int, Int>()
+    val storedMeta = mutableMapOf<Int, List<Metadata>>()
 
     /**
      * Setups the books on initialization
