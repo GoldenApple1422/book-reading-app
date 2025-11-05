@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.content.Context
 import androidx.activity.viewModels
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
@@ -22,6 +23,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.assertTrue
+import org.mockito.kotlin.mock
 import java.time.LocalDateTime
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,6 +32,7 @@ import com.example.mobile_dev_project.MockBookViewModel
 import com.example.mobile_dev_project.data.repository.FileRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import okhttp3.OkHttpClient
 import org.junit.After
 
 @HiltAndroidTest
@@ -45,6 +48,7 @@ class ReadingScreenKtTest {
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
+    private lateinit var context: Context
     private lateinit var vm: BookViewModel
     private lateinit var fr: FileRepository
 
@@ -54,7 +58,9 @@ class ReadingScreenKtTest {
         hiltRule.inject()
         // https://developer.android.com/develop/ui/compose/testing
         vm = composeTestRule.activity.viewModels<BookViewModel>().value
-        fr = FileRepository(composeTestRule.activity)
+        context = mock()
+        val mockClient = mock<OkHttpClient>()
+        fr = FileRepository(composeTestRule.activity, mockClient)
         if(vm.allBooks.value.isEmpty()) {
             // https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitUntil(kotlin.Long,kotlin.Function0)
             vm.downloadBookFromUrl("https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip")
