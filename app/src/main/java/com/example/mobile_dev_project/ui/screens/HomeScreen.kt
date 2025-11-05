@@ -344,13 +344,13 @@ private fun CardMetadata(subject: String, rights: String) {
         text = stringResource(R.string.subject) + " " + subject,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.testTag("bookCardChapterNumberText")
+        modifier = Modifier.testTag("bookCardSubjectText")
     )
     Text(
         text = stringResource(R.string.rights) + " " + rights,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.testTag("bookCardChapterNumberText")
+        modifier = Modifier.testTag("bookCardRightsText")
     )
 }
 
