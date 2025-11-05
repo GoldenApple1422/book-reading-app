@@ -148,7 +148,8 @@ private fun DownloadInitialBooks(bookViewModel: BookViewModel) {
     // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
     val context = LocalContext.current
     val workDir = File(context.getExternalFilesDir(null), "books")
-    if(workDir.listFiles()!!.isNotEmpty()) return
+    val expectedSize = 3
+    if(workDir.listFiles()!!.size == expectedSize) return
     val bookUrls = stringArrayResource(R.array.book_urls)
     // https://kotlinlang.org/docs/control-flow.html#arrays
     for(url in bookUrls) {
