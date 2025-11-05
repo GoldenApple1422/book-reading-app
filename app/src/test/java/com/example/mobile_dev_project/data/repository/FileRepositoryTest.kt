@@ -142,6 +142,27 @@ class FileRepositoryTest {
             booksRoot.setWritable(originalPerms)
         }
     }
+
+    @Test
+    fun finalizeWorkDir_deletesExistingDirectory() {
+        val work = repo.createWorkDir()
+        File(work, "dummy.txt").writeText("abc")
+
+        val finalName = "finalBook"
+        val booksRoot = repo.getBooksRoot()
+        val existingFinalDir = File(booksRoot, finalName)
+
+        existingFinalDir.mkdirs()
+        File(existingFinalDir, "old-file.txt").writeText("old content")
+
+        val finalDir = repo.finalizeWorkDir(work, finalName)
+
+        assertTrue(finalDir.exists())
+        assertEquals(finalName, finalDir.name)
+        assertFalse(File(finalDir, "old-file.txt").exists())
+        assertTrue(File(finalDir, "dummy.txt").exists())
+    }
+
     @Test
     fun copyInto_copiesFileCorrectly() {
         val src = File(tempDir, "src.txt").apply { writeText("abc") }
