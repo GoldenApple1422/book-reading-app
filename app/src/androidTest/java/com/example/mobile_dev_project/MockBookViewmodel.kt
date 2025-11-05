@@ -1,25 +1,22 @@
 package com.example.mobile_dev_project
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.data.model.Metadata
 import com.example.mobile_dev_project.data.repository.BookRepository
 import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.BookViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import java.io.File
-import com.example.mobile_dev_project.data.model.Book
-import com.example.mobile_dev_project.data.model.Chapter
-import com.example.mobile_dev_project.data.model.Metadata
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
 import java.time.LocalDateTime
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 class MockBookViewModel : BookViewModel(
     mockBookRepository(),
@@ -34,7 +31,9 @@ class MockBookViewModel : BookViewModel(
     override val allChapters: StateFlow<List<Chapter>> = _testChapters
     override var searchText: String
         get() = testSearchText
-        set(value) { testSearchText = value }
+        set(value) {
+            testSearchText = value
+        }
 
     override fun getDisplayedBookTitle(): String? = testDisplayedBookTitle
     override fun setDisplayedBook(bookId: Int) {
@@ -53,8 +52,24 @@ class MockBookViewModel : BookViewModel(
         _testDisplayedBook.value = sampleBook
         _testChapters.value = listOf(
             Chapter(1, 1, "Chapter 1", "/mock/books/mock-book/chapter1.html", "Preview 1", 1000, 0),
-            Chapter(1, 2, "Chapter 2", "/mock/books/mock-book/chapter2.html", "Preview 2", 1200, null),
-            Chapter(1, 3, "Chapter 3", "/mock/books/mock-book/chapter3.html", "Preview 3", 900, null)
+            Chapter(
+                1,
+                2,
+                "Chapter 2",
+                "/mock/books/mock-book/chapter2.html",
+                "Preview 2",
+                1200,
+                null
+            ),
+            Chapter(
+                1,
+                3,
+                "Chapter 3",
+                "/mock/books/mock-book/chapter3.html",
+                "Preview 3",
+                900,
+                null
+            )
         )
     }
 
@@ -63,13 +78,26 @@ class MockBookViewModel : BookViewModel(
     override fun getChapterSize(bookId: Int): StateFlow<Int> {
         return MutableStateFlow(3)
     }
+
     // Sample Metadata
     val sampleMetadata = listOf(
         Metadata(1, "Subject", "this is a subject"),
         Metadata(1, "Rights", "this is a right")
     )
+
     override fun getMetadata(bookId: Int): StateFlow<List<Metadata>> {
         return MutableStateFlow(sampleMetadata)
+    }
+
+    private val _mockIsDownloading = MutableStateFlow(false)
+    override val isDownloading: MutableStateFlow<Boolean> = _mockIsDownloading
+
+    private val _mockStatusMessageId = MutableStateFlow<Int?>(null)
+    override val statusMessageId: MutableStateFlow<Int?> = _mockStatusMessageId
+
+    override fun downloadBookFromUrl(url: String) {
+        _mockIsDownloading.value = true
+        _mockStatusMessageId.value = R.string.downloading
     }
 }
 
@@ -110,7 +138,6 @@ fun mockBookRepository(): BookRepository {
         Chapter(1, 2, "Chapter 2", "/mock/books/mock-book/chapter2.html", "Preview 2", 1200, null),
         Chapter(1, 3, "Chapter 3", "/mock/books/mock-book/chapter3.html", "Preview 3", 900, null)
     )
-
 
 
     // Stub repository flows and suspending functions
