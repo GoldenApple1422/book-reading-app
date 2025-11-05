@@ -3,13 +3,17 @@ package com.example.mobile_dev_project.data.repository
 import android.content.Context
 import android.os.Environment
 import kotlinx.coroutines.test.runTest
+import okhttp3.Call
+import okhttp3.OkHttpClient
+import okhttp3.Response
+import okhttp3.ResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
@@ -33,8 +37,8 @@ class FileRepositoryTest {
             val arg = invocation.arguments.firstOrNull() as? String
             File(tempDir, arg ?: "")
         }
-
-        repo = FileRepository(context)
+        val mockClient = mock<OkHttpClient>()
+        repo = FileRepository(context, mockClient)
     }
 
     @After
@@ -149,9 +153,36 @@ class FileRepositoryTest {
 
     @Test
     fun downloadFile_invalidUrl_returnsFalse() = runTest {
+        val mockClient = mock<OkHttpClient>()
+        val mockCall = mock<Call>()
+
+        whenever(mockClient.newCall(any())).thenReturn(mockCall)
+        whenever(mockCall.execute()).thenThrow(IOException("Network failure"))
+
         val file = File(tempDir, "fake.zip")
-        val result = repo.downloadFile("https://invalid.invalid/", file)
-        // Should fail gracefully and not crash
+        val repoWithMock = FileRepository(context, mockClient)
+        val result = repoWithMock.downloadFile("https://invalid.invalid/", file)
         assertFalse(result)
+    }
+
+
+    @Test
+    fun downloadFile_success_returnsTrue() = runTest {
+        val mockClient = mock<OkHttpClient>()
+        val mockCall = mock<Call>()
+        val mockResponse = mock<Response>()
+        val mockBody = mock<ResponseBody>()
+
+        whenever(mockClient.newCall(any())).thenReturn(mockCall)
+        whenever(mockCall.execute()).thenReturn(mockResponse)
+        whenever(mockResponse.isSuccessful).thenReturn(true)
+        whenever(mockResponse.body).thenReturn(mockBody)
+        whenever(mockBody.byteStream()).thenReturn("hello".byteInputStream())
+
+        val file = File(tempDir, "mocked.zip")
+        val repoWithMock = FileRepository(context, mockClient)
+        val result = repoWithMock.downloadFile("https://fake.url/file.zip", file)
+        assertTrue(result)
+        assertEquals("hello", file.readText())
     }
 }
