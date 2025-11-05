@@ -99,6 +99,11 @@ class MockBookViewModel : BookViewModel(
         _mockIsDownloading.value = true
         _mockStatusMessageId.value = R.string.downloading
     }
+
+    fun resetDownloadState() {
+        _mockIsDownloading.value = false
+        _mockStatusMessageId.value = null
+    }
 }
 
 fun mockFileRepository(): FileRepository {
