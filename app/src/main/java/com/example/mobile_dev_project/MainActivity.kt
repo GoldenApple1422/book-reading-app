@@ -127,7 +127,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
         Medium -> AdaptiveNavigationType.NAVIGATION_RAIL
         else -> AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER
     }
-    DownloadInitialBooks(bookViewModel)
+    bookViewModel.downloadInitialBooks(stringArrayResource(R.array.book_urls))
     AdaptiveScaffold(
         navController = navController,
         bookViewModel = bookViewModel,
@@ -136,25 +136,6 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
         toggleImmersive = toggleImmersive,
         modifier = modifier
     )
-}
-
-/**
- * Downloads the 3 initial books
- * @param bookViewModel The [BookViewModel] for state functionality
- * Capital function name because without it, android studio would give a warning
- */
-@Composable
-private fun DownloadInitialBooks(bookViewModel: BookViewModel) {
-    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
-    val context = LocalContext.current
-    val workDir = File(context.getExternalFilesDir(null), "books")
-    val expectedSize = 3
-    if(workDir.listFiles()!!.size == expectedSize) return
-    val bookUrls = stringArrayResource(R.array.book_urls)
-    // https://kotlinlang.org/docs/control-flow.html#arrays
-    for(url in bookUrls) {
-        bookViewModel.downloadBookFromUrl(url)
-    }
 }
 
 @Composable
