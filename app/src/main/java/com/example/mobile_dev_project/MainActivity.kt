@@ -4,6 +4,8 @@ package com.example.mobile_dev_project
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Environment
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -67,6 +69,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
@@ -78,6 +81,7 @@ import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.File
 
 
 @AndroidEntryPoint
@@ -123,7 +127,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
         Medium -> AdaptiveNavigationType.NAVIGATION_RAIL
         else -> AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER
     }
-
+    DownloadInitialBooks(bookViewModel)
     AdaptiveScaffold(
         navController = navController,
         bookViewModel = bookViewModel,
@@ -132,6 +136,24 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
         toggleImmersive = toggleImmersive,
         modifier = modifier
     )
+}
+
+/**
+ * Downloads the 3 initial books
+ * @param bookViewModel The [BookViewModel] for state functionality
+ * Capital function name because without it, android studio would give a warning
+ */
+@Composable
+private fun DownloadInitialBooks(bookViewModel: BookViewModel) {
+    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
+    val context = LocalContext.current
+    val workDir = File(context.getExternalFilesDir(null), "books")
+    if(workDir.listFiles()!!.isNotEmpty()) return
+    val bookUrls = stringArrayResource(R.array.book_urls)
+    // https://kotlinlang.org/docs/control-flow.html#arrays
+    for(url in bookUrls) {
+        bookViewModel.downloadBookFromUrl(url)
+    }
 }
 
 @Composable
@@ -458,26 +480,4 @@ private fun NavHostContainer(
             }
         }
     }
-}
-
-/**
- * Sets up the initial books
- * TODO: ADD MORE EVENTUALLY AND USE IN CODE
- */
-@Composable
-private fun getInitialBooks(): List<Book> {
-    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
-    val context = LocalContext.current
-    val bookNames = stringArrayResource(R.array.book_names)
-    stringArrayResource(R.array.chapters).toList()
-    val books = mutableListOf<Book>()
-    // 'context: Context = LocalContext.current' taken from Lecture Week 4 Code Example
-    context.resources.obtainTypedArray(R.array.image_array)
-    // https://kotlinlang.org/docs/control-flow.html#arrays
-    for (i in bookNames.indices) {
-        // https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources
-        // TODO: FIX THIS
-        // books.add(Book(bookNames[i], imageResources.getResourceId(i, -1), chapters, null))
-    }
-    return books
 }
