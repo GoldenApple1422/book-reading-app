@@ -148,14 +148,5 @@ class BookViewModelTest {
         assertEquals(1, viewModel.storedMeta[1]?.get(0)?.bookId )
         verify(bookRepository).findMetadata(1)
     }
-    @Test
-    fun downloadBookStateTest() = runTest {
-
-    }
-
-    @Test
-    fun downloadBookFailsTest() = runTest {
-
-    }
 
 }
