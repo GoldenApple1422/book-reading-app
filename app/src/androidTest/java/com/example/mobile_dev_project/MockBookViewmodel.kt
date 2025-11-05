@@ -28,6 +28,10 @@ class MockBookViewModel : BookViewModel(
     var testSearchText by mutableStateOf("")
     var testDisplayedBookTitle: String? = "Sample Book Title"
 
+    private val _testDisplayedBook = MutableStateFlow<Book?>(null)
+    override var displayedBook: StateFlow<Book?> = _testDisplayedBook
+    private val _testChapters = MutableStateFlow<List<Chapter>>(emptyList())
+    override val allChapters: StateFlow<List<Chapter>> = _testChapters
     override var searchText: String
         get() = testSearchText
         set(value) { testSearchText = value }
@@ -35,6 +39,23 @@ class MockBookViewModel : BookViewModel(
     override fun getDisplayedBookTitle(): String? = testDisplayedBookTitle
     override fun setDisplayedBook(bookId: Int) {
         testDisplayedBookTitle = "Sample Book Title"
+        val sampleBook = Book(
+            title = "Mock Book",
+            author = "Test Author",
+            sourceUrl = "http://example.com/mockbook",
+            filePath = "/mock/books/mock-book",
+            coverImagePath = "/mock/books/mock-book/cover.jpg",
+            dateAdded = LocalDateTime.now(),
+            lastAccessed = LocalDateTime.now(),
+            language = "EN",
+            isDownloaded = true
+        ).apply { this.bookId = 1 }
+        _testDisplayedBook.value = sampleBook
+        _testChapters.value = listOf(
+            Chapter(1, 1, "Chapter 1", "/mock/books/mock-book/chapter1.html", "Preview 1", 1000, 0),
+            Chapter(1, 2, "Chapter 2", "/mock/books/mock-book/chapter2.html", "Preview 2", 1200, null),
+            Chapter(1, 3, "Chapter 3", "/mock/books/mock-book/chapter3.html", "Preview 3", 900, null)
+        )
     }
 
     override fun getCurrentChapter(): String = "Test Chapter"
