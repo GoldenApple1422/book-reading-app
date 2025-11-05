@@ -1,7 +1,10 @@
 package com.example.mobile_dev_project.data.repository
 
 import android.content.Context
+import android.os.Environment
+import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -47,5 +50,28 @@ class FileRepositoryTest {
     fun createFile_createsInDownloads() {
         val file = repo.createFile("dirA", "test.txt")
         assertTrue(file.parentFile!!.exists())
+    }
+
+    @Test
+    fun listDirectoryContents_returnsNames() = runTest {
+        val downloadRoot = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)!!
+        val dir = File(downloadRoot, "testDir")
+        dir.mkdirs()
+        File(dir, "a.txt").writeText("A")
+        File(dir, "b.txt").writeText("B")
+
+        val result = repo.listDirectoryContents("testDir")
+        assertEquals(setOf("a.txt", "b.txt"), result.toSet())
+    }
+
+    @Test
+    fun deleteDirectoryContents_removesAllFiles() = runTest {
+        val downloadRoot = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)!!
+        val dir = File(downloadRoot, "deleteDir")
+        dir.mkdirs()
+        val f1 = File(dir, "x.txt").apply { writeText("x") }
+
+        repo.deleteDirectoryContents("deleteDir")
+        assertFalse(f1.exists())
     }
 }
