@@ -12,6 +12,7 @@ import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import java.io.File
+import java.io.IOException
 import kotlin.io.path.createTempDirectory
 
 class FileRepositoryTest {
@@ -87,5 +88,18 @@ class FileRepositoryTest {
         val work = repo.createWorkDir()
         assertTrue(work.exists())
         assertTrue(work.name.startsWith("work-"))
+    }
+
+    @Test(expected = IOException::class)
+    fun createWorkDir_throwsIfMkdirFails() {
+        // Create a "books" dir as a file instead, so mkdirs() fails
+        val root = repo.getBooksRoot()
+        val fakeRoot = File(root.parentFile, "books")
+        fakeRoot.writeText("not a dir")
+        val badRepo = object : FileRepository(context) {
+            override fun getBooksRoot(): File = fakeRoot
+        }
+
+        badRepo.createWorkDir() // should throw IOException
     }
 }
