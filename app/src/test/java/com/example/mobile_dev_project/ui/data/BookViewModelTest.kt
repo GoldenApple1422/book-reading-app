@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import java.time.LocalDateTime
 import org.mockito.kotlin.mock
@@ -50,16 +51,58 @@ class BookViewModelTest {
 
 
     @Test
-    fun setDisplayedBookTest() = runTest {
+    fun setDisplayedBookAndChapterValuesTest() = runTest {
         whenever(bookRepository.findBookById(1)).doReturn(flowOf(testBook))
         whenever(bookRepository.findChapters(1)).doReturn(flowOf(testChapters))
         viewModel.setDisplayedBook(1)
         assertEquals("Book1", viewModel.getDisplayedBookTitle())
         assertEquals(2, viewModel.getNumChapters())
-        assertEquals("path/to/chapter1.html", viewModel.getCurrentChapter())
+        assertEquals("path/to/chapter2.html", viewModel.getChapterByIndex(1))
         verify(bookRepository).findBookById(1)
         verify(bookRepository).findChapters(1)
     }
 
+    @Test
+    fun setReadPosTest() = runTest{
+        whenever(bookRepository.findBookById(1)).doReturn(flowOf(testBook))
+        whenever(bookRepository.findChapters(1)).doReturn(flowOf(testChapters))
+        viewModel.setDisplayedBook(1)
+        viewModel.setReadPos(100)
+        assertEquals(100, viewModel.getScrollPosition())
+    }
+    @Test
+    fun persistReadPosTest() = runTest{
+        whenever(bookRepository.findChapters(any())).thenReturn(flowOf(testChapters))
+        whenever(bookRepository.findBookById(any())).thenReturn(flowOf(testBook))
+        whenever(bookRepository.updateChapter(any())).thenReturn(Unit)
+        viewModel.setDisplayedBook(1)
+        viewModel.setReadPos(150)
+        viewModel.persistReadPos()
+        verify(bookRepository).updateChapter(any())
+    }
+
+    @Test
+    fun setCurrentChapterTest() = runTest{
+        whenever(bookRepository.findBookById(1)).doReturn(flowOf(testBook))
+        whenever(bookRepository.findChapters(1)).doReturn(flowOf(testChapters))
+        viewModel.setDisplayedBook(1)
+        viewModel.setCurrentChapter(0)
+        assertEquals("path/to/chapter1.html", viewModel.getCurrentChapter())
+        assertEquals("Chapter 1", viewModel.getCurrentChapterTitle())
+    }
+    @Test
+    fun moveBetweenChaptersTest() = runTest{
+        whenever(bookRepository.findBookById(1)).doReturn(flowOf(testBook))
+        whenever(bookRepository.findChapters(1)).doReturn(flowOf(testChapters))
+        viewModel.setDisplayedBook(1)
+        viewModel.setCurrentChapter(0)
+        viewModel.nextChapter()
+        assertEquals("path/to/chapter2.html", viewModel.getCurrentChapter())
+        assertEquals("Chapter 2", viewModel.getCurrentChapterTitle())
+
+        viewModel.previousChapter()
+        assertEquals("path/to/chapter1.html", viewModel.getCurrentChapter())
+        assertEquals("Chapter 1", viewModel.getCurrentChapterTitle())
+    }
 
 }
