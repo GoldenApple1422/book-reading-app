@@ -7,6 +7,8 @@ import com.example.mobile_dev_project.data.model.Book
 import org.junit.Before
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.data.model.Metadata
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
@@ -43,7 +45,12 @@ class BookRoomDatabaseTest {
     private fun getBook(n: Int): Book{
         return Book("Book$n", "author", "sourceUrl", "filePath", "coverImagePath", staticTime, staticTime,"language", false)
     }
-
+    private fun getMeta(n: Int): Metadata{
+        return Metadata(n, "key1", "value1")
+    }
+    private fun getChapter(n: Int): Chapter{
+        return Chapter(n, 5, "chapterTitle", "htmlPath", "preview", 10, null)
+    }
 
     @Test
     @Throws(Exception::class)
@@ -131,5 +138,31 @@ class BookRoomDatabaseTest {
         assertEquals("Updated Author", loadedBookAfterUpdate.author)
     }
 
+    @Test
+    @Throws(Exception::class)
+    fun addMetadataAndFind() = runBlocking {
+        val book = getBook(1)
+        bookDao.insertBook(book)
+        val m = getMeta(1)
+        metadataDao.insertMetadata(m)
+        metadataDao.insertAllMetadata(listOf(m,m))
+        val data = metadataDao.findMetadata(1)
+        assertEquals(3, data.size)
+    }
+    @Test
+    @Throws(Exception::class)
+    fun addChapterAndFind() = runBlocking {
+        val book = getBook(1)
+        bookDao.insertBook(book)
+        val c = getChapter(1)
+        chapterDao.insertChapter(c)
+        chapterDao.insertChapters(listOf(c,c))
+        val size = chapterDao.getChaptersSize(1)
+        val chapters = chapterDao.findChapters(1).first()
+        assertEquals(3, size)
+        assertEquals("chapterTitle", chapters[0].title)
+        assertEquals(3, chapters.size)
+
+    }
 
 }
