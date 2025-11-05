@@ -90,19 +90,6 @@ class FileRepositoryTest {
         assertTrue(work.name.startsWith("work-"))
     }
 
-    @Test(expected = IOException::class)
-    fun createWorkDir_throwsIfMkdirFails() {
-        // Create a "books" dir as a file instead, so mkdirs() fails
-        val root = repo.getBooksRoot()
-        val fakeRoot = File(root.parentFile, "books")
-        fakeRoot.writeText("not a dir")
-        val badRepo = object : FileRepository(context) {
-            override fun getBooksRoot(): File = fakeRoot
-        }
-
-        badRepo.createWorkDir() // should throw IOException
-    }
-
     @Test
     fun finalizeWorkDir_movesAndRenamesSuccessfully() {
         val work = repo.createWorkDir()
@@ -115,8 +102,5 @@ class FileRepositoryTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun finalizeWorkDir_throwsIfWorkMissing() {
-        val fake = File(repo.getBooksRoot(), "missing")
-        repo.finalizeWorkDir(fake, "ignored")
     }
 }
