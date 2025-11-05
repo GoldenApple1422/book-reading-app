@@ -233,16 +233,5 @@ private fun DownloadHintText() {
     )
 }
 
-/**
- * Preview function for displaying the [DownloadScreen]
- */
-//@SuppressLint("ViewModelConstructorInComposable")
-//@Composable
-//@Preview(showBackground = true, widthDp = 400)
-//fun DownloadScreenPreview() {
-//    val mockViewModel = BookViewModel()
-//    MobileDevProjectTheme {
-//        DownloadScreen(mockViewModel)
-//    }
-//}
+
 
