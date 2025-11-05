@@ -202,4 +202,21 @@ class FileRepositoryTest {
         assertTrue(result)
         assertEquals("hello", file.readText())
     }
+
+    @Test
+    fun downloadFile_unsuccessfulResponse_returnsFalse() = runTest {
+        val mockClient = mock<OkHttpClient>()
+        val mockCall = mock<Call>()
+        val mockResponse = mock<Response>()
+
+        whenever(mockClient.newCall(any())).thenReturn(mockCall)
+        whenever(mockCall.execute()).thenReturn(mockResponse)
+        whenever(mockResponse.isSuccessful).thenReturn(false)
+        whenever(mockResponse.body).thenReturn(null)
+
+        val file = File(tempDir, "fail.zip")
+        val repoWithMock = FileRepository(context, mockClient)
+        val result = repoWithMock.downloadFile("https://fake.url/file.zip", file)
+        assertFalse(result)
+    }
 }
