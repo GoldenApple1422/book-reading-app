@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringArrayResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.R
@@ -454,6 +455,19 @@ open class BookViewModel @Inject constructor(
                 _allMetaData.value = storedMeta.toMap()
             }
             return metadataFlow
+        }
+    }
+
+    /**
+     * Downloads the 3 initial books
+     * If the books are in the db, do nothing
+     * @param bookUrls The URLs of the books to download
+     */
+    open fun downloadInitialBooks(bookUrls: Array<String>) {
+        if(_allBooks.value.isNotEmpty()) return
+        // https://kotlinlang.org/docs/control-flow.html#arrays
+        for(url in bookUrls) {
+            downloadBookFromUrl(url)
         }
     }
 }
