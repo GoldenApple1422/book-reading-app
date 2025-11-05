@@ -125,6 +125,24 @@ class FileRepositoryTest {
     }
 
     @Test
+    fun finalizeWorkDir_throwsIfRenameFails() {
+        val work = repo.createWorkDir()
+        File(work, "dummy.txt").writeText("abc")
+
+        val booksRoot = repo.getBooksRoot()
+
+        val originalPerms = booksRoot.canWrite()
+        booksRoot.setWritable(false)
+
+        try {
+            assertThrows(IOException::class.java) {
+                repo.finalizeWorkDir(work, "finalBook")
+            }
+        } finally {
+            booksRoot.setWritable(originalPerms)
+        }
+    }
+    @Test
     fun copyInto_copiesFileCorrectly() {
         val src = File(tempDir, "src.txt").apply { writeText("abc") }
         val destDir = File(tempDir, "destDir")
