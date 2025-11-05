@@ -288,7 +288,7 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
             .testTag("bookCardInformationColumn"),
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
-        val (subject, rights) = getMetaData(metadata)
+        val (subject, rights) = MetaData(metadata)
         Text(
             text = book.title,
             style = MaterialTheme.typography.titleLarge,
@@ -313,8 +313,11 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
     }
 }
 
+/**
+ * Gets the Subject and Rights Metadata
+ */
 @Composable
-private fun getMetaData(metadata: List<Metadata>?): Pair<String, String> {
+private fun MetaData(metadata: List<Metadata>?): Pair<String, String> {
     var subject = ""
     var rights = ""
     if (metadata != null) {
@@ -330,6 +333,9 @@ private fun getMetaData(metadata: List<Metadata>?): Pair<String, String> {
     return Pair(subject, rights)
 }
 
+/**
+ * Gets the access string according to book
+ */
 @Composable
 private fun accessString(book: Book): String {
     var accessedString = stringResource(R.string.added_at) + " " + formatTime(book.dateAdded!!)
@@ -340,6 +346,9 @@ private fun accessString(book: Book): String {
     return accessedString
 }
 
+/**
+ * Shows the metadata
+ */
 @Composable
 private fun CardMetadata(subject: String, rights: String) {
     Text(
@@ -356,6 +365,9 @@ private fun CardMetadata(subject: String, rights: String) {
     )
 }
 
+/**
+ * Formats the time
+ */
 fun formatTime(time: LocalDateTime): String {
     val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
     return time.format(formatter)
