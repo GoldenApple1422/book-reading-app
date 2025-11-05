@@ -1,4 +1,5 @@
 package com.example.mobile_dev_project.ui.screens
+import android.content.Context
 import androidx.activity.viewModels
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -8,12 +9,14 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import org.junit.runner.RunWith
+import org.mockito.kotlin.mock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mobile_dev_project.MainActivity
 import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.BookViewModel
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import okhttp3.OkHttpClient
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +33,7 @@ class NavigationTest {
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
+    private lateinit var context: Context
     private lateinit var vm: BookViewModel
     private lateinit var fr: FileRepository
 
@@ -39,7 +43,9 @@ class NavigationTest {
         hiltRule.inject()
         // https://developer.android.com/develop/ui/compose/testing
         vm = composeTestRule.activity.viewModels<BookViewModel>().value
-        fr = FileRepository(composeTestRule.activity)
+        context = mock()
+        val mockClient = mock<OkHttpClient>()
+        fr = FileRepository(composeTestRule.activity, mockClient)
     }
 
     @Test
