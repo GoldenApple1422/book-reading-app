@@ -102,4 +102,21 @@ class FileRepositoryTest {
 
         badRepo.createWorkDir() // should throw IOException
     }
+
+    @Test
+    fun finalizeWorkDir_movesAndRenamesSuccessfully() {
+        val work = repo.createWorkDir()
+        File(work, "dummy.txt").writeText("abc")
+
+        val finalDir = repo.finalizeWorkDir(work, "finalBook")
+        assertTrue(finalDir.exists())
+        assertEquals("finalBook", finalDir.name)
+        assertTrue(File(finalDir, "dummy.txt").exists())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun finalizeWorkDir_throwsIfWorkMissing() {
+        val fake = File(repo.getBooksRoot(), "missing")
+        repo.finalizeWorkDir(fake, "ignored")
+    }
 }
