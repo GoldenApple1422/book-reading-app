@@ -10,6 +10,7 @@ import okhttp3.ResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -94,6 +95,22 @@ class FileRepositoryTest {
         val work = repo.createWorkDir()
         assertTrue(work.exists())
         assertTrue(work.name.startsWith("work-"))
+    }
+
+    @Test
+    fun createWorkDir_throwsIfMkdirFails() {
+        val root = repo.getBooksRoot()
+        val fakeRoot = File(root.parentFile, "books")
+        fakeRoot.deleteRecursively()
+        fakeRoot.writeText("not a dir")
+
+        val badRepo = object : FileRepository(context, OkHttpClient()) {
+            override fun getBooksRoot(): File = fakeRoot
+        }
+
+        assertThrows(IOException::class.java) {
+            badRepo.createWorkDir()
+        }
     }
 
     @Test
