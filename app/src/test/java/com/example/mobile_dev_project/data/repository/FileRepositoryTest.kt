@@ -74,4 +74,18 @@ class FileRepositoryTest {
         repo.deleteDirectoryContents("deleteDir")
         assertFalse(f1.exists())
     }
+
+    @Test
+    fun getBooksRoot_createsBooksDir() {
+        val booksDir = repo.getBooksRoot()
+        assertTrue(booksDir.exists())
+        assertEquals("books", booksDir.name)
+    }
+
+    @Test
+    fun createWorkDir_createsUniqueDir() {
+        val work = repo.createWorkDir()
+        assertTrue(work.exists())
+        assertTrue(work.name.startsWith("work-"))
+    }
 }
