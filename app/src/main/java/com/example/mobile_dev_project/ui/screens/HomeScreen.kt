@@ -37,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.mobile_dev_project.R
@@ -58,7 +59,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun HomeScreen(
     modifier: Modifier,
-    bookViewModel: BookViewModel,
+    bookViewModel: BookViewModel = viewModel(),
     navController: NavController,
     onToggleImmersive: () -> Unit
 ) {
@@ -262,6 +263,7 @@ fun BookCard(onCardClick: () -> Unit, book: Book, chapterSize: Int, metadata: Li
  */
 @Composable
 fun CardImage(book: Book) {
+//    https://developer.android.com/codelabs/basic-android-kotlin-compose-load-images#2
     AsyncImage(
         model = book.coverImagePath,
         contentDescription = stringResource(R.string.cover),
@@ -286,7 +288,7 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
             .testTag("bookCardInformationColumn"),
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
-        val (subject, rights) = getMetaData(metadata)
+        val (subject, rights) = MetaData(metadata)
         Text(
             text = book.title,
             style = MaterialTheme.typography.titleLarge,
@@ -301,7 +303,7 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
         )
         CardMetadata(subject, rights)
 
-        val accessedString = getAccessString(book)
+        val accessedString = accessString(book)
 
         Text(
             text = accessedString,
@@ -311,8 +313,11 @@ fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
     }
 }
 
+/**
+ * Gets the Subject and Rights Metadata
+ */
 @Composable
-private fun getMetaData(metadata: List<Metadata>?): Pair<String, String> {
+private fun MetaData(metadata: List<Metadata>?): Pair<String, String> {
     var subject = ""
     var rights = ""
     if (metadata != null) {
@@ -328,8 +333,11 @@ private fun getMetaData(metadata: List<Metadata>?): Pair<String, String> {
     return Pair(subject, rights)
 }
 
+/**
+ * Gets the access string according to book
+ */
 @Composable
-private fun getAccessString(book: Book): String {
+private fun accessString(book: Book): String {
     var accessedString = stringResource(R.string.added_at) + " " + formatTime(book.dateAdded!!)
     if (book.lastAccessed != null) {
         accessedString =
@@ -338,6 +346,9 @@ private fun getAccessString(book: Book): String {
     return accessedString
 }
 
+/**
+ * Shows the metadata
+ */
 @Composable
 private fun CardMetadata(subject: String, rights: String) {
     Text(
@@ -354,36 +365,11 @@ private fun CardMetadata(subject: String, rights: String) {
     )
 }
 
+/**
+ * Formats the time
+ */
 fun formatTime(time: LocalDateTime): String {
     val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
     return time.format(formatter)
 }
 
-/**
- * Previews the [HomeScreen] in light and dark mode.
- *
- * @source https://developer.android.com/develop/ui/compose/tooling/previews#ui-mode
- */
-//@SuppressLint("ViewModelConstructorInComposable")
-//@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
-//@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
-//@Composable
-//fun HomeScreenPreview() {
-//    val sampleBook = Book(
-//        title = "Sample Book Title",
-//        bookImageRes = R.drawable.tempbookimage,
-//        sampleChapters = listOf(
-//            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-//        ),
-//        lastAccessedAt = LocalDateTime.now()
-//    )
-//    val bookData = listOf(BookData("Sample Book Title", "url"))
-//    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
-//    MobileDevProjectTheme {
-//        HomeScreen(
-//            modifier = Modifier,
-//            bookViewModel = mockViewModel,
-//            navController = rememberNavController(),
-//            onToggleImmersive = {})
-//    }
-//}

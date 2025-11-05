@@ -242,30 +242,4 @@ private fun ToCListItem(title: String, index: Int, placeholder: String, onClick:
     }
 }
 
-/**
- * Preview function for displaying the [TableOfContentsScreen]
- */
-//@SuppressLint("ViewModelConstructorInComposable")
-//@Preview(showBackground = true, widthDp = 400)
-//@Composable
-//fun TableOfContentsPreview() {
-//    val sampleBook = Book(
-//        title = "Sample Book Title",
-//        bookImageRes = R.drawable.tempbookimage,
-//        sampleChapters = listOf(
-//            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-//        ),
-//        lastAccessedAt = LocalDateTime.now()
-//    )
-//    val bookData = listOf(BookData("Sample Book Title", "url"))
-//    val mockViewModel = BookViewModel(listOf(sampleBook), bookData, null)
-//    mockViewModel.setDisplayedBook("Sample Book Title")
-//
-//    MobileDevProjectTheme {
-//        TableOfContentsScreen(
-//            bookViewModel = mockViewModel,
-//            onChapterSelected = { /* Callback stub for preview */ },
-//            onToggleImmersive = { /* Callback stub for preview */ })
-//    }
-//}
 
