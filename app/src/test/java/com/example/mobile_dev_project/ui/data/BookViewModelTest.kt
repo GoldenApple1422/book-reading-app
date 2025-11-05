@@ -1,34 +1,62 @@
 package com.example.mobile_dev_project.ui.data
 
 import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.data.repository.BookRepository
+import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.BookViewModel
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDateTime
+import org.mockito.kotlin.mock
 
 class BookViewModelTest {
 
     private lateinit var viewModel: BookViewModel
-    private lateinit var sampleBooks: List<Book>
+    private lateinit var bookRepository: BookRepository
+    private lateinit var fileRepository: FileRepository
+    private val staticTime = LocalDateTime.parse("2025-11-04T17:00:00")
+
+    private val testBook = Book(
+        "Book1",
+        "Author",
+        "http://test.com",
+        "/test/path",
+        "/test/cover",
+        staticTime,
+        staticTime,
+        "en",
+        true
+    )
+
+    private val testChapters = listOf(
+        Chapter(
+            bookId = 1,
+            chapterNumber = 1,
+            title = "Chapter 1",
+            htmlPath = "path/to/chapter1.html",
+            contentPreview = "Chapter 1 content",
+            wordCount = 100,
+            lastReadPos = 0
+        ),
+        Chapter(
+            bookId = 1,
+            chapterNumber = 2,
+            title = "Chapter 2",
+            htmlPath = "path/to/chapter2.html",
+            contentPreview = "Chapter 2 content",
+            wordCount = 150,
+            lastReadPos = 0
+        )
+    )
 
     @Before
     fun setUp() {
-        sampleBooks = listOf(
-            Book(
-                title = "Book 1",
-                bookImageRes = 1,
-                sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
-                lastAccessedAt = null
-            ),
-            Book(
-                title = "Book 2",
-                bookImageRes = 1,
-                sampleChapters = listOf("Chapter 1", "Chapter 2", "Chapter 3"),
-                lastAccessedAt = null
-            )
-        )
-        viewModel = BookViewModel(sampleBooks)
+        bookRepository = mock()
+        fileRepository = mock()
+        viewModel = BookViewModel(bookRepository,fileRepository)
     }
 
     @Test
