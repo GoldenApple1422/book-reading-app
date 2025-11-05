@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDateTime
 import javax.inject.Inject
 
-class BookRepository @Inject constructor(
+open class BookRepository @Inject constructor(
     private val db: BookRoomDatabase,
     private val bookDao: BookDao,
     private val chapterDao: ChapterDao,

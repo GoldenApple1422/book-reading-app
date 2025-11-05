@@ -22,6 +22,7 @@ import org.junit.Assert.assertTrue
 import java.time.LocalDateTime
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mobile_dev_project.MockBookViewModel
 
 @RunWith(AndroidJUnit4::class)
 class SearchScreenKtTest {
@@ -35,19 +36,10 @@ class SearchScreenKtTest {
 
     @Before
     fun setUP() {
+        mockViewModel = MockBookViewModel()
+
         composeTestRule.setContent {
-
-            val sampleBook = Book(
-                title = "Sample Book Title",
-                bookImageRes = R.drawable.tempbookimage,
-                sampleChapters = listOf(
-                    "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-                ),
-                lastAccessedAt = LocalDateTime.now()
-            )
-
-            mockViewModel = BookViewModel(listOf(sampleBook))
-            mockViewModel.setDisplayedBook("Sample Book Title")
+            mockViewModel.setDisplayedBook(0)
             MobileDevProjectTheme {
                 SearchScreen(
                     bookViewModel = mockViewModel,

@@ -25,7 +25,7 @@ private const val TAG = "FileRepo"
  * The FileRepository class that is used to handle file operations.
  * @param context The context used to access the file system.
  */
-class FileRepository @Inject constructor(
+open class FileRepository @Inject constructor(
     // https://developer.android.com/training/dependency-injection/hilt-android#predefined-qualifiers
     @ApplicationContext private val context: Context
 ) {
