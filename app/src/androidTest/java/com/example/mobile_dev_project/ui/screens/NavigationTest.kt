@@ -43,13 +43,14 @@ class NavigationTest {
         hiltRule.inject()
         // https://developer.android.com/develop/ui/compose/testing
         vm = composeTestRule.activity.viewModels<BookViewModel>().value
-        context = mock()
+        context = composeTestRule.activity
         val mockClient = mock<OkHttpClient>()
         fr = FileRepository(composeTestRule.activity, mockClient)
     }
 
     @Test
     fun testNavigation_DownloadButtonClickNavigatesToDownloadScreen() {
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("downloadItem", useUnmergedTree = true).assertExists().performClick()
         composeTestRule.onNodeWithTag("DownloadRoot", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("DownloadTitle", useUnmergedTree = true).assertExists().assertTextEquals("Download a New Book")
@@ -57,6 +58,7 @@ class NavigationTest {
 
     @Test
     fun testNavigation_HomeButtonClickNavigatesToHomeScreen() {
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("downloadItem", useUnmergedTree = true).assertExists().performClick()
         composeTestRule.onNodeWithTag("homeItem", useUnmergedTree = true).assertExists().performClick()
         composeTestRule.onNodeWithTag("homeScreenColumn", useUnmergedTree = true).assertExists().assertIsDisplayed()
@@ -65,6 +67,7 @@ class NavigationTest {
 
     @Test
     fun testNavigation_BackButtonWorks() {
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("downloadItem", useUnmergedTree = true).assertExists().performClick()
         composeTestRule.onNodeWithTag("backButton", useUnmergedTree = true).assertExists().performClick()
         composeTestRule.onNodeWithTag("homeScreenColumn", useUnmergedTree = true).assertExists().assertIsDisplayed()
@@ -73,6 +76,7 @@ class NavigationTest {
 
     @Test
     fun testNavigation_HomeToTableOfContents() {
+        composeTestRule.waitForIdle()
         // https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitUntil(kotlin.Long,kotlin.Function0)
         vm.downloadBookFromUrl("https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip")
         // Wait for the download to finish for at most 60 seconds
@@ -90,6 +94,7 @@ class NavigationTest {
 
     @Test
     fun testNavigation_TableOfContentsToReadingScreen() {
+        composeTestRule.waitForIdle()
         // https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitUntil(kotlin.Long,kotlin.Function0)
         vm.downloadBookFromUrl("https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip")
         // Wait for the download to finish for at most 60 seconds
@@ -109,6 +114,7 @@ class NavigationTest {
 
     @Test
     fun testNavigation_ReadingScreenToSearchScreen() {
+        composeTestRule.waitForIdle()
         // https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitUntil(kotlin.Long,kotlin.Function0)
         vm.downloadBookFromUrl("https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip")
         // Wait for the download to finish for at most 60 seconds

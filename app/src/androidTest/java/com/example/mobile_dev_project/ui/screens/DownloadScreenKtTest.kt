@@ -30,6 +30,8 @@ class DownloadScreenKtTest {
     fun setUP() {
         mockViewModel = MockBookViewModel()
 
+        (mockViewModel as MockBookViewModel).resetDownloadState()
+
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 DownloadScreen(bookViewModel = mockViewModel, modifier = Modifier)
