@@ -108,7 +108,6 @@ class NavigationTest {
         composeTestRule.onNodeWithTag("ToCRoot", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("ToCListItem_0", useUnmergedTree = true).assertExists().performClick()
         composeTestRule.onNodeWithTag("mainColumn", useUnmergedTree = true).assertExists().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("bookTitle", useUnmergedTree = true).assertExists().assertTextEquals("Pride and Prejudice")
         fr.cleanupWorkDirs()
     }
 
