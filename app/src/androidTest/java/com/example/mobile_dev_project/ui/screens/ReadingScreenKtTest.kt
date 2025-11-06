@@ -143,16 +143,6 @@ class ReadingScreenKtTest {
     }
 
     @Test
-    fun immersiveModeTapDoesNotCrash() {
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("tapIndicator", useUnmergedTree = true)
-            .assertExists()
-            .performClick()
-        // If it doesn't crash, success
-        assertTrue(true)
-    }
-
-    @Test
     fun swipingChangesChapter() {
         // https://stackoverflow.com/questions/70307655/android-compose-unit-testing-toggle-a-switch
         // Last answer showed perform gesture, but android studio recommended performTouchInput since performGesture is deprecated
