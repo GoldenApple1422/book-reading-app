@@ -72,6 +72,7 @@ class ReadingScreenKtTest {
         }
         // https://slack-chats.kotlinlang.org/t/505837/hello-i-m-trying-to-write-an-integration-test-for-an-android
         // .onFirst() found using android studio auto complete
+        composeTestRule.waitForIdle()
         composeTestRule.onAllNodesWithTag("bookListCard", useUnmergedTree = true).onFirst().assertExists().performClick()
         composeTestRule.onNodeWithTag("ToCListItem_0", useUnmergedTree = true).assertExists().performClick()
     }
@@ -89,6 +90,7 @@ class ReadingScreenKtTest {
         https://mfallahpour.medium.com/some-notes-regarding-writing-ui-tests-for-jetpack-compose-layouts-efb13066bb3d
         'Passing ‘true’ to ‘useUnmergedTree’ Argument' section of the article
         * */
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("mainColumn", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("infoRow", useUnmergedTree = true).assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("bookTitle", useUnmergedTree = true).assertExists().assertIsDisplayed()
@@ -102,6 +104,7 @@ class ReadingScreenKtTest {
 
     @Test
     fun mainColumnHasTwoChildren() {
+        composeTestRule.waitForIdle()
         composeTestRule
             .onNodeWithTag("mainColumn", useUnmergedTree = true)
             .onChildren()
@@ -109,6 +112,7 @@ class ReadingScreenKtTest {
     }
     @Test
     fun infoRowHasFourChildren() {
+        composeTestRule.waitForIdle()
         composeTestRule
             .onNodeWithTag("infoRow", useUnmergedTree = true)
             .onChildren()
@@ -117,6 +121,7 @@ class ReadingScreenKtTest {
 
     @Test
     fun bookTextPagerHasOneChild() {
+        composeTestRule.waitForIdle()
         composeTestRule
             .onNodeWithTag("bookTextPager", useUnmergedTree = true)
             .onChildren()
@@ -124,6 +129,7 @@ class ReadingScreenKtTest {
     }
     @Test
     fun bookTextSectionHasOneChild() {
+        composeTestRule.waitForIdle()
         composeTestRule
             .onNodeWithTag("bookTextSection", useUnmergedTree = true)
             .onChildren()
@@ -132,11 +138,13 @@ class ReadingScreenKtTest {
 
     @Test
     fun webViewExists() {
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("webView", useUnmergedTree = true).assertExists()
     }
 
     @Test
     fun immersiveModeTapDoesNotCrash() {
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("tapIndicator", useUnmergedTree = true)
             .assertExists()
             .performClick()
@@ -149,6 +157,7 @@ class ReadingScreenKtTest {
         // https://stackoverflow.com/questions/70307655/android-compose-unit-testing-toggle-a-switch
         // Last answer showed perform gesture, but android studio recommended performTouchInput since performGesture is deprecated
         // https://composables.com/docs/androidx.compose.ui/ui-test/functions/performTouchInput
+        composeTestRule.waitForIdle()
         val oldChapter = vm.getCurrentChapterTitle()
         composeTestRule.onNodeWithTag("bookTextPager", useUnmergedTree = true).assertExists().performTouchInput { swipeLeft() }
         assertTrue(vm.getCurrentChapterTitle() != oldChapter)

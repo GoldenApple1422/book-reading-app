@@ -97,8 +97,8 @@ class NavigationTest {
         composeTestRule.waitForIdle()
         // https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitUntil(kotlin.Long,kotlin.Function0)
         vm.downloadBookFromUrl("https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip")
-        // Wait for the download to finish for at most 60 seconds
-        composeTestRule.waitUntil(timeoutMillis = 60_000) {
+        // Wait for the download to finish for at most 90 seconds
+        composeTestRule.waitUntil(timeoutMillis = 90_000) {
             // Check if the book has been downloaded
             vm.allBooks.value.isNotEmpty()
         }
