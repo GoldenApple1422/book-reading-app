@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Readroid App</string>
+
+
+    <string name="book1">Livre 1</string>
+    <string name="book2">Livre 2</string>
+    <string name="book3">Livre 3</string>
+    <string-array name="chapters">
+        <item>Chapitre 1</item>
+        <item>Chapitre 2</item>
+        <item>Chapitre 3</item>
+        <item>Chapitre 4</item>
+        <item>Chapitre 5</item>
+        <item>Chapitre 6</item>
+        <item>Chapitre 7</item>
+        <item>Chapitre 8</item>
+        <item>Chapitre 9</item>
+        <item>Chapitre 10</item>
+        <item>Chapitre 11</item>
+    </string-array>
+    <string name="chapter_text_placeholder">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</string>
+
+    <!-- Reading Screen -->
+    <string name="no_book_found">Aucun livre trouvé</string>
+    <string name="no_chapter_found">Aucun chapitre trouvé</string>
+    <string name="search">Recherche</string>
+    <string name="search_icon">Icône de recherche</string>
+    <string name="tap_indication">Appuyez ici pour basculer le mode immersif</string>
+
+    <!-- Search Screen -->
+    <string name="search_title">Recherche dans %s</string>
+    <string name="search_subtitle">Trouver mots, phrases ou sujets</string>
+    <string name="search_label">Entrez le texte à rechercher</string>
+    <string name="search_button">Chercher dans le livre</string>
+    <string name="clear">URL du livre</string>
+
+    <!-- Download Screen -->
+    <string name="download_a_new_book_title">Télécharger un nouveau livre</string>
+    <string name="download_screen_help_text">Collez l’URL d’un livre HTML dans le champ ci-dessus pour l’ajouter à votre bibliothèque.</string>
+    <string name="downloading">Téléchargement…</string>
+    <string name="download_book">Télécharger le livre</string>
+    <string name="supported_formats">Formats supportés : HTML</string>
+    <string name="book_url">URL du livre</string>
+
+    <!-- Home Screen  -->
+    <string name="bookshelf">Vos livres</string>
+    <string name="home">Accueil</string>
+    <string name="app_information">Bienvenue dans l’application Readroid. Téléchargez des livres et profitez de la lecture !</string>
+    <string name="not_accessed">Pas encore lu</string>
+    <string name="last_read">Dernière lecture : </string>
+    <string name="number_of_chapters">Nombre de chapitres : </string>
+    <string name="added_at">Ajouté le : </string>
+    <string name="rights">Droits : </string>
+    <string name="subject">Sujet : </string>
+    <string name="no_books">Aucun Livre</string>
+
+    <!-- Table of Contents Screen -->
+    <string name="table_of_contents_label">Table des matières</string>
+    <string name="no_book_selected">Aucun livre sélectionné</string>
+
+    <!-- Image Descriptions -->
+    <string name="navigate_forward">Aller en avant</string>
+    <string name="navigate_back">Retour</string>
+    <string name="cover">Couverture</string>
+    <string name="logo">Logo</string>
+
+    <!-- Status Descriptions -->
+    <string name="download_success">Livre téléchargé avec succès !</string>
+    <string name="book_already_exists">Le livre existe déjà !</string>
+    <string name="download_failed">Échec du téléchargement du livre</string>
+    <string name="downloading_files">Téléchargement des fichiers…</string>
+    <string name="unzipping">Décompression des fichiers…</string>
+    <string name="parsing">Analyse des fichiers…</string>
+    <string name="populating">Remplissage de la base de données…</string>
+
+    <!-- Book Titles -->
+    <string-array name="book_names">
+        <item name="pride_and_prejudice">Pride and Prejudice</item>
+        <item name="frankenstein">Frankenstein</item>
+        <item name="natural_philosophy">Science for the School and Family, Part I: Natural Philosophy</item>
+        <item name="boys_new_inventions">The Boy\'s Book of New Inventions</item>
+    </string-array>
+
+    <!-- Book URLs -->
+    <string-array name="book_urls">
+        <item name="pp_url">https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
+        <item name="frank_url">https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
+        <item name="nat_phil_url">https://www.gutenberg.org/cache/epub/52921/pg52921-h.zip</item>
+    </string-array>
+    <string name="boys_new_url">https://gutenberg.org/cache/epub/46232/pg46232-h.zip</string>
+
+    <!-- Book Images -->
+    <string-array name="image_array">
+        <item>@drawable/pride_and_prejudice</item>
+        <item>@drawable/frankenstein</item>
+        <item>@drawable/natural_philosophy</item>
+        <item>@drawable/boys_new_inventions</item>
+    </string-array>
+</resources>

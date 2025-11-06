@@ -16,17 +16,25 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mobile_dev_project.MockBookViewModel
+import com.example.mobile_dev_project.ui.BookViewModel
 
 @RunWith(AndroidJUnit4::class)
 class DownloadScreenKtTest {
     @get: Rule
     val composeTestRule = createComposeRule()
 
+    private lateinit var mockViewModel: BookViewModel
+
     @Before
     fun setUP() {
+        mockViewModel = MockBookViewModel()
+
+        (mockViewModel as MockBookViewModel).resetDownloadState()
+
         composeTestRule.setContent {
             MobileDevProjectTheme {
-                DownloadScreen(modifier = Modifier)
+                DownloadScreen(bookViewModel = mockViewModel, modifier = Modifier)
             }
         }
     }
@@ -125,7 +133,7 @@ class DownloadScreenKtTest {
     fun downloadButtonTextChangesWhenDownloading() {
         // Idle state label confirms initial state.
         composeTestRule.onNodeWithTag("DownloadButton").assertTextContains("Download Book")
-
+        composeTestRule.onNodeWithTag("DownloadTextField").performTextInput("https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip")
         // Start download → label updates to in-progress.
         composeTestRule.onNodeWithTag("DownloadButton").performClick()
         composeTestRule.onNodeWithTag("DownloadButton").assertTextContains("Downloading…")

@@ -1,7 +1,5 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.annotation.SuppressLint
-import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,15 +37,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.model.Metadata
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavRoutes
-import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 /**
  * The Home Screen for the Readroid App.
@@ -57,7 +59,7 @@ import java.time.LocalDateTime
 @Composable
 fun HomeScreen(
     modifier: Modifier,
-    bookViewModel: BookViewModel,
+    bookViewModel: BookViewModel = viewModel(),
     navController: NavController,
     onToggleImmersive: () -> Unit
 ) {
@@ -69,28 +71,7 @@ fun HomeScreen(
             .testTag("homeScreenColumn"),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(R.drawable.croppedlogo),
-            contentDescription = stringResource(R.string.logo),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(dimensionResource(R.dimen.logo_size))
-                .clip(MaterialTheme.shapes.extraLarge)
-                .border(
-                    dimensionResource(R.dimen.logo_border),
-                    MaterialTheme.colorScheme.primary,
-                    MaterialTheme.shapes.extraLarge
-                )
-                .testTag("applicationLogo")
-        )
-        Text(
-            text = stringResource(R.string.home),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .padding(vertical = dimensionResource(R.dimen.spacing_small))
-                .testTag("homeTitleText")
-        )
+        Logo()
         Text(
             text = stringResource(R.string.app_information),
             style = MaterialTheme.typography.titleLarge,
@@ -109,11 +90,37 @@ fun HomeScreen(
         )
         BookShelfTitle()
         ListLayout(
-            books = bookViewModel.books,
+            books = bookViewModel.allBooks,
             bookViewModel = bookViewModel,
             navController = navController
         )
     }
+}
+
+@Composable
+private fun Logo() {
+    Image(
+        painter = painterResource(R.drawable.croppedlogo),
+        contentDescription = stringResource(R.string.logo),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(dimensionResource(R.dimen.logo_size))
+            .clip(MaterialTheme.shapes.extraLarge)
+            .border(
+                dimensionResource(R.dimen.logo_border),
+                MaterialTheme.colorScheme.primary,
+                MaterialTheme.shapes.extraLarge
+            )
+            .testTag("applicationLogo")
+    )
+    Text(
+        text = stringResource(R.string.home),
+        style = MaterialTheme.typography.headlineLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .padding(vertical = dimensionResource(R.dimen.spacing_small))
+            .testTag("homeTitleText")
+    )
 }
 
 /**
@@ -155,26 +162,60 @@ fun BookShelfTitle() {
  * @param navController The [NavController] for navigation to the selected [Book].
  */
 @Composable
-fun ListLayout(books: List<Book>, bookViewModel: BookViewModel, navController: NavController) {
+fun ListLayout(
+    books: StateFlow<List<Book>>,
+    bookViewModel: BookViewModel,
+    navController: NavController
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .testTag("bookListColumn")
+            .testTag("bookListColumn"),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        for (book in books) {
-            BookCard(onCardClick = {
-                bookViewModel.setDisplayedBook(book.title)
-                navController.navigate(NavRoutes.TableOfContents.route)
-            }, book = book)
-            Spacer(
-                Modifier
-                    .height(dimensionResource(R.dimen.spacing_small))
-                    .testTag("bookListSpacer")
+        val bookList by books.collectAsState()
+        if(bookList.isNotEmpty()){
+            BookList(bookList, bookViewModel, navController)
+        }else{
+            Text(
+                text = stringResource(R.string.no_books),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(vertical = dimensionResource(R.dimen.spacing_small))
+                    .testTag("noBookText")
             )
         }
+
     }
 
+}
+
+@Composable
+private fun BookList(
+    bookList: List<Book>,
+    bookViewModel: BookViewModel,
+    navController: NavController
+) {
+    for (book in bookList) {
+        val chapterSize by bookViewModel.getChapterSize(book.bookId).collectAsState()
+        val metadata by bookViewModel.getMetadata(book.bookId).collectAsState()
+        BookCard(
+            onCardClick = {
+                bookViewModel.setDisplayedBook(book.bookId)
+                navController.navigate(NavRoutes.TableOfContents.route)
+            },
+            book = book,
+            chapterSize = chapterSize ?: 0,
+            metadata = metadata
+        )
+        Spacer(
+            Modifier
+                .height(dimensionResource(R.dimen.spacing_small))
+                .testTag("bookListSpacer")
+        )
+    }
 }
 
 /**
@@ -184,11 +225,12 @@ fun ListLayout(books: List<Book>, bookViewModel: BookViewModel, navController: N
  * @param book The [Book] to display.
  */
 @Composable
-fun BookCard(onCardClick: () -> Unit, book: Book) {
+fun BookCard(onCardClick: () -> Unit, book: Book, chapterSize: Int, metadata: List<Metadata>?) {
     //From https://developer.android.com/develop/ui/compose/components/card
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .height(dimensionResource(R.dimen.card_size))
             .padding(dimensionResource(R.dimen.spacing_small))
             .clickable { onCardClick() }
             .testTag("bookListCard"),
@@ -209,7 +251,7 @@ fun BookCard(onCardClick: () -> Unit, book: Book) {
                     .width(dimensionResource(R.dimen.spacing_medium))
                     .testTag("bookCardSpacer")
             )
-            CardInformation(book = book)
+            CardInformation(book = book, chapterSize = chapterSize, metadata = metadata)
         }
     }
 }
@@ -221,11 +263,12 @@ fun BookCard(onCardClick: () -> Unit, book: Book) {
  */
 @Composable
 fun CardImage(book: Book) {
-    Image(
-        painter = painterResource(book.bookImageRes),
+//    https://developer.android.com/codelabs/basic-android-kotlin-compose-load-images#2
+    AsyncImage(
+        model = book.coverImagePath,
         contentDescription = stringResource(R.string.cover),
         modifier = Modifier
-            .size(dimensionResource(R.dimen.image_size_medium))
+            .width(dimensionResource(R.dimen.image_size_medium))
             .clip(MaterialTheme.shapes.small)
             .testTag("bookCardImage"),
         contentScale = ContentScale.Crop
@@ -238,13 +281,14 @@ fun CardImage(book: Book) {
  * @param book The [Book] we are displaying the information of.
  */
 @Composable
-fun CardInformation(book: Book) {
+fun CardInformation(book: Book, chapterSize: Int, metadata: List<Metadata>?) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .testTag("bookCardInformationColumn"),
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
+        val (subject, rights) = MetaData(metadata)
         Text(
             text = book.title,
             style = MaterialTheme.typography.titleLarge,
@@ -253,43 +297,79 @@ fun CardInformation(book: Book) {
             modifier = Modifier.testTag("bookCardTitleText")
         )
         Text(
-            text = stringResource(R.string.number_of_chapters) + " " + book.sampleChapters.size,
-            style = MaterialTheme.typography.titleMedium,
+            text = stringResource(R.string.number_of_chapters) + " " + chapterSize,
+            style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.testTag("bookCardChapterNumberText")
         )
-        val accessedString = book.formatTime() ?: stringResource(R.string.not_accessed)
+        CardMetadata(subject, rights)
+
+        val accessedString = accessString(book)
+
         Text(
-            text = stringResource(R.string.last_read) + " " + accessedString,
-            style = MaterialTheme.typography.titleSmall,
+            text = accessedString,
+            style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.testTag("bookCardLastAccessedTest")
         )
     }
 }
 
 /**
- * Previews the [HomeScreen] in light and dark mode.
- *
- * @source https://developer.android.com/develop/ui/compose/tooling/previews#ui-mode
+ * Gets the Subject and Rights Metadata
  */
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
-fun HomeScreenPreview() {
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-    val mockViewModel = BookViewModel(listOf(sampleBook))
-    MobileDevProjectTheme {
-        HomeScreen(
-            modifier = Modifier,
-            bookViewModel = mockViewModel,
-            navController = rememberNavController(),
-            onToggleImmersive = {})
+private fun MetaData(metadata: List<Metadata>?): Pair<String, String> {
+    var subject = ""
+    var rights = ""
+    if (metadata != null) {
+        for (data in metadata) {
+            if (data.key == "Subject") {
+                subject = data.value
+            }
+            if (data.key == "Rights") {
+                rights = data.value
+            }
+        }
     }
+    return Pair(subject, rights)
 }
+
+/**
+ * Gets the access string according to book
+ */
+@Composable
+private fun accessString(book: Book): String {
+    var accessedString = stringResource(R.string.added_at) + " " + formatTime(book.dateAdded!!)
+    if (book.lastAccessed != null) {
+        accessedString =
+            stringResource(R.string.last_read) + " " + formatTime(book.lastAccessed!!)
+    }
+    return accessedString
+}
+
+/**
+ * Shows the metadata
+ */
+@Composable
+private fun CardMetadata(subject: String, rights: String) {
+    Text(
+        text = stringResource(R.string.subject) + " " + subject,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.testTag("bookCardSubjectText")
+    )
+    Text(
+        text = stringResource(R.string.rights) + " " + rights,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.testTag("bookCardRightsText")
+    )
+}
+
+/**
+ * Formats the time
+ */
+fun formatTime(time: LocalDateTime): String {
+    val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+    return time.format(formatter)
+}
+

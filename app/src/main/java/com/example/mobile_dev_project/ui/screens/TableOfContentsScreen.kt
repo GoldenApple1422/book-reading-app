@@ -1,6 +1,5 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,19 +20,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
-import java.time.LocalDateTime
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.ui.BookViewModel
 
 /**
  * The Table of Content Screen for the currently selected book.
@@ -50,7 +48,7 @@ fun TableOfContentsScreen(
     onChapterSelected: (Int) -> Unit,
     onToggleImmersive: () -> Unit,
 ) {
-    val book = bookViewModel.displayedBook
+    val book by bookViewModel.displayedBook.collectAsState()
 
     if (book == null) {
         Box(
@@ -84,13 +82,17 @@ fun TableOfContentsScreen(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("ToCColumn")
         ) {
-            ToCHeader(book.title)
+            ToCHeader(book!!.title, book!!.author, book!!.language)
             Spacer(
                 Modifier
                     .height(dimensionResource(R.dimen.spacing_medium))
                     .testTag("ToCSpacer")
             )
-            ToCList(chapters = book.sampleChapters, onChapterSelected = onChapterSelected)
+//            ToCList(chapters = book.sampleChapters, onChapterSelected = onChapterSelected)
+            val chapters by bookViewModel.allChapters.collectAsState()
+            ToCList(
+                chapters = chapters, onChapterSelected = onChapterSelected
+            )
         }
     }
 }
@@ -101,7 +103,7 @@ fun TableOfContentsScreen(
  * @param bookTitle The title of the book currently displayed.
  */
 @Composable
-private fun ToCHeader(bookTitle: String) {
+private fun ToCHeader(bookTitle: String, bookAuthor: String, bookLanguage: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -118,6 +120,7 @@ private fun ToCHeader(bookTitle: String) {
                 )
                 .testTag("ToCBookTitle")
         )
+        ToCDescription(bookAuthor, bookLanguage)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xsmall)),
@@ -142,6 +145,30 @@ private fun ToCHeader(bookTitle: String) {
         }
     }
 }
+@Composable
+private fun ToCDescription(author: String, language: String){
+    Column(
+        modifier = Modifier
+            .padding(
+                top = dimensionResource(R.dimen.spacing_small),
+                start = dimensionResource(R.dimen.spacing_xsmall)
+            )
+            .testTag("ToCDescriptionRow")
+    ) {
+        Text(
+            text = author,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag("ToCAuthorText")
+        )
+        Text(
+            text = language,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag("ToCLanguageText")
+        )
+    }
+}
 
 /**
  * The list of chapters for the [TableOfContentsScreen] of the currently selected book.
@@ -150,14 +177,14 @@ private fun ToCHeader(bookTitle: String) {
  * @param onChapterSelected Callback used to navigate to the chapter selected by the user.
  */
 @Composable
-private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
+private fun ToCList(chapters: List<Chapter>, onChapterSelected: (Int) -> Unit) {
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
         modifier = Modifier.testTag("ToCList")
     ) {
-        itemsIndexed(chapters) { index, chapterTitle ->
+        itemsIndexed(chapters) { index, chapter ->
             ToCListItem(
-                title = chapterTitle, index = index, onClick = { onChapterSelected(index) })
+                title = chapter.title, index = index, placeholder = chapter.contentPreview, onClick = { onChapterSelected(index) })
             Spacer(Modifier.height(dimensionResource(R.dimen.spacing_small)))
             if (index < chapters.lastIndex) {
                 HorizontalDivider(
@@ -178,7 +205,7 @@ private fun ToCList(chapters: List<String>, onChapterSelected: (Int) -> Unit) {
  * @param onClick Callback used for navigation to the selected chapter on click.
  */
 @Composable
-private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
+private fun ToCListItem(title: String, index: Int, placeholder: String, onClick: () -> Unit) {
     Surface(
         tonalElevation = dimensionResource(R.dimen.elevation_high),
         shape = MaterialTheme.shapes.medium,
@@ -198,10 +225,13 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.testTag("ToCListItemTitle_$index")
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("ToCListItemTitle_$index"),
             )/* TODO: Replace with snippet from actual chapter later */
             Text(
-                text = stringResource(R.string.chapter_text_placeholder),
+                text = placeholder,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -212,31 +242,4 @@ private fun ToCListItem(title: String, index: Int, onClick: () -> Unit) {
     }
 }
 
-/**
- * Preview function for displaying the [TableOfContentsScreen]
- */
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
-@Composable
-fun TableOfContentsPreview() {
-    // Mock data for preview
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-        TableOfContentsScreen(
-            bookViewModel = mockViewModel,
-            onChapterSelected = { /* Callback stub for preview */ },
-            onToggleImmersive = { /* Callback stub for preview */ })
-    }
-}
 

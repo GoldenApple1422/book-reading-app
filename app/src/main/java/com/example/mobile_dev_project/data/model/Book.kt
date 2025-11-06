@@ -1,0 +1,52 @@
+package com.example.mobile_dev_project.data.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import java.time.LocalDateTime
+
+/**
+ * Data class to represents a [Book]
+ * @param title The books title as [String]
+ * @param bookImageRes The [Int] id of the book cover drawable
+ * @param sampleChapters The book chapters as a [List] of [String]
+ * @param lastAccessedAt The last time the book as [LocalDateTime]
+ */
+@Entity(tableName = "books")
+class Book {
+    @PrimaryKey(autoGenerate = true)
+    var bookId: Int = 0
+    var title: String = ""
+    var author: String = ""
+    var sourceUrl: String = ""
+    var filePath: String = ""
+    var coverImagePath: String = ""
+    var dateAdded: LocalDateTime? = null
+    var lastAccessed: LocalDateTime? = null
+    var language: String = ""
+    var isDownloaded: Boolean = false
+
+
+    constructor()
+    constructor(
+        title: String,
+        author: String,
+        sourceUrl: String,
+        filePath: String,
+        coverImagePath: String,
+        dateAdded: LocalDateTime?,
+        lastAccessed: LocalDateTime?,
+        language: String,
+        isDownloaded: Boolean,
+    ) {
+        this.title = title
+        this.author = author
+        this.sourceUrl = sourceUrl
+        this.filePath = filePath
+        this.coverImagePath = coverImagePath
+        this.dateAdded = dateAdded
+        this.lastAccessed = lastAccessed
+        this.language = language
+        this.isDownloaded = isDownloaded
+    }
+}
+
