@@ -64,8 +64,8 @@ open class BookViewModel @Inject constructor(
     var currentChapterIndex by mutableIntStateOf(0)
 
     // https://stackoverflow.com/questions/77705334/observing-a-variables-state-within-a-viewmodel
-    val isDownloading = MutableStateFlow(false)
-    val statusMessageId = MutableStateFlow<Int?>(null)
+    open val isDownloading = MutableStateFlow(false)
+    open val statusMessageId = MutableStateFlow<Int?>(null)
     val downloadSuccessful = MutableStateFlow(false)
 
     private val _chapterSizes = MutableStateFlow<Map<Int, Int>>(emptyMap())
@@ -216,7 +216,7 @@ open class BookViewModel @Inject constructor(
      * Calls the downloadBook function in a coroutine and sets the isDownloading and statusMessage values
      * @param url [String] of the book to download
      */
-    fun downloadBookFromUrl(url: String) {
+    open fun downloadBookFromUrl(url: String) {
         // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
         // https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html#dispatchers-and-threads
         viewModelScope.launch(Dispatchers.IO) {

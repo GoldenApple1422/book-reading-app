@@ -58,7 +58,7 @@ class ReadingScreenKtTest {
         hiltRule.inject()
         // https://developer.android.com/develop/ui/compose/testing
         vm = composeTestRule.activity.viewModels<BookViewModel>().value
-        context = mock()
+        context = composeTestRule.activity
         val mockClient = mock<OkHttpClient>()
         fr = FileRepository(composeTestRule.activity, mockClient)
         if(vm.allBooks.value.isEmpty()) {
