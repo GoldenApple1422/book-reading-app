@@ -475,7 +475,6 @@ open class BookViewModel @Inject constructor(
 
             Log.d(TAG, "Starting initial downloads (${bookUrls.size})")
             for (url in bookUrls) {
-                Log.d(TAG, "Downloading initial book: $url")
                 downloadBookFromUrl(url)
             }
 
