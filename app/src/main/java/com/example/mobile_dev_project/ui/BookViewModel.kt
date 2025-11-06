@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui
 
 import android.util.Log
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -57,7 +58,6 @@ open class BookViewModel @Inject constructor(
 
     private val _allMetaData = MutableStateFlow<Map<Int, List<Metadata>>>(emptyMap())
     val allMetadata: StateFlow<Map<Int, List<Metadata>>> = _allMetaData.asStateFlow()
-
 
     var books = mutableStateListOf<Book>()
     open var searchText by mutableStateOf<String>("")
@@ -464,10 +464,22 @@ open class BookViewModel @Inject constructor(
      * @param bookUrls The URLs of the books to download
      */
     open fun downloadInitialBooks(bookUrls: Array<String>) {
-        if(_allBooks.value.isNotEmpty()) return
-        // https://kotlinlang.org/docs/control-flow.html#arrays
-        for(url in bookUrls) {
-            downloadBookFromUrl(url)
+        // https://developer.android.com/topic/libraries/architecture/coroutines#viewmodelscope
+        viewModelScope.launch(Dispatchers.IO) {
+            val existingBooks = repository.allBooks.first() // get DB state once
+            if (existingBooks.isNotEmpty()) {
+                Log.d(TAG, "Books already exist (${existingBooks.size}), skipping initial download.")
+                // https://stackoverflow.com/questions/40160489/kotlin-whats-does-return-mean
+                return@launch
+            }
+
+            Log.d(TAG, "Starting initial downloads (${bookUrls.size})")
+            for (url in bookUrls) {
+                Log.d(TAG, "Downloading initial book: $url")
+                downloadBookFromUrl(url)
+            }
+
+            Log.d(TAG, "Finished downloading initial books")
         }
     }
 }
