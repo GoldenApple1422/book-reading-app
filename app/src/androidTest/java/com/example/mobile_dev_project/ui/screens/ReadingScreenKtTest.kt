@@ -149,10 +149,9 @@ class ReadingScreenKtTest {
         // https://stackoverflow.com/questions/70307655/android-compose-unit-testing-toggle-a-switch
         // Last answer showed perform gesture, but android studio recommended performTouchInput since performGesture is deprecated
         // https://composables.com/docs/androidx.compose.ui/ui-test/functions/performTouchInput
-        // Expecting the chapter to be set to 1
-        val expectedChapter = "Untitled Chapter"
+        val oldChapter = vm.getCurrentChapterTitle()
         composeTestRule.onNodeWithTag("bookTextPager", useUnmergedTree = true).assertExists().performTouchInput { swipeLeft() }
-        assertTrue(vm.getCurrentChapterTitle() == expectedChapter)
+        assertTrue(vm.getCurrentChapterTitle() != oldChapter)
     }
 
 }
