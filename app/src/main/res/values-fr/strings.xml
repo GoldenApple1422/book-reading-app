@@ -87,8 +87,8 @@
         <item name="pp_url">https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
         <item name="frank_url">https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
         <item name="nat_phil_url">https://www.gutenberg.org/cache/epub/52921/pg52921-h.zip</item>
-        <item name="boys_new_url">https://gutenberg.org/cache/epub/46232/pg46232-h.zip</item>
     </string-array>
+    <string name="boys_new_url">https://gutenberg.org/cache/epub/46232/pg46232-h.zip</string>
 
     <!-- Book Images -->
     <string-array name="image_array">
