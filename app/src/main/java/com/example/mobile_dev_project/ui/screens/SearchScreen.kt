@@ -26,20 +26,17 @@ import com.example.mobile_dev_project.ui.BookViewModel
  * The Search Screen for the Readroid App.
  *
  * @param bookViewModel The [BookViewModel] that enables state handling for searching.
- * @param onSearch Callback for handling the search functionality.
  */
 @Composable
 fun SearchScreen(
     bookViewModel: BookViewModel,
-    onSearch: (String) -> Unit
 ) {
     Header(bookViewModel)
-    SearchBar(bookViewModel, onSearch)
+    SearchBar(bookViewModel)
 }
 
 /**
  * The header/title for the [SearchScreen]
- *
  * @param bookViewModel The [BookViewModel] used for getting the book title.
  */
 @Composable
@@ -66,12 +63,10 @@ fun Header(bookViewModel: BookViewModel) {
  * The search bar text field for searching within the book.
  *
  * @param bookViewModel The [BookViewModel] used for state necessary for searching.
- * @param onSearch Callback for handling the search functionality.
  */
 @Composable
 fun SearchBar(
     bookViewModel: BookViewModel,
-    onSearch: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -109,7 +104,7 @@ fun SearchBar(
             }
         )
         Button(
-            onClick = { onSearch(bookViewModel.searchText) },
+            onClick = { bookViewModel.searchBook() },
             modifier = Modifier.testTag("searchButton")
         ) {
             Text(
