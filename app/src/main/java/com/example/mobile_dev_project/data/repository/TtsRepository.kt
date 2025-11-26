@@ -2,11 +2,15 @@ package com.example.mobile_dev_project.data.repository
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import androidx.compose.ui.text.TextRange
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
 import java.util.Locale
+import java.util.UUID
 
 sealed class TtsState {
     object Idle : TtsState()
@@ -68,5 +72,33 @@ class TtsRepository(
 
         _ttsState.value = TtsState.Playing
         speakChunk()
+    }
+
+    private fun speakChunk() {
+        val chunk = chapterText.drop(currentOffset).take(1200)
+        if (chunk.isEmpty()) {
+            _ttsState.value = TtsState.Stopped
+            return
+        }
+
+        val id = UUID.randomUUID().toString()
+        tts?.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, id)
+
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                scope.launch {
+                    _highlight.emit(TextRange(currentOffset, currentOffset + chunk.length))
+                }
+            }
+
+            override fun onDone(utteranceId: String?) {
+                currentOffset = chunk.length
+                speakChunk()
+            }
+
+            override fun onError(utteranceId: String?) {
+                _ttsState.value = TtsState.Error
+            }
+        })
     }
 }
