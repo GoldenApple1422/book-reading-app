@@ -27,6 +27,10 @@
     <string name="search_icon">Search Icon</string>
     <string name="tap_indication">Tap here to toggle immersive mode</string>
     <string name="tts_icon">TTS Icon</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="rate_slider">Change Rate</string>
+    <string name="pitch_slider">Change Pitch</string>
 
     <!-- Search Screen -->
     <string name="search_title">Search Within %s</string>

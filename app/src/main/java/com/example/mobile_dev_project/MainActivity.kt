@@ -334,12 +334,25 @@ private fun TTSDropDown(bookViewModel: BookViewModel) {
         expanded = bookViewModel.ttsMenuExpanded.value,
         onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false }
     ) {
+        if(!bookViewModel.ttsPlaying.value){
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.play)) },
+                onClick = { bookViewModel.ttsPlaying.value = true }
+            )
+        }else{
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.pause)) },
+                onClick = { bookViewModel.ttsPlaying.value = false }
+            )
+        }
+
+
         DropdownMenuItem(
-            text = { Text("Option 1") },
+            text = { Text(stringResource(R.string.rate_slider)) },
             onClick = { /* Do something... */ }
         )
         DropdownMenuItem(
-            text = { Text("Option 2") },
+            text = { Text(stringResource(R.string.pitch_slider)) },
             onClick = { /* Do something... */ }
         )
     }
