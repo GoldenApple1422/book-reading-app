@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -86,6 +88,8 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material3.Icon
 
 
 @AndroidEntryPoint
@@ -340,16 +344,21 @@ private fun TTSDropDown(bookViewModel: BookViewModel) {
             if(!bookViewModel.ttsPlaying.value){
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.play)) },
-                    onClick = { bookViewModel.ttsPlaying.value = true }
+                    onClick = { bookViewModel.ttsPlaying.value = true },
+                    leadingIcon = {Icon(Icons.Filled.PlayArrow, contentDescription = null)}
+
                 )
             }else{
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.pause)) },
-                    onClick = { bookViewModel.ttsPlaying.value = false }
+                    onClick = { bookViewModel.ttsPlaying.value = false },
+                    leadingIcon = {Icon(Icons.Filled.Pause, contentDescription = null)}
+
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.stop)) },
-                    onClick = { bookViewModel.ttsPlaying.value = false }
+                    onClick = { bookViewModel.ttsPlaying.value = false },
+                    leadingIcon = {Icon(Icons.Filled.Clear, contentDescription = null)}
                 )
             }
             DropdownMenuItem(
