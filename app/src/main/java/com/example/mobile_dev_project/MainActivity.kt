@@ -240,10 +240,6 @@ private fun AppNavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-                    onSearch = { query ->
-                        // TODO: ADD SEARCH FUNCTIONALITY
-                        navController.navigate(NavRoutes.Reading.route)
-                    }
                 )
             }
             composable(NavRoutes.Reading.route) {
@@ -547,10 +543,6 @@ private fun NavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-                    onSearch = { query ->
-                        // TODO: ADD SEARCH FUNCTIONALITY
-                        navController.navigate(NavRoutes.Reading.route)
-                    }
                 )
             }
             composable(NavRoutes.Reading.route) {
