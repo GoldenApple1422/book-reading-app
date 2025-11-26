@@ -488,4 +488,30 @@ open class BookViewModel @Inject constructor(
             Log.d(TAG, "Finished downloading initial books")
         }
     }
+    fun searchBook(): List<List<Int>> {
+        val indices = mutableListOf<List<Int>>()
+        for(chapter in _allChapters.value) {
+            // https://developer.android.com/reference/java/io/File
+            val file = File(chapter.htmlPath)
+            // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/read-text.html
+            val htmlContent = file.readText()
+            val chapterIndices = getIndices(htmlContent)
+            indices.add(chapterIndices)
+        }
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-list.html
+        val results = indices.toList()
+        Log.d(TAG, "Search results: $results")
+        return results
+    }
+    private fun getIndices(htmlContent: String): List<Int> {
+        val indices = mutableListOf<Int>()
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/index-of.html
+        var index = htmlContent.indexOf(searchText, ignoreCase = false)
+        while (index != -1) {
+            indices.add(index)
+            index = htmlContent.indexOf(searchText, index + 1, ignoreCase = false)
+        }
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-list.html
+        return indices.toList()
+    }
 }

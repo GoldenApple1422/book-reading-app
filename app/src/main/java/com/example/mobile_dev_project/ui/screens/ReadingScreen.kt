@@ -224,6 +224,7 @@ fun TextView(page: Int, bookViewModel: BookViewModel) {
                 // https://developer.android.com/reference/java/io/File
                 // Done so that the WebView can load the HTML file
                 val file = File(chapterPath)
+                // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/read-text.html
                 val htmlContent = file.readText()
                 val baseUrl = "file://${file.parent}/"
                 val styledHtml = """
