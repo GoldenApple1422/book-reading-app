@@ -297,7 +297,7 @@ fun TopBar(navController: NavHostController) {
         actions = {
             // Search button only appears on reading screen
             if (currentRoute == NavRoutes.Reading.route) {
-                Button(onClick = {}){
+                Button(onClick = {}, modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))){
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = stringResource(R.string.tts_icon)
