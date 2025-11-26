@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -150,7 +152,7 @@ fun AdaptiveScaffold(
 ) {
     Scaffold(
         topBar = {
-            if (!isImmersive) TopBar(navController)
+            if (!isImmersive) TopBar(navController, bookViewModel = bookViewModel)
         },
         bottomBar = {
             if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
@@ -258,7 +260,7 @@ private fun AppNavHostContainer(
 }
 
 @Composable
-fun TopBar(navController: NavHostController) {
+fun TopBar(navController: NavHostController, bookViewModel: BookViewModel) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -297,12 +299,7 @@ fun TopBar(navController: NavHostController) {
         actions = {
             // Search button only appears on reading screen
             if (currentRoute == NavRoutes.Reading.route) {
-                Button(onClick = {}, modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))){
-                    Icon(
-                        imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = stringResource(R.string.tts_icon)
-                    )
-                }
+                TTSDropDown(bookViewModel = bookViewModel)
 
                 Button(
                     onClick = { navController.navigate(NavRoutes.Search.route) },
@@ -322,6 +319,30 @@ fun TopBar(navController: NavHostController) {
         },
         colors = TopAppBarDefaults.topAppBarColors()
     )
+}
+
+@Composable
+private fun TTSDropDown(bookViewModel: BookViewModel) {
+
+    Button(onClick = { bookViewModel.ttsMenuExpanded.value = !bookViewModel.ttsMenuExpanded.value }, modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))) {
+        Icon(
+            imageVector = Icons.Filled.PlayArrow,
+            contentDescription = stringResource(R.string.tts_icon)
+        )
+    }
+    DropdownMenu(
+        expanded = bookViewModel.ttsMenuExpanded.value,
+        onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false }
+    ) {
+        DropdownMenuItem(
+            text = { Text("Option 1") },
+            onClick = { /* Do something... */ }
+        )
+        DropdownMenuItem(
+            text = { Text("Option 2") },
+            onClick = { /* Do something... */ }
+        )
+    }
 }
 
 @Composable
