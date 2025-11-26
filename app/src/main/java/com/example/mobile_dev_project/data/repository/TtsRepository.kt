@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
 
 sealed class TtsState {
     object Idle : TtsState()
@@ -36,5 +37,16 @@ class TtsRepository(
 
     init {
         tts = TextToSpeech(context, this)
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            initializaed = true
+            tts?.language = Locale.ENGLISH
+            tts?.setSpeechRate(_speechRate.value)
+            tts?.setPitch(_pitchValue.value)
+        } else {
+            println("TextToSpeech initialization failed.")
+        }
     }
 }
