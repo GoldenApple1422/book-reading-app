@@ -27,4 +27,14 @@ class TtsRepository(
 
     private val _pitchValue = MutableStateFlow(0.5f)
     val pitchValue = _pitchValue.asStateFlow()
+
+    private var tts: TextToSpeech? = null
+    private var initializaed = false
+
+    private var chapterText: String? = ""
+    private var currentOffset = 0
+
+    init {
+        tts = TextToSpeech(context, this)
+    }
 }
