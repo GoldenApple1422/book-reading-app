@@ -481,25 +481,39 @@ open class BookViewModel @Inject constructor(
             Log.d(TAG, "Finished downloading initial books")
         }
     }
-    fun searchBook(): List<List<Int>> {
-        val indices = mutableListOf<List<Int>>()
+
+    /**
+     * Searches in the chapters of the displayed book to retrieve the indices of the search query
+     * @return A map of chapters to the indices of the search query
+     */
+    fun searchBook(): Map<Chapter, List<Int>> {
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
+        val indicesMap = mutableMapOf<Chapter, List<Int>>()
         for(chapter in _allChapters.value) {
             // https://developer.android.com/reference/java/io/File
             val file = File(chapter.htmlPath)
             // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/read-text.html
             val htmlContent = file.readText()
             val chapterIndices = getIndices(htmlContent)
-            indices.add(chapterIndices)
+            if(chapterIndices.isEmpty()) continue
+            indicesMap[chapter] = chapterIndices
         }
-        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-list.html
-        val results = indices.toList()
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-map.html
+        val results = indicesMap.toMap()
         Log.d(TAG, "Search results: $results")
         return results
     }
+
+    /**
+     * Retrieves the indices of the search query in the HTML content
+     * @param htmlContent The HTML content to search in
+     * @return A list of Ints, where each Int is the index of the search query
+     */
     private fun getIndices(htmlContent: String): List<Int> {
         val indices = mutableListOf<Int>()
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/index-of.html
-        var index = htmlContent.indexOf(searchText, ignoreCase = false)
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/trim.html
+        var index = htmlContent.indexOf(searchText.trim(), ignoreCase = false)
         while (index != -1) {
             indices.add(index)
             index = htmlContent.indexOf(searchText, index + 1, ignoreCase = false)
