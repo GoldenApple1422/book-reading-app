@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.jsoup.Jsoup
 import java.util.Locale
 
 sealed class TtsState {
@@ -47,6 +48,16 @@ class TtsRepository(
             tts?.setPitch(_pitchValue.value)
         } else {
             println("TextToSpeech initialization failed.")
+            _ttsState.value = TtsState.Error
         }
+    }
+
+    suspend fun prepareChapter(html: String) {
+        _ttsState.value = TtsState.Preparing
+
+        chapterText = Jsoup.parse(html).text()
+        currentOffset = 0
+
+        _ttsState.value = TtsState.Paused
     }
 }
