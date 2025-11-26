@@ -60,4 +60,13 @@ class TtsRepository(
 
         _ttsState.value = TtsState.Paused
     }
+
+    fun play() {
+        if (!initializaed || chapterText.isEmpty()) {
+            return
+        }
+
+        _ttsState.value = TtsState.Playing
+        speakChunk()
+    }
 }
