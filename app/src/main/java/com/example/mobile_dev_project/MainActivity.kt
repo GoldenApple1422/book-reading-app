@@ -38,6 +38,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -332,29 +333,45 @@ private fun TTSDropDown(bookViewModel: BookViewModel) {
     }
     DropdownMenu(
         expanded = bookViewModel.ttsMenuExpanded.value,
-        onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false }
+        onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false },
+        modifier = Modifier.fillMaxWidth()
     ) {
-        if(!bookViewModel.ttsPlaying.value){
+        Column(){
+            if(!bookViewModel.ttsPlaying.value){
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.play)) },
+                    onClick = { bookViewModel.ttsPlaying.value = true }
+                )
+            }else{
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.pause)) },
+                    onClick = { bookViewModel.ttsPlaying.value = false }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.stop)) },
+                    onClick = { bookViewModel.ttsPlaying.value = false }
+                )
+            }
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.play)) },
-                onClick = { bookViewModel.ttsPlaying.value = true }
+                text = { Text(stringResource(R.string.rate_slider)) },
+                onClick = { /* Do something... */ }
             )
-        }else{
+            Slider(
+                value = bookViewModel.rateSlider.floatValue,
+                onValueChange = { bookViewModel.rateSlider.floatValue = it }
+            )
+            Text(text = bookViewModel.rateSlider.floatValue.toString())
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.pause)) },
-                onClick = { bookViewModel.ttsPlaying.value = false }
+                text = { Text(stringResource(R.string.pitch_slider)) },
+                onClick = { /* Do something... */ }
             )
+            Slider(
+                value = bookViewModel.pitchSlider.floatValue,
+                onValueChange = { bookViewModel.pitchSlider.floatValue = it }
+            )
+            Text(text = bookViewModel.pitchSlider.floatValue.toString())
         }
 
-
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.rate_slider)) },
-            onClick = { /* Do something... */ }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.pitch_slider)) },
-            onClick = { /* Do something... */ }
-        )
     }
 }
 

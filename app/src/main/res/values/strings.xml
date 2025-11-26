@@ -31,6 +31,7 @@
     <string name="play">Play</string>
     <string name="rate_slider">Change Rate</string>
     <string name="pitch_slider">Change Pitch</string>
+    <string name="stop">Stop</string>
 
     <!-- Search Screen -->
     <string name="search_title">Search Within %s</string>

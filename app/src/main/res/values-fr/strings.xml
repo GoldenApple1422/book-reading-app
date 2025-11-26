@@ -32,6 +32,8 @@
     <string name="play">Jouer</string>
     <string name="rate_slider">Changé le Taux</string>
     <string name="pitch_slider">Changé le Pas</string>
+    <string name="stop">Arrêt</string>
+
     <!-- Search Screen -->
     <string name="search_title">Recherche dans %s</string>
     <string name="search_subtitle">Trouver mots, phrases ou sujets</string>
