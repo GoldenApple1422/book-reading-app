@@ -22,23 +22,27 @@ sealed class TtsState {
 }
 
 class TtsRepository(
-    private val context: Context,
-    private val scope: CoroutineScope
+    private val context: Context, private val scope: CoroutineScope
 ) : TextToSpeech.OnInitListener {
     private val _ttsState = MutableStateFlow<TtsState>(TtsState.Idle)
     val ttsState = _ttsState.asStateFlow()
 
-    private val _speechRate = MutableStateFlow(0.5f)
+    private var _speechRate = MutableStateFlow(0.5f)
     val speechRate = _speechRate.asStateFlow()
 
-    private val _pitchValue = MutableStateFlow(0.5f)
+    private var _pitchValue = MutableStateFlow(0.5f)
     val pitchValue = _pitchValue.asStateFlow()
 
-    private var tts: TextToSpeech? = null
-    private var initializaed = false
+    private val _highlight = MutableStateFlow<TextRange?>(null)
+    val highlight = _highlight.asStateFlow()
 
-    private var chapterText: String? = ""
-    private var currentOffset = 0
+    private var tts: TextToSpeech? = null
+    private var initialized = false
+
+    private var chapterText: String = ""
+    private var currentChapter: Int = 0
+    private var currentOffset: Int = 0
+    private var lastChunkLength: Int = 0
 
     init {
         tts = TextToSpeech(context, this)
@@ -46,7 +50,7 @@ class TtsRepository(
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            initializaed = true
+            initialized = true
             tts?.language = Locale.ENGLISH
             tts?.setSpeechRate(_speechRate.value)
             tts?.setPitch(_pitchValue.value)
@@ -66,11 +70,7 @@ class TtsRepository(
     }
 
     fun play() {
-        if (!initializaed || chapterText.isEmpty()) {
-            return
-        }
-
-        _ttsState.value = TtsState.Playing
+        if (!initialized || chapterText.isEmpty()) return
         speakChunk()
     }
 
