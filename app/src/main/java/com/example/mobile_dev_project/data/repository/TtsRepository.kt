@@ -110,5 +110,18 @@ class TtsRepository(
                 _ttsState.value = TtsState.Error
             }
         })
+    fun seekTo(position: Int) {
+        currentOffset = position.coerceIn(0, chapterText.length)
+        _ttsState.value = TtsState.Paused
+    }
+
+    fun setRate(value: Float) {
+        _speechRate.value = value
+        tts?.setSpeechRate(value)
+    }
+
+    fun setPitch(value: Float) {
+        _pitchValue.value = value
+        tts?.setPitch(value)
     }
 }
