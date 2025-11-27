@@ -15,10 +15,10 @@ import java.util.UUID
 sealed class TtsState {
     object Idle : TtsState()
     object Preparing : TtsState()
-    object Playing : TtsState(chapter, offset)
+    data class Playing(val chapter: Int, val offset: Int) : TtsState()
     object Paused : TtsState()
     object Stopped : TtsState()
-    object Error : TtsState()
+    data class Error(val message: String) : TtsState()
 }
 
 class TtsRepository(
