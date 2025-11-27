@@ -60,9 +60,10 @@ class TtsRepository(
         }
     }
 
-    suspend fun prepareChapter(html: String) {
+    suspend fun prepareChapter(chapter: Int, html: String) {
         _ttsState.value = TtsState.Preparing
 
+        currentChapter = chapter
         chapterText = Jsoup.parse(html).text()
         currentOffset = 0
 
