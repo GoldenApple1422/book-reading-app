@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,6 +91,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material3.Icon
+import kotlin.math.round
 
 
 @AndroidEntryPoint
@@ -340,48 +342,73 @@ private fun TTSDropDown(bookViewModel: BookViewModel) {
         onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false },
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(){
-            if(!bookViewModel.ttsPlaying.value){
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.play)) },
-                    onClick = { bookViewModel.ttsPlaying.value = true },
-                    leadingIcon = {Icon(Icons.Filled.PlayArrow, contentDescription = null)}
-
-                )
-            }else{
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.pause)) },
-                    onClick = { bookViewModel.ttsPlaying.value = false },
-                    leadingIcon = {Icon(Icons.Filled.Pause, contentDescription = null)}
-
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.stop)) },
-                    onClick = { bookViewModel.ttsPlaying.value = false },
-                    leadingIcon = {Icon(Icons.Filled.Clear, contentDescription = null)}
-                )
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.rate_slider)) },
-                onClick = { /* Do something... */ }
-            )
-            Slider(
-                value = bookViewModel.rateSlider.floatValue,
-                onValueChange = { bookViewModel.rateSlider.floatValue = it }
-            )
-            Text(text = bookViewModel.rateSlider.floatValue.toString())
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.pitch_slider)) },
-                onClick = { /* Do something... */ }
-            )
-            Slider(
-                value = bookViewModel.pitchSlider.floatValue,
-                onValueChange = { bookViewModel.pitchSlider.floatValue = it }
-            )
-            Text(text = bookViewModel.pitchSlider.floatValue.toString())
+        Column(modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_large)),
+            horizontalAlignment = Alignment.CenterHorizontally){
+            TTSControls(bookViewModel)
+            TTSSliders(bookViewModel)
         }
 
     }
+}
+
+@Composable
+private fun TTSControls(bookViewModel: BookViewModel) {
+    Row(modifier = Modifier.fillMaxWidth()
+        ,horizontalArrangement = Arrangement.SpaceEvenly) {
+//        if (!bookViewModel.ttsPlaying.value) {
+//            DropdownMenuItem(
+//                text = { Text(stringResource(R.string.play)) },
+//                onClick = { bookViewModel.ttsPlaying.value = true },
+//                leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) }
+//            )
+            Button(onClick = { bookViewModel.ttsPlaying.value = true }) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
+            }
+//        } else {
+//            DropdownMenuItem(
+//                text = { Text(stringResource(R.string.pause)) },
+//                onClick = { bookViewModel.ttsPlaying.value = false },
+//                leadingIcon = { Icon(Icons.Filled.Pause, contentDescription = null) }
+//
+//            )
+            Button(onClick = { bookViewModel.ttsPlaying.value = false }) {
+                Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
+            }
+//            DropdownMenuItem(
+//                text = { Text(stringResource(R.string.stop)) },
+//                onClick = { bookViewModel.ttsPlaying.value = false },
+//                leadingIcon = { Icon(Icons.Filled.Clear, contentDescription = null) }
+//            )
+//        }
+            Button(onClick = { bookViewModel.ttsPlaying.value = false }) {
+                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
+            }
+        }
+    }
+
+//}
+
+@Composable
+private fun TTSSliders(bookViewModel: BookViewModel) {
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.rate_slider)) },
+        onClick = { /* Do something... */ }
+    )
+    Slider(
+        value = bookViewModel.rateSlider.floatValue,
+        onValueChange = { bookViewModel.rateSlider.floatValue = it }
+    )
+    Text(text = (bookViewModel.rateSlider.floatValue * 100).toInt().toString())
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.pitch_slider)) },
+        onClick = { /* Do something... */ }
+    )
+    Slider(
+        value = bookViewModel.pitchSlider.floatValue,
+        onValueChange = { bookViewModel.pitchSlider.floatValue = it }
+    )
+    Text(text = (bookViewModel.pitchSlider.floatValue * 100).toInt().toString())
 }
 
 @Composable
