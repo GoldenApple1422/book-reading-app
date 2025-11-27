@@ -91,11 +91,20 @@ class TtsRepository(
                     _highlight.emit(TextRange(currentOffset, currentOffset + chunk.length))
                 }
             }
+    fun pause() {
+        tts?.stop()
+        _ttsState.value = TtsState.Paused
+    }
 
             override fun onDone(utteranceId: String?) {
                 currentOffset = chunk.length
                 speakChunk()
             }
+    fun stop() {
+        tts?.stop()
+        currentOffset = 0
+        _ttsState.value = TtsState.Stopped
+    }
 
             override fun onError(utteranceId: String?) {
                 _ttsState.value = TtsState.Error
