@@ -54,9 +54,31 @@ class TtsRepository(
             tts?.language = Locale.ENGLISH
             tts?.setSpeechRate(_speechRate.value)
             tts?.setPitch(_pitchValue.value)
+
+            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {
+                    scope.launch {
+                        _highlight.emit(
+                            TextRange(
+                                currentOffset,
+                                currentOffset + lastChunkLength
+                            )
+                        )
+                        _ttsState.emit(TtsState.Playing(currentChapter, currentOffset))
+                    }
+                }
+
+                override fun onDone(utteranceId: String?) {
+                    currentOffset += lastChunkLength
+                    speakChunk()
+                }
+
+                override fun onError(utteranceId: String?) {
+                    _ttsState.value = TtsState.Error("Playback error")
+                }
+            })
         } else {
-            println("TextToSpeech initialization failed.")
-            _ttsState.value = TtsState.Error
+            _ttsState.value = TtsState.Error("TTS initialization failed")
         }
     }
 
@@ -77,6 +99,8 @@ class TtsRepository(
 
     private fun speakChunk() {
         val chunk = chapterText.drop(currentOffset).take(1200)
+        lastChunkLength = chunk.length
+
         if (chunk.isEmpty()) {
             _ttsState.value = TtsState.Stopped
             return
@@ -84,32 +108,19 @@ class TtsRepository(
 
         val id = UUID.randomUUID().toString()
         tts?.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, id)
+    }
 
-        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {
-                scope.launch {
-                    _highlight.emit(TextRange(currentOffset, currentOffset + chunk.length))
-                }
-            }
     fun pause() {
         tts?.stop()
         _ttsState.value = TtsState.Paused
     }
 
-            override fun onDone(utteranceId: String?) {
-                currentOffset = chunk.length
-                speakChunk()
-            }
     fun stop() {
         tts?.stop()
         currentOffset = 0
         _ttsState.value = TtsState.Stopped
     }
 
-            override fun onError(utteranceId: String?) {
-                _ttsState.value = TtsState.Error
-            }
-        })
     fun seekTo(position: Int) {
         currentOffset = position.coerceIn(0, chapterText.length)
         _ttsState.value = TtsState.Paused
