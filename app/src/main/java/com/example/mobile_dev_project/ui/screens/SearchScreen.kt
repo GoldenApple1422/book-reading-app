@@ -1,6 +1,5 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,12 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
-import java.time.LocalDateTime
+import com.example.mobile_dev_project.ui.BookViewModel
 
 /**
  * The Search Screen for the Readroid App.
@@ -126,31 +121,4 @@ fun SearchBar(
     }
 }
 
-/**
- * Preview function for displaying the [SearchScreen]
- */
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview(showBackground = true, widthDp = 400)
-@Composable
-fun SearchScreenPreview() {
-    // Mock data for preview
-    val sampleBook = Book(
-        title = "Sample Book Title",
-        bookImageRes = R.drawable.tempbookimage,
-        sampleChapters = listOf(
-            "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-        ),
-        lastAccessedAt = LocalDateTime.now()
-    )
-
-    val mockViewModel = BookViewModel(listOf(sampleBook))
-    mockViewModel.setDisplayedBook("Sample Book Title")
-
-    MobileDevProjectTheme {
-        SearchScreen(
-            bookViewModel = mockViewModel,
-            onSearch = { /* Callback stub for preview */ }
-        )
-    }
-}
 

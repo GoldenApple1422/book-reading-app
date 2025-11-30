@@ -4,9 +4,12 @@ package com.example.mobile_dev_project
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Environment
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,7 +51,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -57,18 +62,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.data.repository.FileRepository
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
-import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -76,19 +80,11 @@ import com.example.mobile_dev_project.ui.screens.SearchScreen
 import com.example.mobile_dev_project.ui.screens.TableOfContentsScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
+import dagger.hilt.android.AndroidEntryPoint
+import java.io.File
 
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -124,116 +120,200 @@ fun AdaptiveAppPreview() {
 @ExperimentalMaterial3Api
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
     val navController = rememberNavController()
-    val bookViewModel: BookViewModel = viewModelInitialization()
+    val bookViewModel: BookViewModel = hiltViewModel()
     val (isImmersive, toggleImmersive) = rememberImmersiveController()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
         Medium -> AdaptiveNavigationType.NAVIGATION_RAIL
         else -> AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER
     }
+    bookViewModel.downloadInitialBooks(stringArrayResource(R.array.book_urls))
+    AdaptiveScaffold(
+        navController = navController,
+        bookViewModel = bookViewModel,
+        adaptiveNavigationType = adaptiveNavigationType,
+        isImmersive = isImmersive,
+        toggleImmersive = toggleImmersive,
+        modifier = modifier
+    )
+}
 
-    Scaffold(topBar = {
-        if (!isImmersive) {
-            // Source Stackoverflow:
-            // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
-            val backStackEntry by navController.currentBackStackEntryAsState()
-            val currentRoute = backStackEntry?.destination?.route
-            TopAppBar(
-                title = {
-                    if (currentRoute == NavRoutes.Home.route) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-
-                        ) {
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.titleLarge,
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-
-                        }
-
-                    }
-                }, navigationIcon = {
-                    if (currentRoute != NavRoutes.Home.route) {
-                        IconButton(onClick = { navController.popBackStack() }, modifier = Modifier.testTag("backButton")) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Default.ArrowBack,
-                                contentDescription = stringResource(R.string.navigate_back)
-                            )
-                        }
-                    }
-                }, actions = {
-                    // Search button only appears on reading screen
-                    if (currentRoute == NavRoutes.Reading.route) {
-                        Button(onClick = { navController.navigate(NavRoutes.Search.route) }, modifier = Modifier.testTag("searchButton")) {
-                            Text(
-                                text = stringResource(R.string.search),
-                                style = MaterialTheme.typography.titleSmall
-                            )
-                            Icon(
-                                // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
-                                imageVector = Icons.Filled.Search,
-                                contentDescription = stringResource(R.string.search_icon),
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors()
-            )
+@Composable
+fun AdaptiveScaffold(
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    adaptiveNavigationType: AdaptiveNavigationType,
+    isImmersive: Boolean,
+    toggleImmersive: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Scaffold(
+        topBar = {
+            if (!isImmersive) TopBar(navController)
+        },
+        bottomBar = {
+            if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
+                BottomNavigationBar(navController = navController)
+            }
         }
-    }, bottomBar = {
-        if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
-            BottomNavigationBar(navController = navController)
-        }
-    }) { paddingValues ->
-        Row(modifier = modifier.padding(paddingValues)) {
-            when (adaptiveNavigationType) {
-                AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER -> {
-                    if (!isImmersive) {
-                        PermanentNavigationDrawerComponent(
-                            navController = navController, bookViewModel = bookViewModel
-                        ) {
-                            NavHostContainer(
-                                navController = navController,
-                                bookViewModel = bookViewModel,
-                                toggleImmersive = toggleImmersive
-                            )
-                        }
-                    } else {
-                        NavHostContainer(
-                            navController = navController,
-                            bookViewModel = bookViewModel,
-                            toggleImmersive = toggleImmersive
-                        )
-                    }
-                }
+    ) { paddingValues ->
+        AdaptiveNavigationLayout(
+            navController = navController,
+            bookViewModel = bookViewModel,
+            adaptiveNavigationType = adaptiveNavigationType,
+            isImmersive = isImmersive,
+            toggleImmersive = toggleImmersive,
+            modifier = modifier.padding(paddingValues)
+        )
+    }
+}
 
-                AdaptiveNavigationType.NAVIGATION_RAIL -> {
-                    Row {
-                        if (!isImmersive) NavigationRailComponent(navController)
-                        NavHostContainer(
-                            navController = navController,
-                            bookViewModel = bookViewModel,
-                            toggleImmersive = toggleImmersive
-                        )
-                    }
-                }
-
-                else -> {
-                    NavHostContainer(
+@Composable
+fun AdaptiveNavigationLayout(
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    adaptiveNavigationType: AdaptiveNavigationType,
+    isImmersive: Boolean,
+    toggleImmersive: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier) {
+        when (adaptiveNavigationType) {
+            AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER -> {
+                if (!isImmersive) {
+                    PermanentNavigationDrawerComponent(
                         navController = navController,
-                        bookViewModel = bookViewModel,
-                        toggleImmersive = toggleImmersive
-                    )
+                        bookViewModel = bookViewModel
+                    ) {
+                        AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                    }
+                } else {
+                    AppNavHostContainer(navController, bookViewModel, toggleImmersive)
                 }
+            }
+
+            AdaptiveNavigationType.NAVIGATION_RAIL -> {
+                Row {
+                    if (!isImmersive) NavigationRailComponent(navController)
+                    AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                }
+            }
+
+            AdaptiveNavigationType.BOTTOM_NAVIGATION -> {
+                AppNavHostContainer(navController, bookViewModel, toggleImmersive)
             }
         }
     }
+}
+
+@Composable
+private fun AppNavHostContainer(
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    toggleImmersive: () -> Unit
+) {
+    Box(Modifier.fillMaxSize()) {
+        // Source: Navigation Compose official docs
+        NavHost(
+            navController = navController,
+            startDestination = NavRoutes.Home.route
+        ) {
+            composable(NavRoutes.Home.route) {
+                HomeScreen(
+                    modifier = Modifier,
+                    bookViewModel,
+                    navController,
+                    onToggleImmersive = toggleImmersive
+                )
+            }
+            composable(NavRoutes.Download.route) { DownloadScreen(bookViewModel) }
+            composable(NavRoutes.Search.route) {
+                SearchScreen(
+                    bookViewModel = bookViewModel,
+                    onSearch = { query ->
+                        // TODO: ADD SEARCH FUNCTIONALITY
+                        navController.navigate(NavRoutes.Reading.route)
+                    }
+                )
+            }
+            composable(NavRoutes.Reading.route) {
+                ReadingScreen(
+                    bookViewModel = bookViewModel,
+                    onToggleImmersive = toggleImmersive
+                )
+            }
+            composable(NavRoutes.TableOfContents.route) {
+                TableOfContentsScreen(
+                    bookViewModel = bookViewModel,
+                    onChapterSelected = { index ->
+                        bookViewModel.setCurrentChapter(index)
+                        navController.navigate(NavRoutes.Reading.route)
+                    },
+                    onToggleImmersive = toggleImmersive
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TopBar(navController: NavHostController) {
+    // Source Stackoverflow:
+    // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    TopAppBar(
+        title = {
+            if (currentRoute == NavRoutes.Home.route) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+            }
+        },
+        navigationIcon = {
+            if (currentRoute != NavRoutes.Home.route) {
+                IconButton(
+                    onClick = { navController.popBackStack() },
+                    modifier = Modifier.testTag("backButton")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.navigate_back)
+                    )
+                }
+            }
+        },
+        actions = {
+            // Search button only appears on reading screen
+            if (currentRoute == NavRoutes.Reading.route) {
+                Button(
+                    onClick = { navController.navigate(NavRoutes.Search.route) },
+                    modifier = Modifier.testTag("searchButton")
+                ) {
+                    Text(
+                        text = stringResource(R.string.search),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Icon(
+                        // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.search_icon),
+                    )
+                }
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors()
+    )
 }
 
 @Composable
@@ -313,23 +393,6 @@ fun PermanentNavigationDrawerComponent(
     )
 }
 
-@Composable
-fun viewModelInitialization(): BookViewModel {
-    val book1Title = stringResource(R.string.book1)
-    val book2Title = stringResource(R.string.book2)
-    val book3Title = stringResource(R.string.book3)
-    val chapters = stringArrayResource(R.array.chapters).toList()
-    val bookImage = R.drawable.tempbookimage
-    val baseBooks = mutableListOf<Book>()
-    baseBooks.add(Book(book1Title, bookImage, chapters, null))
-    baseBooks.add(Book(book2Title, bookImage, chapters, null))
-    baseBooks.add(Book(book3Title, bookImage, chapters, null))
-    val factory = viewModelFactory {
-        initializer { BookViewModel(baseBooks) }
-    }
-    return viewModel(factory = factory)
-}
-
 
 @Composable
 fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
@@ -373,7 +436,7 @@ private fun NavHostContainer(
                     onToggleImmersive = toggleImmersive
                 )
             }
-            composable(NavRoutes.Download.route) { DownloadScreen() }
+            composable(NavRoutes.Download.route) { DownloadScreen(bookViewModel) }
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,

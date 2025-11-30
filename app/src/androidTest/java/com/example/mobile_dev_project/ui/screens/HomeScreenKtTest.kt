@@ -11,37 +11,29 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.mobile_dev_project.MockBookViewModel
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.data.Book
-import com.example.mobile_dev_project.ui.data.BookViewModel
+import com.example.mobile_dev_project.data.model.Book
+import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenKtTest {
 
     @get: Rule
     val composeTestRule = createComposeRule()
-    private val mockViewModel = setUpViewModel()
 
-    private fun setUpViewModel(): BookViewModel {
-        val sampleBook = Book(
-            title = "Sample Book Title",
-            bookImageRes = R.drawable.tempbookimage,
-            sampleChapters = listOf(
-                "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"
-            ),
-            lastAccessedAt = null
-        )
-        val mockViewModel = BookViewModel(listOf(sampleBook))
-        return mockViewModel
-    }
+    private lateinit var mockViewModel : BookViewModel
 
     @Before
     fun setUp() {
+        mockViewModel = MockBookViewModel()
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 HomeScreen(
@@ -180,25 +172,36 @@ class HomeScreenKtTest {
             hasTestTag("bookCardInformationColumn") and
                     hasParent(hasTestTag("bookCardRow")),
             useUnmergedTree = true
-        ).assertExists().assertIsDisplayed().onChildren().assertCountEquals(3)
+        ).assertExists().assertIsDisplayed().onChildren().assertCountEquals(5)
 
         composeTestRule.onNode(
             hasTestTag("bookCardTitleText") and
                     hasParent(hasTestTag("bookCardInformationColumn")),
             useUnmergedTree = true
-        ).assertExists().assertIsDisplayed().assertTextContains("Sample Book Title")
+        ).assertExists().assertIsDisplayed().assertTextContains("Mock Book")
 
         composeTestRule.onNode(
             hasTestTag("bookCardChapterNumberText") and
                     hasParent(hasTestTag("bookCardInformationColumn")),
             useUnmergedTree = true
-        ).assertExists().assertIsDisplayed().assertTextContains("Number of Chapters: 5")
+        ).assertExists().assertIsDisplayed().assertTextContains("Number of Chapters: 3")
 
         composeTestRule.onNode(
             hasTestTag("bookCardLastAccessedTest") and
                     hasParent(hasTestTag("bookCardInformationColumn")),
             useUnmergedTree = true
-        ).assertExists().assertIsDisplayed().assertTextContains("Last read at: Not Read Yet")
+        ).assertExists().assertIsDisplayed()
+
+        composeTestRule.onNode(
+            hasTestTag("bookCardSubjectText") and
+                    hasParent(hasTestTag("bookCardInformationColumn")),
+            useUnmergedTree = true
+        ).assertExists().assertIsDisplayed().assertTextContains("Subject: this is a subject")
+        composeTestRule.onNode(
+            hasTestTag("bookCardRightsText") and
+                    hasParent(hasTestTag("bookCardInformationColumn")),
+            useUnmergedTree = true
+        ).assertExists().assertIsDisplayed().assertTextContains("Rights: this is a right")
 
     }
 }
