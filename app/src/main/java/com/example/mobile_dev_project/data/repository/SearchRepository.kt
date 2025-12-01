@@ -47,7 +47,7 @@ class SearchRepository {
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/trim.html
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/index-of.html
         var index = textContent.indexOf(query, ignoreCase = false)
-        val range = 30
+        val range = 50
         while (index != -1) {
             // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/max.html
             val start = max(0, index-range)

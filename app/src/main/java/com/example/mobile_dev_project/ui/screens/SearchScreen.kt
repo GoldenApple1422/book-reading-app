@@ -104,7 +104,7 @@ fun SearchBar(
             }
         )
         Button(
-            onClick = { bookViewModel.searchBook() },
+            onClick = {  },
             modifier = Modifier.testTag("searchButton")
         ) {
             Text(
