@@ -1,14 +1,12 @@
 package com.example.mobile_dev_project.ui
 
 import android.util.Log
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringArrayResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.R
@@ -488,4 +486,5 @@ open class BookViewModel @Inject constructor(
             Log.d(TAG, "Finished downloading initial books")
         }
     }
+
 }
