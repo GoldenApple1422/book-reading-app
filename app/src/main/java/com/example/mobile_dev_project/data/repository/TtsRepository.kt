@@ -75,13 +75,13 @@ class TtsRepository(
     private var initialized = false
 
     /** The full text content of the current chapter */
-    private var chapterText: String = ""
+    internal var chapterText: String = ""
 
     /** The index of the current chapter being read */
-    private var currentChapter: Int = 0
+    internal var currentChapter: Int = 0
 
     /** The current character offset within the chapter text */
-    private var currentOffset: Int = 0
+    internal var currentOffset: Int = 0
 
     /** Length of the last spoken chunk, used for offset tracking */
     private var lastChunkLength: Int = 0
