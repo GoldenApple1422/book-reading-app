@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringArrayResource
+import kotlin.math.max
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.R
@@ -29,9 +30,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import org.jsoup.Jsoup
 import java.io.File
 import java.time.LocalDateTime
 import javax.inject.Inject
+import kotlin.math.min
 
 private const val TAG = "BookViewModel"
 
@@ -490,42 +493,51 @@ open class BookViewModel @Inject constructor(
     }
 
     /**
-     * Searches in the chapters of the displayed book to retrieve the indices of the search query
-     * @return A map of chapters to the indices of the search query
+     * Searches in the chapters of the displayed book to retrieves substrings containing the search query
+     * @return A map of chapters to the results of the search query
      */
-    fun searchBook(): Map<Chapter, List<Int>> {
+    fun searchBook(): Map<Chapter, List<String>> {
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
-        val indicesMap = mutableMapOf<Chapter, List<Int>>()
+        val substringsMap = mutableMapOf<Chapter, List<String>>()
         for(chapter in _allChapters.value) {
             // https://developer.android.com/reference/java/io/File
             val file = File(chapter.htmlPath)
             // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/read-text.html
             val htmlContent = file.readText()
-            val chapterIndices = getIndices(htmlContent)
+            val textContent = Jsoup.parse(htmlContent).text()
+            val chapterIndices = getSearchResults(textContent)
             if(chapterIndices.isEmpty()) continue
-            indicesMap[chapter] = chapterIndices
+            substringsMap[chapter] = chapterIndices
         }
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-map.html
-        val results = indicesMap.toMap()
+        val results = substringsMap.toMap()
         Log.d(TAG, "Search results: $results")
         return results
     }
 
     /**
-     * Retrieves the indices of the search query in the HTML content
-     * @param htmlContent The HTML content to search in
-     * @return A list of Ints, where each Int is the index of the search query
+     * Retrieves the indices of the search query in the HTML content and gets the substrings
+     * @param textContent The HTML Text content to search in
+     * @return A list of Strings, where each String is the substring featuring the search query
      */
-    private fun getIndices(htmlContent: String): List<Int> {
-        val indices = mutableListOf<Int>()
-        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/index-of.html
+    private fun getSearchResults(textContent: String): List<String> {
+        val substrings = mutableListOf<String>()
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/trim.html
-        var index = htmlContent.indexOf(searchText.trim(), ignoreCase = false)
+        val query = searchText.trim()
+        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/index-of.html
+        var index = textContent.indexOf(query, ignoreCase = false)
+        val range = 30
         while (index != -1) {
-            indices.add(index)
-            index = htmlContent.indexOf(searchText, index + 1, ignoreCase = false)
+            // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/max.html
+            val start = max(0, index-range)
+            // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/min.html
+            val end = min(index + query.length + range, textContent.length)
+            // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/substring.html
+            val substring = textContent.substring(start, end)
+            substrings.add(substring)
+            index = textContent.indexOf(searchText, index + 1, ignoreCase = false)
         }
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-list.html
-        return indices.toList()
+        return substrings.toList()
     }
 }
