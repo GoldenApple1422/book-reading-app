@@ -331,19 +331,26 @@ fun TopBar(navController: NavHostController, bookViewModel: BookViewModel) {
 @Composable
 private fun TTSDropDown(bookViewModel: BookViewModel) {
 //https://developer.android.com/develop/ui/compose/components/menu
-    Button(onClick = { bookViewModel.ttsMenuExpanded.value = !bookViewModel.ttsMenuExpanded.value }, modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))) {
+    Button(onClick = { bookViewModel.ttsMenuExpanded.value = !bookViewModel.ttsMenuExpanded.value },
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_small))
+            .testTag("tts_expand_btn")) {
         Icon(
             imageVector = Icons.Filled.PlayArrow,
-            contentDescription = stringResource(R.string.tts_icon)
+            contentDescription = stringResource(R.string.tts_icon),
+            modifier = Modifier.testTag("tts_expand_icon")
         )
     }
     DropdownMenu(
         expanded = bookViewModel.ttsMenuExpanded.value,
         onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false },
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("tts_dropdown_menu")
     ) {
         Column(modifier = Modifier
-            .padding(dimensionResource(R.dimen.spacing_large)),
+            .padding(dimensionResource(R.dimen.spacing_large))
+            .testTag("tts_column"),
             horizontalAlignment = Alignment.CenterHorizontally){
             TTSControls(bookViewModel)
             TTSSliders(bookViewModel)
@@ -359,21 +366,26 @@ private fun TTSControls(bookViewModel: BookViewModel) {
 
             Button(onClick = {
                 bookViewModel.ttsPlaying.value = true
-                bookViewModel.ttsPaused.value = false
-            }) {
+                bookViewModel.ttsPaused.value = false },
+                modifier = Modifier.testTag("tts_play_btn")
+            ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
             }
             Button(onClick = {
                 bookViewModel.ttsPlaying.value = false
                 bookViewModel.ttsPaused.value = true
-            }) {
+            },
+                modifier = Modifier.testTag("tts_pause_btn")
+            ) {
                 Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
             }
 
             Button(onClick = {
                 bookViewModel.ttsPlaying.value = false
                 bookViewModel.ttsPaused.value = false
-            }) {
+            },
+                modifier = Modifier.testTag("tts_stop_btn")
+            ) {
                 Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
             }
         }
@@ -383,20 +395,32 @@ private fun TTSControls(bookViewModel: BookViewModel) {
 private fun TTSSliders(bookViewModel: BookViewModel) {
     Text(
         text =  stringResource(R.string.rate_slider),
+        modifier = Modifier.testTag("tts_rate_text")
+
     )
     Slider(
         value = bookViewModel.rateSlider.floatValue,
-        onValueChange = { bookViewModel.rateSlider.floatValue = it }
+        onValueChange = { bookViewModel.rateSlider.floatValue = it },
+        modifier = Modifier.testTag("tts_rate_slider")
+
     )
-    Text(text = (bookViewModel.rateSlider.floatValue * 100).toInt().toString())
+    Text(text = (bookViewModel.rateSlider.floatValue * 100).toInt().toString(),
+        modifier = Modifier.testTag("tts_rate_value")
+    )
     Text(
-        text = stringResource(R.string.pitch_slider)
+        text = stringResource(R.string.pitch_slider),
+        modifier = Modifier.testTag("tts_pitch_text")
+
     )
     Slider(
         value = bookViewModel.pitchSlider.floatValue,
-        onValueChange = { bookViewModel.pitchSlider.floatValue = it }
+        onValueChange = { bookViewModel.pitchSlider.floatValue = it },
+        modifier = Modifier.testTag("tts_pitch_slider")
+
     )
-    Text(text = (bookViewModel.pitchSlider.floatValue * 100).toInt().toString())
+    Text(text = (bookViewModel.pitchSlider.floatValue * 100).toInt().toString(),
+        modifier = Modifier.testTag("tts_pitch_value")
+    )
 }
 
 @Composable
