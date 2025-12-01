@@ -73,12 +73,6 @@ open class BookViewModel @Inject constructor(
     private val _chapterSizes = MutableStateFlow<Map<Int, Int>>(emptyMap())
     val chapterSizes: StateFlow<Map<Int, Int>> = _chapterSizes.asStateFlow()
 
-    var ttsMenuExpanded = mutableStateOf(false)
-    var ttsPlaying = mutableStateOf(false)
-    var ttsPaused = mutableStateOf(false)
-    var rateSlider = mutableFloatStateOf(0f)
-    var pitchSlider = mutableFloatStateOf(0f)
-
     /**
      * Sets the read position for a chapter
      * @param posY [Int] of the y position to set
