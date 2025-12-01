@@ -114,5 +114,7 @@ dependencies {
     implementation("org.readium.kotlin-toolkit:readium-navigator:3.1.2")
     implementation("org.readium.kotlin-toolkit:readium-streamer:3.1.2")
 
+    implementation("androidx.compose.material:material-icons-extended:1.5.0")
+
 
 }

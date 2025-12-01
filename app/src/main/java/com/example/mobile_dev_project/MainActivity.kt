@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +41,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -82,6 +89,9 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material3.Icon
+import kotlin.math.round
 
 
 @AndroidEntryPoint
@@ -149,7 +159,7 @@ fun AdaptiveScaffold(
 ) {
     Scaffold(
         topBar = {
-            if (!isImmersive) TopBar(navController)
+            if (!isImmersive) TopBar(navController, bookViewModel = bookViewModel)
         },
         bottomBar = {
             if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
@@ -257,7 +267,7 @@ private fun AppNavHostContainer(
 }
 
 @Composable
-fun TopBar(navController: NavHostController) {
+fun TopBar(navController: NavHostController, bookViewModel: BookViewModel) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -296,6 +306,8 @@ fun TopBar(navController: NavHostController) {
         actions = {
             // Search button only appears on reading screen
             if (currentRoute == NavRoutes.Reading.route) {
+                TTSDropDown(bookViewModel = bookViewModel)
+
                 Button(
                     onClick = { navController.navigate(NavRoutes.Search.route) },
                     modifier = Modifier.testTag("searchButton")
@@ -314,6 +326,77 @@ fun TopBar(navController: NavHostController) {
         },
         colors = TopAppBarDefaults.topAppBarColors()
     )
+}
+
+@Composable
+private fun TTSDropDown(bookViewModel: BookViewModel) {
+//https://developer.android.com/develop/ui/compose/components/menu
+    Button(onClick = { bookViewModel.ttsMenuExpanded.value = !bookViewModel.ttsMenuExpanded.value }, modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))) {
+        Icon(
+            imageVector = Icons.Filled.PlayArrow,
+            contentDescription = stringResource(R.string.tts_icon)
+        )
+    }
+    DropdownMenu(
+        expanded = bookViewModel.ttsMenuExpanded.value,
+        onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_large)),
+            horizontalAlignment = Alignment.CenterHorizontally){
+            TTSControls(bookViewModel)
+            TTSSliders(bookViewModel)
+        }
+
+    }
+}
+
+@Composable
+private fun TTSControls(bookViewModel: BookViewModel) {
+    Row(modifier = Modifier.fillMaxWidth()
+        ,horizontalArrangement = Arrangement.SpaceEvenly) {
+
+            Button(onClick = {
+                bookViewModel.ttsPlaying.value = true
+                bookViewModel.ttsPaused.value = false
+            }) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
+            }
+            Button(onClick = {
+                bookViewModel.ttsPlaying.value = false
+                bookViewModel.ttsPaused.value = true
+            }) {
+                Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
+            }
+
+            Button(onClick = {
+                bookViewModel.ttsPlaying.value = false
+                bookViewModel.ttsPaused.value = false
+            }) {
+                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
+            }
+        }
+    }
+
+@Composable
+private fun TTSSliders(bookViewModel: BookViewModel) {
+    Text(
+        text =  stringResource(R.string.rate_slider),
+    )
+    Slider(
+        value = bookViewModel.rateSlider.floatValue,
+        onValueChange = { bookViewModel.rateSlider.floatValue = it }
+    )
+    Text(text = (bookViewModel.rateSlider.floatValue * 100).toInt().toString())
+    Text(
+        text = stringResource(R.string.pitch_slider)
+    )
+    Slider(
+        value = bookViewModel.pitchSlider.floatValue,
+        onValueChange = { bookViewModel.pitchSlider.floatValue = it }
+    )
+    Text(text = (bookViewModel.pitchSlider.floatValue * 100).toInt().toString())
 }
 
 @Composable
