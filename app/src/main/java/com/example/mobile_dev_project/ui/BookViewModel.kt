@@ -75,6 +75,7 @@ open class BookViewModel @Inject constructor(
 
     var ttsMenuExpanded = mutableStateOf(false)
     var ttsPlaying = mutableStateOf(false)
+    var ttsPaused = mutableStateOf(false)
     var rateSlider = mutableFloatStateOf(0f)
     var pitchSlider = mutableFloatStateOf(0f)
 
