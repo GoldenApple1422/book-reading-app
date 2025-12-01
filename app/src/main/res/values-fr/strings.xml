@@ -27,6 +27,12 @@
     <string name="search">Recherche</string>
     <string name="search_icon">Icône de recherche</string>
     <string name="tap_indication">Appuyez ici pour basculer le mode immersif</string>
+    <string name="tts_icon">Icône de TTS</string>
+    <string name="pause">Pauser</string>
+    <string name="play">Jouer</string>
+    <string name="rate_slider">Changé le Taux</string>
+    <string name="pitch_slider">Changé le Pas</string>
+    <string name="stop">Arrêt</string>
 
     <!-- Search Screen -->
     <string name="search_title">Recherche dans %s</string>

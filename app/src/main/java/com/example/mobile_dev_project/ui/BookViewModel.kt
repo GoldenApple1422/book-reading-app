@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.ui
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +72,12 @@ open class BookViewModel @Inject constructor(
 
     private val _chapterSizes = MutableStateFlow<Map<Int, Int>>(emptyMap())
     val chapterSizes: StateFlow<Map<Int, Int>> = _chapterSizes.asStateFlow()
+
+    var ttsMenuExpanded = mutableStateOf(false)
+    var ttsPlaying = mutableStateOf(false)
+    var ttsPaused = mutableStateOf(false)
+    var rateSlider = mutableFloatStateOf(0f)
+    var pitchSlider = mutableFloatStateOf(0f)
 
     /**
      * Sets the read position for a chapter
