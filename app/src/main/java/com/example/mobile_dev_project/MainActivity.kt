@@ -4,12 +4,9 @@ package com.example.mobile_dev_project
 
 import android.app.Activity
 import android.os.Bundle
-import android.os.Environment
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +25,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,7 +54,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -75,11 +70,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.mobile_dev_project.data.model.Book
-import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.TtsViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -89,10 +83,6 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material3.Icon
-import com.example.mobile_dev_project.ui.TtsViewModel
-import kotlin.math.round
 
 
 @AndroidEntryPoint
@@ -163,7 +153,11 @@ fun AdaptiveScaffold(
 ) {
     Scaffold(
         topBar = {
-            if (!isImmersive) TopBar(navController, ttsViewModel = ttsViewModel)
+            if (!isImmersive) TopBar(
+                navController,
+                bookViewModel = bookViewModel,
+                ttsViewModel = ttsViewModel
+            )
         },
         bottomBar = {
             if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
@@ -271,7 +265,11 @@ private fun AppNavHostContainer(
 }
 
 @Composable
-fun TopBar(navController: NavHostController, ttsViewModel: TtsViewModel) {
+fun TopBar(
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel
+) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -310,7 +308,7 @@ fun TopBar(navController: NavHostController, ttsViewModel: TtsViewModel) {
         actions = {
             // Search button only appears on reading screen
             if (currentRoute == NavRoutes.Reading.route) {
-                TTSDropDown(ttsViewModel = ttsViewModel)
+                TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
 
                 Button(
                     onClick = { navController.navigate(NavRoutes.Search.route) },
@@ -333,9 +331,12 @@ fun TopBar(navController: NavHostController, ttsViewModel: TtsViewModel) {
 }
 
 @Composable
-private fun TTSDropDown(ttsViewModel: TtsViewModel) {
+private fun TTSDropDown(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel) {
 //https://developer.android.com/develop/ui/compose/components/menu
-    Button(onClick = { ttsViewModel.ttsMenuExpanded.value = !ttsViewModel.ttsMenuExpanded.value }, modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))) {
+    Button(
+        onClick = { ttsViewModel.ttsMenuExpanded.value = !ttsViewModel.ttsMenuExpanded.value },
+        modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))
+    ) {
         Icon(
             imageVector = Icons.Filled.PlayArrow,
             contentDescription = stringResource(R.string.tts_icon)
@@ -346,51 +347,52 @@ private fun TTSDropDown(ttsViewModel: TtsViewModel) {
         onDismissRequest = { ttsViewModel.ttsMenuExpanded.value = false },
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier
-            .padding(dimensionResource(R.dimen.spacing_large)),
-            horizontalAlignment = Alignment.CenterHorizontally){
-            TTSControls(ttsViewModel)
-            TTSSliders(ttsViewModel)
+        Column(
+            modifier = Modifier
+                .padding(dimensionResource(R.dimen.spacing_large)),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            TTSControls(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+            TTSSliders(ttsViewModel = ttsViewModel)
         }
 
     }
 }
 
 @Composable
-private fun TTSControls(ttsViewModel: TtsViewModel) {
-    Row(modifier = Modifier.fillMaxWidth()
-        ,horizontalArrangement = Arrangement.SpaceEvenly) {
+private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel) {
+    Row(
+        modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        Button(onClick = {
+            val chapterHtml = File(bookViewModel.getCurrentChapter()).readText()
+            ttsViewModel.play(bookViewModel.currentChapterIndex, chapterHtml)
+        }) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
+        }
+        Button(onClick = {
+            ttsViewModel.pause()
+        }) {
+            Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
+        }
 
-            Button(onClick = {
-                ttsViewModel.ttsPlaying.value = true
-                ttsViewModel.ttsPaused.value = false
-            }) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
-            }
-            Button(onClick = {
-                ttsViewModel.ttsPlaying.value = false
-                ttsViewModel.ttsPaused.value = true
-            }) {
-                Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
-            }
-
-            Button(onClick = {
-                ttsViewModel.ttsPlaying.value = false
-                ttsViewModel.ttsPaused.value = false
-            }) {
-                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
-            }
+        Button(onClick = {
+            ttsViewModel.stop()
+        }) {
+            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
         }
     }
+}
 
 @Composable
 private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Text(
-        text =  stringResource(R.string.rate_slider),
+        text = stringResource(R.string.rate_slider),
     )
     Slider(
         value = ttsViewModel.rateSlider.floatValue,
-        onValueChange = { ttsViewModel.rateSlider.floatValue = it }
+        onValueChange = { ttsViewModel.updateRate(it) },
+        valueRange = 0.0f..1.0f
     )
     Text(text = (ttsViewModel.rateSlider.floatValue * 100).toInt().toString())
     Text(
@@ -398,7 +400,8 @@ private fun TTSSliders(ttsViewModel: TtsViewModel) {
     )
     Slider(
         value = ttsViewModel.pitchSlider.floatValue,
-        onValueChange = { ttsViewModel.pitchSlider.floatValue = it }
+        onValueChange = { ttsViewModel.updatePitch(it) },
+        valueRange = 0.0f..1.0f
     )
     Text(text = (ttsViewModel.pitchSlider.floatValue * 100).toInt().toString())
 }
