@@ -43,7 +43,7 @@ class SearchScreenKtTest {
             MobileDevProjectTheme {
                 SearchScreen(
                     bookViewModel = mockViewModel,
-                    onSearch = { testOnSearch = true },
+//                    onSearch = { testOnSearch = true },
                 )
             }
         }
