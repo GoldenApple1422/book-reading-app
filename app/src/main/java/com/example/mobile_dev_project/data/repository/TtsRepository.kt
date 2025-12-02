@@ -5,13 +5,14 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import androidx.compose.ui.text.TextRange
-import kotlinx.coroutines.CoroutineScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
 import java.util.Locale
 import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private const val TAG = "TtsRepository"
 
@@ -50,10 +51,10 @@ sealed class TtsState {
  * Handles TTS initialization, playback control, and text highlighting synchronization.
  *
  * @param context Android context for TTS initialization
- * @param scope CoroutineScope for managing asynchronous state updates
  */
-class TtsRepository(
-    private val context: Context, private val scope: CoroutineScope
+@Singleton
+class TtsRepository @Inject constructor(
+    @ApplicationContext private val context: Context
 ) : TextToSpeech.OnInitListener {
     /** StateFlow emitting the current TTS playback state */
     private val _ttsState = MutableStateFlow<TtsState>(TtsState.Idle)
@@ -113,15 +114,11 @@ class TtsRepository(
                  * Updates the highlight range and playback state.
                  */
                 override fun onStart(utteranceId: String?) {
-                    scope.launch {
-                        _highlight.emit(
-                            TextRange(
-                                currentOffset,
-                                currentOffset + lastChunkLength
-                            )
-                        )
-                        _ttsState.emit(TtsState.Playing(currentChapter, currentOffset))
-                    }
+                    _highlight.value = TextRange(
+                        currentOffset,
+                        currentOffset + lastChunkLength
+                    )
+                    _ttsState.value = TtsState.Playing(currentChapter, currentOffset)
                 }
 
                 /**
