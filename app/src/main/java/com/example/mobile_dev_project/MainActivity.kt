@@ -238,10 +238,10 @@ private fun AppNavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-                    onSearch = { query ->
-                        // TODO: ADD SEARCH FUNCTIONALITY
-                        navController.navigate(NavRoutes.Reading.route)
-                    }
+//                    onSearch = { // query ->
+//                        // TODO: ADD SEARCH FUNCTIONALITY
+//                        navController.navigate(NavRoutes.Reading.route)
+//                    }
                 )
             }
             composable(NavRoutes.Reading.route) {
@@ -335,21 +335,27 @@ private fun TTSDropDown(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
 //https://developer.android.com/develop/ui/compose/components/menu
     Button(
         onClick = { ttsViewModel.ttsMenuExpanded.value = !ttsViewModel.ttsMenuExpanded.value },
-        modifier = Modifier.padding(dimensionResource(R.dimen.spacing_small))
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_small))
+            .testTag("tts_expand_btn")
     ) {
         Icon(
             imageVector = Icons.Filled.PlayArrow,
-            contentDescription = stringResource(R.string.tts_icon)
+            contentDescription = stringResource(R.string.tts_icon),
+            modifier = Modifier.testTag("tts_expand_icon")
         )
     }
     DropdownMenu(
         expanded = ttsViewModel.ttsMenuExpanded.value,
         onDismissRequest = { ttsViewModel.ttsMenuExpanded.value = false },
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("tts_dropdown_menu")
     ) {
         Column(
             modifier = Modifier
-                .padding(dimensionResource(R.dimen.spacing_large)),
+                .padding(dimensionResource(R.dimen.spacing_large))
+                .testTag("tts_column"),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TTSControls(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
@@ -367,18 +373,18 @@ private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
         Button(onClick = {
             val chapterHtml = File(bookViewModel.getCurrentChapter()).readText()
             ttsViewModel.play(bookViewModel.currentChapterIndex, chapterHtml)
-        }) {
+        }, modifier = Modifier.testTag("tts_play_btn")) {
             Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
         }
         Button(onClick = {
             ttsViewModel.pause()
-        }) {
+        }, modifier = Modifier.testTag("tts_pause_btn")) {
             Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
         }
 
         Button(onClick = {
             ttsViewModel.stop()
-        }) {
+        }, modifier = Modifier.testTag("tts_stop_btn")) {
             Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
         }
     }
@@ -388,22 +394,33 @@ private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
 private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Text(
         text = stringResource(R.string.rate_slider),
+        modifier = Modifier.testTag("tts_rate_text")
+
     )
     Slider(
         value = ttsViewModel.rateSlider.floatValue,
         onValueChange = { ttsViewModel.updateRate(it) },
-        valueRange = 0.0f..1.0f
+        valueRange = 0.0f..1.0f,
+        modifier = Modifier.testTag("tts_rate_slider")
     )
-    Text(text = (ttsViewModel.rateSlider.floatValue * 100).toInt().toString())
     Text(
-        text = stringResource(R.string.pitch_slider)
+        text = (ttsViewModel.rateSlider.floatValue * 100).toInt().toString(),
+        modifier = Modifier.testTag("tts_rate_value")
+    )
+    Text(
+        text = stringResource(R.string.pitch_slider),
+        modifier = Modifier.testTag("tts_pitch_text")
     )
     Slider(
         value = ttsViewModel.pitchSlider.floatValue,
         onValueChange = { ttsViewModel.updatePitch(it) },
-        valueRange = 0.0f..1.0f
+        valueRange = 0.0f..1.0f,
+        modifier = Modifier.testTag("tts_pitch_slider")
     )
-    Text(text = (ttsViewModel.pitchSlider.floatValue * 100).toInt().toString())
+    Text(
+        text = (ttsViewModel.pitchSlider.floatValue * 100).toInt().toString(),
+        modifier = Modifier.testTag("tts_pitch_value")
+    )
 }
 
 @Composable
@@ -530,10 +547,10 @@ private fun NavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-                    onSearch = { query ->
-                        // TODO: ADD SEARCH FUNCTIONALITY
-                        navController.navigate(NavRoutes.Reading.route)
-                    }
+//                    onSearch = { query ->
+//                        // TODO: ADD SEARCH FUNCTIONALITY
+//                        navController.navigate(NavRoutes.Reading.route)
+//                    }
                 )
             }
             composable(NavRoutes.Reading.route) {

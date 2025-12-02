@@ -152,5 +152,24 @@ class ReadingScreenKtTest {
         composeTestRule.onNodeWithTag("bookTextPager", useUnmergedTree = true).assertExists().performTouchInput { swipeLeft() }
         assertTrue(vm.getCurrentChapterTitle() != oldChapter)
     }
+    @Test
+    fun ttsExpandTest(){
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("tts_expand_btn", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("tts_expand_icon", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("tts_expand_btn", useUnmergedTree = true).performClick()
+        composeTestRule.onNodeWithTag("tts_dropdown_menu", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("tts_column", useUnmergedTree = true).assertExists()
+
+        composeTestRule.onNodeWithTag("tts_rate_text", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("tts_rate_slider", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("tts_rate_value", useUnmergedTree = true).assertExists()
+
+        composeTestRule.onNodeWithTag("tts_pitch_text", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("tts_pitch_slider", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("tts_pitch_value", useUnmergedTree = true).assertExists()
+
+
+    }
 
 }
