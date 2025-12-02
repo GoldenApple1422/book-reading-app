@@ -18,7 +18,7 @@ class TtsRepositoryTest {
     @Before
     fun setup(){
         val context = ApplicationProvider.getApplicationContext<Context>()
-        repo = TtsRepository(context, CoroutineScope(SupervisorJob()))
+        repo = TtsRepository(context)
         html = getHtml()
     }
     private fun getHtml(): String{

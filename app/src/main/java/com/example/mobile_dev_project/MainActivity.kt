@@ -4,12 +4,9 @@ package com.example.mobile_dev_project
 
 import android.app.Activity
 import android.os.Bundle
-import android.os.Environment
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +25,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,7 +54,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -75,11 +70,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.mobile_dev_project.data.model.Book
-import com.example.mobile_dev_project.data.repository.FileRepository
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.TtsViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -89,9 +83,6 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material3.Icon
-import kotlin.math.round
 
 
 @AndroidEntryPoint
@@ -131,6 +122,7 @@ fun AdaptiveAppPreview() {
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
     val navController = rememberNavController()
     val bookViewModel: BookViewModel = hiltViewModel()
+    val ttsViewModel: TtsViewModel = hiltViewModel()
     val (isImmersive, toggleImmersive) = rememberImmersiveController()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
@@ -141,6 +133,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
     AdaptiveScaffold(
         navController = navController,
         bookViewModel = bookViewModel,
+        ttsViewModel = ttsViewModel,
         adaptiveNavigationType = adaptiveNavigationType,
         isImmersive = isImmersive,
         toggleImmersive = toggleImmersive,
@@ -152,6 +145,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
 fun AdaptiveScaffold(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel,
     adaptiveNavigationType: AdaptiveNavigationType,
     isImmersive: Boolean,
     toggleImmersive: () -> Unit,
@@ -159,7 +153,11 @@ fun AdaptiveScaffold(
 ) {
     Scaffold(
         topBar = {
-            if (!isImmersive) TopBar(navController, bookViewModel = bookViewModel)
+            if (!isImmersive) TopBar(
+                navController,
+                bookViewModel = bookViewModel,
+                ttsViewModel = ttsViewModel
+            )
         },
         bottomBar = {
             if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
@@ -240,6 +238,10 @@ private fun AppNavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
+//                    onSearch = { // query ->
+//                        // TODO: ADD SEARCH FUNCTIONALITY
+//                        navController.navigate(NavRoutes.Reading.route)
+//                    }
                 )
             }
             composable(NavRoutes.Reading.route) {
@@ -263,7 +265,11 @@ private fun AppNavHostContainer(
 }
 
 @Composable
-fun TopBar(navController: NavHostController, bookViewModel: BookViewModel) {
+fun TopBar(
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel
+) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -302,7 +308,7 @@ fun TopBar(navController: NavHostController, bookViewModel: BookViewModel) {
         actions = {
             // Search button only appears on reading screen
             if (currentRoute == NavRoutes.Reading.route) {
-                TTSDropDown(bookViewModel = bookViewModel)
+                TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
 
                 Button(
                     onClick = { navController.navigate(NavRoutes.Search.route) },
@@ -325,12 +331,14 @@ fun TopBar(navController: NavHostController, bookViewModel: BookViewModel) {
 }
 
 @Composable
-private fun TTSDropDown(bookViewModel: BookViewModel) {
+private fun TTSDropDown(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel) {
 //https://developer.android.com/develop/ui/compose/components/menu
-    Button(onClick = { bookViewModel.ttsMenuExpanded.value = !bookViewModel.ttsMenuExpanded.value },
+    Button(
+        onClick = { ttsViewModel.ttsMenuExpanded.value = !ttsViewModel.ttsMenuExpanded.value },
         modifier = Modifier
             .padding(dimensionResource(R.dimen.spacing_small))
-            .testTag("tts_expand_btn")) {
+            .testTag("tts_expand_btn")
+    ) {
         Icon(
             imageVector = Icons.Filled.PlayArrow,
             contentDescription = stringResource(R.string.tts_icon),
@@ -338,83 +346,79 @@ private fun TTSDropDown(bookViewModel: BookViewModel) {
         )
     }
     DropdownMenu(
-        expanded = bookViewModel.ttsMenuExpanded.value,
-        onDismissRequest = { bookViewModel.ttsMenuExpanded.value = false },
+        expanded = ttsViewModel.ttsMenuExpanded.value,
+        onDismissRequest = { ttsViewModel.ttsMenuExpanded.value = false },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("tts_dropdown_menu")
     ) {
-        Column(modifier = Modifier
-            .padding(dimensionResource(R.dimen.spacing_large))
-            .testTag("tts_column"),
-            horizontalAlignment = Alignment.CenterHorizontally){
-            TTSControls(bookViewModel)
-            TTSSliders(bookViewModel)
+        Column(
+            modifier = Modifier
+                .padding(dimensionResource(R.dimen.spacing_large))
+                .testTag("tts_column"),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            TTSControls(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+            TTSSliders(ttsViewModel = ttsViewModel)
         }
 
     }
 }
 
 @Composable
-private fun TTSControls(bookViewModel: BookViewModel) {
-    Row(modifier = Modifier.fillMaxWidth()
-        ,horizontalArrangement = Arrangement.SpaceEvenly) {
+private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel) {
+    Row(
+        modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        Button(onClick = {
+            val chapterHtml = File(bookViewModel.getCurrentChapter()).readText()
+            ttsViewModel.play(bookViewModel.currentChapterIndex, chapterHtml)
+        }, modifier = Modifier.testTag("tts_play_btn")) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
+        }
+        Button(onClick = {
+            ttsViewModel.pause()
+        }, modifier = Modifier.testTag("tts_pause_btn")) {
+            Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
+        }
 
-            Button(onClick = {
-                bookViewModel.ttsPlaying.value = true
-                bookViewModel.ttsPaused.value = false },
-                modifier = Modifier.testTag("tts_play_btn")
-            ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
-            }
-            Button(onClick = {
-                bookViewModel.ttsPlaying.value = false
-                bookViewModel.ttsPaused.value = true
-            },
-                modifier = Modifier.testTag("tts_pause_btn")
-            ) {
-                Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
-            }
-
-            Button(onClick = {
-                bookViewModel.ttsPlaying.value = false
-                bookViewModel.ttsPaused.value = false
-            },
-                modifier = Modifier.testTag("tts_stop_btn")
-            ) {
-                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
-            }
+        Button(onClick = {
+            ttsViewModel.stop()
+        }, modifier = Modifier.testTag("tts_stop_btn")) {
+            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
         }
     }
+}
 
 @Composable
-private fun TTSSliders(bookViewModel: BookViewModel) {
+private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Text(
-        text =  stringResource(R.string.rate_slider),
+        text = stringResource(R.string.rate_slider),
         modifier = Modifier.testTag("tts_rate_text")
 
     )
     Slider(
-        value = bookViewModel.rateSlider.floatValue,
-        onValueChange = { bookViewModel.rateSlider.floatValue = it },
+        value = ttsViewModel.rateSlider.floatValue,
+        onValueChange = { ttsViewModel.updateRate(it) },
+        valueRange = 0.5f..1.5f,
         modifier = Modifier.testTag("tts_rate_slider")
-
     )
-    Text(text = (bookViewModel.rateSlider.floatValue * 100).toInt().toString(),
+    Text(
+        text = ((ttsViewModel.rateSlider.floatValue - 0.5) * 100).toInt().toString(),
         modifier = Modifier.testTag("tts_rate_value")
     )
     Text(
         text = stringResource(R.string.pitch_slider),
         modifier = Modifier.testTag("tts_pitch_text")
-
     )
     Slider(
-        value = bookViewModel.pitchSlider.floatValue,
-        onValueChange = { bookViewModel.pitchSlider.floatValue = it },
+        value = ttsViewModel.pitchSlider.floatValue,
+        onValueChange = { ttsViewModel.updatePitch(it) },
+        valueRange = 0.5f..1.5f,
         modifier = Modifier.testTag("tts_pitch_slider")
-
     )
-    Text(text = (bookViewModel.pitchSlider.floatValue * 100).toInt().toString(),
+    Text(
+        text = ((ttsViewModel.pitchSlider.floatValue - 0.5) * 100).toInt().toString(),
         modifier = Modifier.testTag("tts_pitch_value")
     )
 }
@@ -543,6 +547,10 @@ private fun NavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
+//                    onSearch = { query ->
+//                        // TODO: ADD SEARCH FUNCTIONALITY
+//                        navController.navigate(NavRoutes.Reading.route)
+//                    }
                 )
             }
             composable(NavRoutes.Reading.route) {

@@ -3,14 +3,18 @@ package com.example.mobile_dev_project.data.repository
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import androidx.compose.ui.text.TextRange
-import kotlinx.coroutines.CoroutineScope
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import org.jsoup.Jsoup
 import java.util.Locale
 import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private const val TAG = "TtsRepository"
 
 /**
  * Represents the various states of the Text-to-Speech engine.
@@ -47,21 +51,21 @@ sealed class TtsState {
  * Handles TTS initialization, playback control, and text highlighting synchronization.
  *
  * @param context Android context for TTS initialization
- * @param scope CoroutineScope for managing asynchronous state updates
  */
-class TtsRepository(
-    private val context: Context, private val scope: CoroutineScope
+@Singleton
+class TtsRepository @Inject constructor(
+    @ApplicationContext private val context: Context
 ) : TextToSpeech.OnInitListener {
     /** StateFlow emitting the current TTS playback state */
     private val _ttsState = MutableStateFlow<TtsState>(TtsState.Idle)
     val ttsState = _ttsState.asStateFlow()
 
-    /** StateFlow emitting the current speech rate (0.5 = normal speed) */
-    private var _speechRate = MutableStateFlow(0.5f)
+    /** StateFlow emitting the current speech rate */
+    private var _speechRate = MutableStateFlow(1.0f)
     val speechRate = _speechRate.asStateFlow()
 
-    /** StateFlow emitting the current pitch value (0.5 = normal pitch) */
-    private var _pitchValue = MutableStateFlow(0.5f)
+    /** StateFlow emitting the current pitch value */
+    private var _pitchValue = MutableStateFlow(1.0f)
     val pitchValue = _pitchValue.asStateFlow()
 
     /** StateFlow emitting the current text highlight range for visual synchronization */
@@ -102,6 +106,7 @@ class TtsRepository(
             tts?.language = Locale.ENGLISH
             tts?.setSpeechRate(_speechRate.value)
             tts?.setPitch(_pitchValue.value)
+            Log.d(TAG, "TTS initialized successfully. Rate: ${_speechRate.value}, Pitch: ${_pitchValue.value}")
 
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 /**
@@ -109,24 +114,26 @@ class TtsRepository(
                  * Updates the highlight range and playback state.
                  */
                 override fun onStart(utteranceId: String?) {
-                    scope.launch {
-                        _highlight.emit(
-                            TextRange(
-                                currentOffset,
-                                currentOffset + lastChunkLength
-                            )
-                        )
-                        _ttsState.emit(TtsState.Playing(currentChapter, currentOffset))
-                    }
+                    _highlight.value = TextRange(
+                        currentOffset,
+                        currentOffset + lastChunkLength
+                    )
+                    _ttsState.value = TtsState.Playing(currentChapter, currentOffset)
                 }
 
                 /**
                  * Called when TTS finishes speaking an utterance.
-                 * Advances the offset and speaks the next chunk.
+                 * Advances the offset and speaks the next chunk only if still playing.
                  */
                 override fun onDone(utteranceId: String?) {
-                    currentOffset += lastChunkLength
-                    speakChunk()
+                    // Only continue if we're in a Playing state
+                    val currentState = _ttsState.value
+                    if (currentState is TtsState.Playing) {
+                        currentOffset += lastChunkLength
+                        speakChunk()
+                    } else {
+                        Log.d(TAG, "onDone called but state is $currentState, not continuing")
+                    }
                 }
 
                 /**
@@ -137,6 +144,7 @@ class TtsRepository(
                 }
             })
         } else {
+            Log.e(TAG, "TTS initialization failed with status: $status")
             _ttsState.value = TtsState.Error("TTS initialization failed")
         }
     }
@@ -155,6 +163,9 @@ class TtsRepository(
         chapterText = Jsoup.parse(html).text()
         currentOffset = 0
 
+        Log.d(TAG, "Prepared chapter $chapter. Text length: ${chapterText.length} characters")
+        Log.d(TAG, "First 100 chars: ${chapterText.take(100)}")
+
         _ttsState.value = TtsState.Paused
     }
 
@@ -163,26 +174,49 @@ class TtsRepository(
      * Does nothing if TTS is not initialized or no chapter text is loaded.
      */
     fun play() {
-        if (!initialized || chapterText.isEmpty()) return
+        Log.d(TAG, "play() called. initialized=$initialized, chapterText.length=${chapterText.length}")
+        if (!initialized) {
+            Log.e(TAG, "Cannot play: TTS not initialized")
+            return
+        }
+        if (chapterText.isEmpty()) {
+            Log.e(TAG, "Cannot play: No chapter text loaded")
+            return
+        }
         speakChunk()
     }
 
     /**
      * Speaks the next chunk of text starting from the current offset.
-     * Text is split into chunks of 1200 characters to work within TTS engine limits.
-     * When the chunk is empty, playback is marked as stopped.
+     * Text is split by sentences (". ") to maintain better position tracking.
+     * When no more text remains, playback is marked as stopped.
      */
     private fun speakChunk() {
-        val chunk = chapterText.drop(currentOffset).take(1200)
-        lastChunkLength = chunk.length
+        // Get remaining text from current offset
+        val remainingText = chapterText.drop(currentOffset)
 
-        if (chunk.isEmpty()) {
+        if (remainingText.isEmpty()) {
+            Log.d(TAG, "No more text to speak. Stopping playback.")
             _ttsState.value = TtsState.Stopped
             return
         }
 
+        // Find the next sentence boundary (". " or end of text)
+        val sentenceEndIndex = remainingText.indexOf(". ")
+        val chunk = if (sentenceEndIndex != -1) {
+            // Include the period and space
+            remainingText.substring(0, sentenceEndIndex + 2)
+        } else {
+            // No more sentences, take remaining text
+            remainingText
+        }
+
+        lastChunkLength = chunk.length
+
         val id = UUID.randomUUID().toString()
-        tts?.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, id)
+        Log.d(TAG, "Speaking chunk (${chunk.length} chars): ${chunk.take(50)}...")
+        val result = tts?.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, id)
+        Log.d(TAG, "TTS speak() returned: $result")
     }
 
     /**
@@ -190,17 +224,19 @@ class TtsRepository(
      * Can be resumed with [play].
      */
     fun pause() {
-        tts?.stop()
+        Log.d(TAG, "TTS pause()")
         _ttsState.value = TtsState.Paused
+        tts?.stop()
     }
 
     /**
      * Stops TTS playback and resets the position to the beginning of the chapter.
      */
     fun stop() {
+        Log.d(TAG, "TTS stop()")
+        _ttsState.value = TtsState.Stopped
         tts?.stop()
         currentOffset = 0
-        _ttsState.value = TtsState.Stopped
     }
 
     /**
@@ -210,6 +246,7 @@ class TtsRepository(
      * @param position The character offset to seek to
      */
     fun seekTo(position: Int) {
+        Log.d(TAG, "TTS seekTo() $position")
         currentOffset = position.coerceIn(0, chapterText.length)
         _ttsState.value = TtsState.Paused
     }
@@ -221,6 +258,7 @@ class TtsRepository(
      */
     fun setRate(value: Float) {
         _speechRate.value = value
+        Log.d(TAG, "TTS setRate(${value})")
         tts?.setSpeechRate(value)
     }
 
@@ -231,6 +269,7 @@ class TtsRepository(
      */
     fun setPitch(value: Float) {
         _pitchValue.value = value
+        Log.d(TAG, "TTS setPitch(${value})")
         tts?.setPitch(value)
     }
 }
