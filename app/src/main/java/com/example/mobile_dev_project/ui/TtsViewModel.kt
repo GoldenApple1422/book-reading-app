@@ -13,14 +13,30 @@ import javax.inject.Inject
 
 private const val TAG = "TtsViewModel"
 
+/**
+ * ViewModel that handles all the text-to-speech for reading chapters.
+ * Basically the middleman between the UI and the TTS repository.
+ */
 @HiltViewModel
 open class TtsViewModel @Inject constructor(
     private val repository: TtsRepository
 ) : ViewModel() {
+    /** Controls whether the TTS settings menu is open or not */
     var ttsMenuExpanded = mutableStateOf(false)
+
+    /** How fast we're talking (1.0 is normal speed) */
     var rateSlider = mutableFloatStateOf(1.0f)
+
+    /** How high or low the voice sounds (1.0 is normal pitch) */
     var pitchSlider = mutableFloatStateOf(1.0f)
 
+    /**
+     * Starts reading a chapter out loud! If we were paused, just picks up at the start of the sentence.
+     * Otherwise starts fresh from the beginning of the chapter.
+     *
+     * @param chapterIndex Which chapter number we're reading
+     * @param html The actual chapter content to read
+     */
     fun play(chapterIndex: Int, html: String) {
         val currentState = repository.ttsState.value
         Log.d(
@@ -43,15 +59,25 @@ open class TtsViewModel @Inject constructor(
         }
     }
 
+    /** Hit the pause button, remember where we stopped */
     fun pause() = repository.pause()
 
+    /** Complete stop! Resets everything back to the beginning of chapter */
     fun stop() = repository.stop()
 
+    /**
+     * Changes how fast the narrator speaks.
+     * @param rate Speed multiplier, higher = faster, lower = slower
+     */
     fun updateRate(rate: Float) {
         rateSlider.floatValue = rate
         repository.setRate(rate)
     }
 
+    /**
+     * Adjusts the voice pitch.
+     * @param pitch Pitch multiplier, higher = squeakier, lower = deeper
+     */
     fun updatePitch(pitch: Float) {
         pitchSlider.floatValue = pitch
         repository.setPitch(pitch)
