@@ -400,11 +400,11 @@ private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Slider(
         value = ttsViewModel.rateSlider.floatValue,
         onValueChange = { ttsViewModel.updateRate(it) },
-        valueRange = 0.0f..1.0f,
+        valueRange = 0.5f..1.5f,
         modifier = Modifier.testTag("tts_rate_slider")
     )
     Text(
-        text = (ttsViewModel.rateSlider.floatValue * 100).toInt().toString(),
+        text = ((ttsViewModel.rateSlider.floatValue - 0.5) * 100).toInt().toString(),
         modifier = Modifier.testTag("tts_rate_value")
     )
     Text(
@@ -414,11 +414,11 @@ private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Slider(
         value = ttsViewModel.pitchSlider.floatValue,
         onValueChange = { ttsViewModel.updatePitch(it) },
-        valueRange = 0.0f..1.0f,
+        valueRange = 0.5f..1.5f,
         modifier = Modifier.testTag("tts_pitch_slider")
     )
     Text(
-        text = (ttsViewModel.pitchSlider.floatValue * 100).toInt().toString(),
+        text = ((ttsViewModel.pitchSlider.floatValue - 0.5) * 100).toInt().toString(),
         modifier = Modifier.testTag("tts_pitch_value")
     )
 }
