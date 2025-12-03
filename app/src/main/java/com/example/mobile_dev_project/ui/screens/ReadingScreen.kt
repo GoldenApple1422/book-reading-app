@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
+import com.example.mobile_dev_project.ui.TtsViewModel
 import java.io.File
 
 private const val TAG = "ReadingScreen"
@@ -43,7 +44,10 @@ private const val TAG = "ReadingScreen"
  */
 @Composable
 fun ReadingScreen(
-    bookViewModel: BookViewModel, onToggleImmersive: () -> Unit, modifier: Modifier = Modifier
+    bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel,
+    onToggleImmersive: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
     // https://developer.android.com/topic/libraries/architecture/compose#run-code
@@ -56,13 +60,12 @@ fun ReadingScreen(
         bookViewModel.persistReadPos()
     }
 
-    Column(
-        modifier = Modifier
-            .clickable { onToggleImmersive() }
-            .fillMaxSize()
-            .testTag("mainColumn")) {
+    Column(modifier = Modifier
+        .clickable { onToggleImmersive() }
+        .fillMaxSize()
+        .testTag("mainColumn")) {
         BookInfoBar(bookViewModel = bookViewModel, onToggleImmersive = onToggleImmersive)
-        BookTextSection(bookViewModel = bookViewModel)
+        BookTextSection(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
     }
 }
 
@@ -133,6 +136,7 @@ fun BookInfoBar(bookViewModel: BookViewModel, onToggleImmersive: () -> Unit) {
 @Composable
 fun BookTextSection(
     bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel
 ) {
 
     // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
@@ -147,6 +151,7 @@ fun BookTextSection(
         snapshotFlow { pagerState.settledPage }.collect { page ->
             bookViewModel.persistReadPos()
             bookViewModel.setCurrentChapter(page)
+            ttsViewModel.stop()
         }
     }
 
@@ -171,11 +176,11 @@ fun BookTextSection(
 /**
  * The display of the html file of the current chapter.
  *
- * @param page The current page.
+ * @param chapter The current chapter.
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
  */
 @Composable
-fun TextView(page: Int, bookViewModel: BookViewModel) {
+fun TextView(chapter: Int, bookViewModel: BookViewModel) {
     val isDark = isSystemInDarkTheme()
     // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
 
@@ -212,7 +217,7 @@ fun TextView(page: Int, bookViewModel: BookViewModel) {
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
                         val savedY = bookViewModel.getScrollPosition() ?: 0
-                        Log.d(TAG, "onPageFinished: savedY = $savedY | page = $page")
+                        Log.d(TAG, "onPageFinished: savedY = $savedY | chapter = $chapter")
                         if (savedY > 0) {
                             // https://stackoverflow.com/questions/49541871/whats-the-postdelayed-uses-in-kotlin
                             view?.postDelayed({ view.scrollTo(0, savedY) }, 1000)
@@ -220,7 +225,7 @@ fun TextView(page: Int, bookViewModel: BookViewModel) {
                     }
                 }
                 // Get the chapter by index to avoid inconsistencies between the current chapter and the displayed chapter
-                val chapterPath = bookViewModel.getChapterByIndex(page)
+                val chapterPath = bookViewModel.getChapterByIndex(chapter)
                 // https://developer.android.com/reference/java/io/File
                 // Done so that the WebView can load the HTML file
                 val file = File(chapterPath)

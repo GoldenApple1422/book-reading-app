@@ -151,23 +151,19 @@ fun AdaptiveScaffold(
     toggleImmersive: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-        topBar = {
-            if (!isImmersive) TopBar(
-                navController,
-                bookViewModel = bookViewModel,
-                ttsViewModel = ttsViewModel
-            )
-        },
-        bottomBar = {
-            if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
-                BottomNavigationBar(navController = navController)
-            }
+    Scaffold(topBar = {
+        if (!isImmersive) TopBar(
+            navController, bookViewModel = bookViewModel, ttsViewModel = ttsViewModel
+        )
+    }, bottomBar = {
+        if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
+            BottomNavigationBar(navController = navController)
         }
-    ) { paddingValues ->
+    }) { paddingValues ->
         AdaptiveNavigationLayout(
             navController = navController,
             bookViewModel = bookViewModel,
+            ttsViewModel = ttsViewModel,
             adaptiveNavigationType = adaptiveNavigationType,
             isImmersive = isImmersive,
             toggleImmersive = toggleImmersive,
@@ -180,6 +176,7 @@ fun AdaptiveScaffold(
 fun AdaptiveNavigationLayout(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel,
     adaptiveNavigationType: AdaptiveNavigationType,
     isImmersive: Boolean,
     toggleImmersive: () -> Unit,
@@ -190,25 +187,29 @@ fun AdaptiveNavigationLayout(
             AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER -> {
                 if (!isImmersive) {
                     PermanentNavigationDrawerComponent(
-                        navController = navController,
-                        bookViewModel = bookViewModel
+                        navController = navController, bookViewModel = bookViewModel
                     ) {
-                        AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                        AppNavHostContainer(
+                            navController,
+                            bookViewModel,
+                            ttsViewModel,
+                            toggleImmersive
+                        )
                     }
                 } else {
-                    AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                    AppNavHostContainer(navController, bookViewModel, ttsViewModel, toggleImmersive)
                 }
             }
 
             AdaptiveNavigationType.NAVIGATION_RAIL -> {
                 Row {
                     if (!isImmersive) NavigationRailComponent(navController)
-                    AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                    AppNavHostContainer(navController, bookViewModel, ttsViewModel, toggleImmersive)
                 }
             }
 
             AdaptiveNavigationType.BOTTOM_NAVIGATION -> {
-                AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                AppNavHostContainer(navController, bookViewModel, ttsViewModel, toggleImmersive)
             }
         }
     }
@@ -218,13 +219,13 @@ fun AdaptiveNavigationLayout(
 private fun AppNavHostContainer(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel,
     toggleImmersive: () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         // Source: Navigation Compose official docs
         NavHost(
-            navController = navController,
-            startDestination = NavRoutes.Home.route
+            navController = navController, startDestination = NavRoutes.Home.route
         ) {
             composable(NavRoutes.Home.route) {
                 HomeScreen(
@@ -247,17 +248,16 @@ private fun AppNavHostContainer(
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
             composable(NavRoutes.TableOfContents.route) {
                 TableOfContentsScreen(
-                    bookViewModel = bookViewModel,
-                    onChapterSelected = { index ->
+                    bookViewModel = bookViewModel, onChapterSelected = { index ->
                         bookViewModel.setCurrentChapter(index)
                         navController.navigate(NavRoutes.Reading.route)
-                    },
-                    onToggleImmersive = toggleImmersive
+                    }, onToggleImmersive = toggleImmersive
                 )
             }
         }
@@ -266,9 +266,7 @@ private fun AppNavHostContainer(
 
 @Composable
 fun TopBar(
-    navController: NavHostController,
-    bookViewModel: BookViewModel,
-    ttsViewModel: TtsViewModel
+    navController: NavHostController, bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
 ) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
@@ -277,56 +275,53 @@ fun TopBar(
 
     TopAppBar(
         title = {
-            if (currentRoute == NavRoutes.Home.route) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
+        if (currentRoute == NavRoutes.Home.route) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
             }
-        },
-        navigationIcon = {
-            if (currentRoute != NavRoutes.Home.route) {
-                IconButton(
-                    onClick = { navController.popBackStack() },
-                    modifier = Modifier.testTag("backButton")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.navigate_back)
-                    )
-                }
+        }
+    }, navigationIcon = {
+        if (currentRoute != NavRoutes.Home.route) {
+            IconButton(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier.testTag("backButton")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.navigate_back)
+                )
             }
-        },
-        actions = {
-            // Search button only appears on reading screen
-            if (currentRoute == NavRoutes.Reading.route) {
-                TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+        }
+    }, actions = {
+        // Search button only appears on reading screen
+        if (currentRoute == NavRoutes.Reading.route) {
+            TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
 
-                Button(
-                    onClick = { navController.navigate(NavRoutes.Search.route) },
-                    modifier = Modifier.testTag("searchButton")
-                ) {
-                    Text(
-                        text = stringResource(R.string.search),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Icon(
-                        // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
-                        imageVector = Icons.Filled.Search,
-                        contentDescription = stringResource(R.string.search_icon),
-                    )
-                }
+            Button(
+                onClick = { navController.navigate(NavRoutes.Search.route) },
+                modifier = Modifier.testTag("searchButton")
+            ) {
+                Text(
+                    text = stringResource(R.string.search),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Icon(
+                    // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = stringResource(R.string.search_icon),
+                )
             }
-        },
-        colors = TopAppBarDefaults.topAppBarColors()
+        }
+    }, colors = TopAppBarDefaults.topAppBarColors()
     )
 }
 
@@ -355,8 +350,7 @@ private fun TTSDropDown(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
         Column(
             modifier = Modifier
                 .padding(dimensionResource(R.dimen.spacing_large))
-                .testTag("tts_column"),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .testTag("tts_column"), horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TTSControls(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
             TTSSliders(ttsViewModel = ttsViewModel)
@@ -393,8 +387,7 @@ private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
 @Composable
 private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Text(
-        text = stringResource(R.string.rate_slider),
-        modifier = Modifier.testTag("tts_rate_text")
+        text = stringResource(R.string.rate_slider), modifier = Modifier.testTag("tts_rate_text")
 
     )
     Slider(
@@ -408,8 +401,7 @@ private fun TTSSliders(ttsViewModel: TtsViewModel) {
         modifier = Modifier.testTag("tts_rate_value")
     )
     Text(
-        text = stringResource(R.string.pitch_slider),
-        modifier = Modifier.testTag("tts_pitch_text")
+        text = stringResource(R.string.pitch_slider), modifier = Modifier.testTag("tts_pitch_text")
     )
     Slider(
         value = ttsViewModel.pitchSlider.floatValue,
@@ -529,7 +521,10 @@ fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
 
 @Composable
 private fun NavHostContainer(
-    navController: NavHostController, bookViewModel: BookViewModel, toggleImmersive: () -> Unit
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel,
+    toggleImmersive: () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         NavHost(
@@ -556,6 +551,7 @@ private fun NavHostContainer(
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
