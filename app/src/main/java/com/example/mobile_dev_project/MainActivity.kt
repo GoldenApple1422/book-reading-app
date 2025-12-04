@@ -56,7 +56,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -193,10 +192,7 @@ fun AdaptiveNavigationLayout(
                         navController = navController, bookViewModel = bookViewModel
                     ) {
                         AppNavHostContainer(
-                            navController,
-                            bookViewModel,
-                            ttsViewModel,
-                            toggleImmersive
+                            navController, bookViewModel, ttsViewModel, toggleImmersive
                         )
                     }
                 } else {
@@ -305,8 +301,7 @@ fun TopBar(
             }
         }
     }, actions = {
-        // Search button only appears on reading screen
-        if (currentRoute == NavRoutes.Reading.route) {
+        if (currentRoute == NavRoutes.Reading.route || currentRoute == NavRoutes.TableOfContents.route) {
             TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
 
             Button(
