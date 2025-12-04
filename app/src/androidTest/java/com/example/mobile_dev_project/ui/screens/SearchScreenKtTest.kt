@@ -37,13 +37,12 @@ class SearchScreenKtTest {
     @Before
     fun setUP() {
         mockViewModel = MockBookViewModel()
-
         composeTestRule.setContent {
             mockViewModel.setDisplayedBook(0)
             MobileDevProjectTheme {
                 SearchScreen(
                     bookViewModel = mockViewModel,
-                    onSearch = { testOnSearch = true },
+                    // TODO: CREATE MOCK SEARCH VIEW MODEL
                 )
             }
         }
