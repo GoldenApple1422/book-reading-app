@@ -88,6 +88,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material3.Icon
+import com.example.mobile_dev_project.data.model.Chapter
 import com.example.mobile_dev_project.ui.SearchViewModel
 import kotlin.math.round
 
@@ -252,6 +253,10 @@ private fun AppNavHostContainer(
                 SearchScreen(
                     bookViewModel = bookViewModel,
                     searchViewModel = searchViewModel,
+                    onChapterSelected = { chapter: Chapter ->
+                        bookViewModel.setCurrentChapter(chapter)
+                        navController.navigate(NavRoutes.Reading.route)
+                    }
                 )
             }
             composable(NavRoutes.Reading.route) {
@@ -565,6 +570,10 @@ private fun NavHostContainer(
                 SearchScreen(
                     bookViewModel = bookViewModel,
                     searchViewModel = searchViewModel,
+                    onChapterSelected = { chapter: Chapter ->
+                        bookViewModel.setCurrentChapter(chapter)
+                        navController.navigate(NavRoutes.Reading.route)
+                    }
                 )
             }
             composable(NavRoutes.Reading.route) {

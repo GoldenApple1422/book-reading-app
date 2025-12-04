@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.SearchViewModel
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.example.mobile_dev_project.data.model.Chapter
 
 
 /**
@@ -38,16 +40,18 @@ import androidx.compose.foundation.verticalScroll
  *
  * @param bookViewModel The [BookViewModel] that enables state handling for searching.
  * @param searchViewModel The [SearchViewModel] that handles the actual searching
+ * @param onChapterSelected The callback to be called when a chapter is selected
  */
 @Composable
 fun SearchScreen(
     bookViewModel: BookViewModel,
-    searchViewModel: SearchViewModel
+    searchViewModel: SearchViewModel,
+    onChapterSelected: (Chapter) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Header(bookViewModel)
         SearchBar(bookViewModel, searchViewModel)
-        SearchResults(bookViewModel, searchViewModel)
+        SearchResults(bookViewModel, searchViewModel, onChapterSelected)
     }
 }
 
@@ -118,18 +122,29 @@ fun SearchBar(bookViewModel: BookViewModel, searchViewModel: SearchViewModel) {
                 }
             }
         )
-        Button(
-            onClick = {
-                searchViewModel.search(bookViewModel.allChapters.value, bookViewModel.searchText)
-            },
-            modifier = Modifier.testTag("searchButton")
-        ) {
-            Text(
-                modifier = Modifier.testTag("searchButtonText"),
-                text = stringResource(R.string.search_button),
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
+        SearchButton(searchViewModel, bookViewModel)
+    }
+}
+
+/**
+ * The search button for searching within the book.
+ *
+ * @param searchViewModel The [SearchViewModel] used to perform the search.
+ * @param bookViewModel The [BookViewModel] used for state necessary for searching.
+ */
+@Composable
+fun SearchButton(searchViewModel: SearchViewModel, bookViewModel: BookViewModel) {
+    Button(
+        onClick = {
+            searchViewModel.search(bookViewModel.allChapters.value, bookViewModel.searchText)
+        },
+        modifier = Modifier.testTag("searchButton")
+    ) {
+        Text(
+            modifier = Modifier.testTag("searchButtonText"),
+            text = stringResource(R.string.search_button),
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
 
@@ -137,9 +152,14 @@ fun SearchBar(bookViewModel: BookViewModel, searchViewModel: SearchViewModel) {
  * Displays the search results
  * @param bookViewModel The [BookViewModel] used for state necessary for searching.
  * @param searchViewModel The [SearchViewModel] used to get the search results.
+ * @param onChapterSelected The callback to be called when a chapter is selected
  */
 @Composable
-fun SearchResults(bookViewModel: BookViewModel, searchViewModel: SearchViewModel) {
+fun SearchResults(
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    onChapterSelected: (Chapter) -> Unit
+) {
     Column(
         modifier = Modifier
             .padding(horizontal = 12.dp)
@@ -151,22 +171,43 @@ fun SearchResults(bookViewModel: BookViewModel, searchViewModel: SearchViewModel
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
                     .padding(top = 24.dp, bottom = 8.dp)
+                    .clickable {
+                        onChapterSelected(chapter)
+                    }
             )
             snippets.forEach { snippet ->
-                val highlightedText = highlightQuery(snippet, bookViewModel.searchText)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                ) {
-                    Text(
-                        text = highlightedText,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
-                }
+                HighlightedSnippet(bookViewModel, snippet, chapter, onChapterSelected)
             }
         }
+    }
+}
+
+/**
+ * Displays a highlighted snippet of text
+ * @param bookViewModel The [BookViewModel] used for state necessary for searching.
+ * @param snippet The snippet of text to display
+ */
+@Composable
+fun HighlightedSnippet(
+    bookViewModel: BookViewModel,
+    snippet: String,
+    chapter: Chapter,
+    onChapterSelected: (Chapter) -> Unit
+) {
+    val highlightedText = highlightQuery(snippet, bookViewModel.searchText)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clickable {
+                onChapterSelected(chapter)
+            }
+    ) {
+        Text(
+            text = highlightedText,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
     }
 }
 

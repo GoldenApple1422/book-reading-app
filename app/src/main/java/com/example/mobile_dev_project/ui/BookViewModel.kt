@@ -191,6 +191,14 @@ open class BookViewModel @Inject constructor(
     }
 
     /**
+     * Sets the current chapter using a chapter object
+     * @param chapter [Chapter] of the new chapter to display
+     */
+    fun setCurrentChapter(chapter: Chapter) {
+        currentChapterIndex = _allChapters.value.indexOf(chapter)
+    }
+
+    /**
      * Returns the number of chapters in the displayed book
      * @return [Int] of the number of chapters
      */
