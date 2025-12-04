@@ -302,7 +302,9 @@ fun TopBar(
         }
     }, actions = {
         if (currentRoute == NavRoutes.Reading.route || currentRoute == NavRoutes.TableOfContents.route) {
-            TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+            if (currentRoute == NavRoutes.Reading.route) {
+                TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+            }
 
             Button(
                 onClick = { navController.navigate(NavRoutes.Search.route) },
