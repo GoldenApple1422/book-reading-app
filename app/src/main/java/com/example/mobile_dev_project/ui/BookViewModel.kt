@@ -494,5 +494,4 @@ open class BookViewModel @Inject constructor(
             Log.d(TAG, "Finished downloading initial books")
         }
     }
-
 }

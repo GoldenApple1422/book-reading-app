@@ -86,7 +86,10 @@ fun Header(bookViewModel: BookViewModel) {
  * @param searchViewModel The [SearchViewModel] used to perform the search.
  */
 @Composable
-fun SearchBar(bookViewModel: BookViewModel, searchViewModel: SearchViewModel) {
+fun SearchBar(
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
