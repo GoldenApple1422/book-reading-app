@@ -227,26 +227,7 @@ fun TextView(page: Int, bookViewModel: BookViewModel) {
                 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/read-text.html
                 val htmlContent = file.readText()
                 val baseUrl = "file://${file.parent}/"
-                val styledHtml = """
-                                <style>
-                                    body {
-                                        color: ${if (isDark) "white" else "black"};
-                                    }
-                                    img {
-                                        max-width: 100%;
-                                        height: auto;
-                                        margin: 0 auto;
-                                    }
-                                    table {
-                                        max-width: 100%;
-                                        word-wrap: break-word;
-                                    }
-                                    p {
-                                        line-height: 1.5em;
-                                    }
-                                </style>
-                                $htmlContent
-                            """.trimIndent()
+                val styledHtml = getStyledHTML(isDark, bookViewModel.searchText, htmlContent)
                 // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
                 loadDataWithBaseURL(
                     baseUrl, styledHtml, "text/html", "utf-8", null
@@ -254,6 +235,46 @@ fun TextView(page: Int, bookViewModel: BookViewModel) {
             }
             webView
         })
+}
+
+private fun getStyledHTML(isDark: Boolean, searchText: String, htmlContent: String): String {
+    return """
+        <style>
+            body {
+                color: ${if (isDark) "white" else "black"};
+            }
+            img {
+                max-width: 100%;
+                height: auto;
+                margin: 0 auto;
+            }
+            table {
+                max-width: 100%;
+                word-wrap: break-word;
+            }
+            p {
+                line-height: 1.5em;
+            }
+        </style>
+        <script>
+            addEventListener("DOMContentLoaded", () => {
+                highlightText("$searchText");
+            });
+            function highlightText(text) {
+                // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
+                const regex = new RegExp(text, "gi");
+                const elements = document.querySelectorAll("p");
+                elements.forEach(element => {
+                    const text = element.textContent;
+                    const highlightedText = text.replace(regex, match => {
+                        return `<span style="background-color: yellow">${searchText}</span>`;
+                    });
+                    element.innerHTML = highlightedText;
+                });
+            }
+        </script>
+        $htmlContent
+    """.trimIndent()
 }
 
 
