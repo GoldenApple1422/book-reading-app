@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -291,8 +292,13 @@ fun TopBar(
     }, navigationIcon = {
         if (currentRoute != NavRoutes.Home.route) {
             IconButton(
-                onClick = { navController.popBackStack() },
-                modifier = Modifier.testTag("backButton")
+                onClick = {
+                    navController.popBackStack()
+                    if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                        ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        )
+                    ttsViewModel.stop()
+                }, modifier = Modifier.testTag("backButton")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
