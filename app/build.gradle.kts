@@ -69,9 +69,6 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     implementation("com.google.dagger:hilt-android:2.54")
     kapt("com.google.dagger:hilt-compiler:2.54")
@@ -85,7 +82,7 @@ dependencies {
 
 
 
-    implementation(libs.androidx.runner)
+    androidTestImplementation(libs.androidx.runner)
     implementation(libs.androidx.work.runtime.ktx)
     implementation("org.jsoup:jsoup:1.21.2")
     implementation(libs.okhttp.v4110)
