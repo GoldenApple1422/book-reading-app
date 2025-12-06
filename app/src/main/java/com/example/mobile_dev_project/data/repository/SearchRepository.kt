@@ -45,7 +45,7 @@ class SearchRepository @Inject constructor() {
         val substrings = mutableListOf<String>()
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/trim.html
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/index-of.html
-        var index = textContent.indexOf(query, ignoreCase = false)
+        var index = textContent.indexOf(query, ignoreCase = true)
         val range = 50
         while (index != -1) {
             // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/max.html
@@ -55,7 +55,7 @@ class SearchRepository @Inject constructor() {
             // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/substring.html
             val substring = textContent.substring(start, end)
             substrings.add(substring)
-            index = textContent.indexOf(query, index + 1, ignoreCase = false)
+            index = textContent.indexOf(query, index + 1, ignoreCase = true)
         }
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-list.html
         return substrings.toList()

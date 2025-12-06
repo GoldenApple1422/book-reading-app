@@ -267,7 +267,7 @@ private fun getStyledHTML(isDark: Boolean, searchText: String, htmlContent: Stri
                 elements.forEach(element => {
                     const text = element.textContent;
                     const highlightedText = text.replace(regex, match => {
-                        return `<span style="background-color: yellow">${searchText}</span>`;
+                        return '<span style="background-color: yellow">' + match + '</span>';
                     });
                     element.innerHTML = highlightedText;
                 });

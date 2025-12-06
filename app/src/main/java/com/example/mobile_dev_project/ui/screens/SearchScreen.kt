@@ -51,7 +51,7 @@ fun SearchScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         Header(bookViewModel)
         SearchBar(bookViewModel, searchViewModel)
-        SearchResults(bookViewModel, searchViewModel, onChapterSelected)
+        SearchResultsSection(bookViewModel, searchViewModel, onChapterSelected)
     }
 }
 
@@ -113,7 +113,11 @@ fun SearchBar(
                 if (bookViewModel.searchText != "") {
                     // https://kotlinlang.org/api/compose-multiplatform/material3/androidx.compose.material3/-icon-button.html
                     IconButton(
-                        onClick = { bookViewModel.searchText = "" },
+                        onClick =
+                            {
+                                bookViewModel.searchText = ""
+                                searchViewModel.searchResults.clear()
+                            },
                         modifier = Modifier.testTag("searchClearIconButton")
                     ) {
                         Icon(
@@ -158,7 +162,7 @@ fun SearchButton(searchViewModel: SearchViewModel, bookViewModel: BookViewModel)
  * @param onChapterSelected The callback to be called when a chapter is selected
  */
 @Composable
-fun SearchResults(
+fun SearchResultsSection(
     bookViewModel: BookViewModel,
     searchViewModel: SearchViewModel,
     onChapterSelected: (Chapter) -> Unit
@@ -168,19 +172,41 @@ fun SearchResults(
             .padding(horizontal = 12.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        searchViewModel.searchResults.forEach { (chapter, snippets) ->
-            Text(
-                text = chapter.title,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .padding(top = 24.dp, bottom = 8.dp)
-                    .clickable {
-                        onChapterSelected(chapter)
-                    }
-            )
-            snippets.forEach { snippet ->
-                HighlightedSnippet(bookViewModel, snippet, chapter, onChapterSelected)
-            }
+        if(searchViewModel.searchResults.isEmpty()) NoResultsText()
+        else SearchResults(bookViewModel, searchViewModel, onChapterSelected)
+    }
+}
+
+@Composable
+fun NoResultsText() {
+    Text(
+        text = stringResource(R.string.no_results),
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier
+            .padding(top = 24.dp, bottom = 8.dp)
+            .fillMaxWidth(),
+        textAlign = TextAlign.Center
+    )
+}
+
+@Composable
+fun SearchResults(
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    onChapterSelected: (Chapter) -> Unit
+) {
+    searchViewModel.searchResults.forEach { (chapter, snippets) ->
+        Text(
+            text = chapter.title,
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier
+                .padding(top = 24.dp, bottom = 8.dp)
+                .clickable {
+                    onChapterSelected(chapter)
+                }
+        )
+        snippets.forEach { snippet ->
+            HighlightedSnippet(bookViewModel, snippet, chapter, onChapterSelected)
         }
     }
 }
