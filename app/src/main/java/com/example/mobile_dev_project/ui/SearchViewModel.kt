@@ -8,11 +8,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val searchRepository: SearchRepository
 ) : ViewModel() {
+
+    var isLoading by mutableStateOf(false)
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
     var searchResults by mutableStateOf(mutableMapOf<Chapter, List<String>>())
 
@@ -22,7 +27,13 @@ class SearchViewModel @Inject constructor(
      * @param query The query to search for
      */
     fun search(chapters: List<Chapter>, query: String) {
-        searchResults = searchRepository.searchBook(chapters, query)
+        isLoading = true
+        searchResults.clear()
+
+        viewModelScope.launch(Dispatchers.IO) {
+            searchResults = searchRepository.searchBook(chapters, query)
+            isLoading = false
+        }
     }
 
 }

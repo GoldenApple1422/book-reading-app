@@ -172,10 +172,36 @@ fun SearchResultsSection(
             .padding(horizontal = 12.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        if(searchViewModel.searchResults.isEmpty()) NoResultsText()
-        else SearchResults(bookViewModel, searchViewModel, onChapterSelected)
+        // https://kotlinlang.org/docs/control-flow.html#when-expressions-and-statements
+        when {
+            searchViewModel.isLoading -> {
+                LoadingText()
+            }
+
+            searchViewModel.searchResults.isEmpty() -> {
+                NoResultsText()
+            }
+
+            else -> {
+                SearchResults(bookViewModel, searchViewModel, onChapterSelected)
+            }
+        }
     }
 }
+
+@Composable
+fun LoadingText() {
+    Text(
+        text = stringResource(R.string.search_status),
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier
+            .padding(top = 24.dp, bottom = 8.dp)
+            .fillMaxWidth(),
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
 
 @Composable
 fun NoResultsText() {
