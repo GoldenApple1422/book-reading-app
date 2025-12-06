@@ -10,7 +10,7 @@ import kotlin.math.min
 
 private const val TAG = "SearchRepo"
 
-class SearchRepository @Inject constructor() {
+open class SearchRepository @Inject constructor() {
 
     /**
      * Searches in the chapters of the displayed book to retrieves substrings containing the search query
@@ -18,7 +18,7 @@ class SearchRepository @Inject constructor() {
      * @param query The query to search for
      * @return A map of chapters to the results of the search query
      */
-    fun searchBook(chapters: List<Chapter>, query: String): MutableMap<Chapter, List<String>> {
+    open fun searchBook(chapters: List<Chapter>, query: String): MutableMap<Chapter, List<String>> {
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
         val substringsMap = mutableMapOf<Chapter, List<String>>()
         if(query.trim().isEmpty()) return substringsMap
