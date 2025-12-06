@@ -255,6 +255,7 @@ private fun AppNavHostContainer(
                     searchViewModel = searchViewModel,
                     onChapterSelected = { chapter: Chapter ->
                         bookViewModel.setCurrentChapter(chapter)
+                        navController.popBackStack()
                         navController.navigate(NavRoutes.Reading.route)
                     }
                 )
@@ -312,12 +313,7 @@ fun TopBar(
         if (currentRoute != NavRoutes.Home.route) {
             IconButton(
                 onClick = {
-                    if(currentRoute == NavRoutes.Reading.route) {
-                        // Avoids infinite loop of back button
-                        navController.navigate(NavRoutes.TableOfContents.route)
-                    } else {
-                        navController.popBackStack()
-                    }
+                    navController.popBackStack()
                     if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
                         ttsViewModel.ttsColor.value == Color(0xFFFFB182)
                         )
@@ -585,6 +581,7 @@ private fun NavHostContainer(
                     searchViewModel = searchViewModel,
                     onChapterSelected = { chapter: Chapter ->
                         bookViewModel.setCurrentChapter(chapter)
+                        navController.popBackStack()
                         navController.navigate(NavRoutes.Reading.route)
                     }
                 )

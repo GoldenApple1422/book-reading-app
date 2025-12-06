@@ -19,7 +19,7 @@ class SearchViewModel @Inject constructor(
 
     var isLoading by mutableStateOf(false)
     var isClearing by mutableStateOf(false)
-    var selectedSnippet: String? = null
+    var selectedSnippetIdx: Int? = null
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
     var searchResults by mutableStateOf(mutableMapOf<Chapter, List<String>>())
 
@@ -38,11 +38,15 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Clears the search results and selected snippet index
+     */
     fun clear() {
         isClearing = true
 
         viewModelScope.launch(Dispatchers.IO) {
             searchResults.clear()
+            selectedSnippetIdx = null
             isClearing = false
         }
     }

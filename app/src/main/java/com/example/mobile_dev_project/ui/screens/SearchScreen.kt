@@ -198,7 +198,10 @@ fun SearchResultsSection(
     }
 }
 
-
+/**
+ * Flexibly displays a status text
+ * @param text The text to display
+ */
 @Composable
 fun StatusText(text: String) {
     Text(
@@ -212,6 +215,12 @@ fun StatusText(text: String) {
     )
 }
 
+/**
+ * Displays the search results
+ * @param bookViewModel The [BookViewModel] used for state necessary for searching.
+ * @param searchViewModel The [SearchViewModel] used to get the search results.
+ * @param onChapterSelected The callback to be called when a chapter is selected
+ */
 @Composable
 fun SearchResults(
     bookViewModel: BookViewModel,
@@ -228,8 +237,8 @@ fun SearchResults(
                     onChapterSelected(chapter)
                 }
         )
-        snippets.forEach { snippet ->
-            HighlightedSnippet(bookViewModel, searchViewModel, snippet, chapter, onChapterSelected)
+        for(i in snippets.indices) {
+            HighlightedSnippet(bookViewModel, searchViewModel, snippets[i], i, chapter, onChapterSelected)
         }
     }
 }
@@ -237,13 +246,18 @@ fun SearchResults(
 /**
  * Displays a highlighted snippet of text
  * @param bookViewModel The [BookViewModel] used for state necessary for searching.
+ * @param searchViewModel The [SearchViewModel] used to get the search results.
  * @param snippet The snippet of text to display
+ * @param idx The index of the snippet
+ * @param chapter The chapter the snippet is from
+ * @param onChapterSelected The callback to be called when a chapter is selected
  */
 @Composable
 fun HighlightedSnippet(
     bookViewModel: BookViewModel,
     searchViewModel: SearchViewModel,
     snippet: String,
+    idx: Int,
     chapter: Chapter,
     onChapterSelected: (Chapter) -> Unit
 ) {
@@ -254,7 +268,7 @@ fun HighlightedSnippet(
             .padding(vertical = 4.dp)
             .clickable {
                 onChapterSelected(chapter)
-                searchViewModel.selectedSnippet = snippet
+                searchViewModel.selectedSnippetIdx = idx
             }
     ) {
         Text(

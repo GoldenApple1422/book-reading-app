@@ -55,6 +55,8 @@ private const val TAG = "ReadingScreen"
  * The Reading Screen that enables the user to read their book.
  *
  * @param bookViewModel The [BookViewModel] the manages the state values.
+ * @param searchViewModel The [SearchViewModel] the manages the search state values.
+ * @param ttsViewModel The [TtsViewModel] the manages the text-to-speech state values.
  * @param onToggleImmersive The callback that enables toggling immersive mode.
  * @param modifier Used for instrumentation testing.
  */
@@ -90,6 +92,7 @@ fun ReadingScreen(
  * Information about the user's current position in the book
  *
  * @param bookViewModel The [BookViewModel] used to get the reading state.
+ * @param onToggleImmersive The callback that enables toggling immersive mode.
  */
 @Composable
 fun BookInfoBar(bookViewModel: BookViewModel, onToggleImmersive: () -> Unit) {
@@ -149,6 +152,8 @@ fun BookInfoBar(bookViewModel: BookViewModel, onToggleImmersive: () -> Unit) {
  * The text of the current chapter with vertical and horizontal scrolling.
  *
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
+ * @param searchViewModel The [SearchViewModel] used to get the search results.
+ * @param ttsViewModel The [TtsViewModel] used to get the text-to-speech state.
  */
 @Composable
 fun BookTextSection(
@@ -195,6 +200,7 @@ fun BookTextSection(
  * The display of the html file of the current chapter.
  *
  * @param chapter The current chapter.
+ * @param searchViewModel The [SearchViewModel] used to get the search results.
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
  */
 @Composable
@@ -305,6 +311,14 @@ fun TextView(chapter: Int, searchViewModel: SearchViewModel, bookViewModel: Book
     }
 }
 
+/**
+ * Styles the HTML content to be displayed in the WebView and applies js
+ * @param isDark Whether the theme is dark
+ * @param searchViewModel The SearchViewModel
+ * @param searchText The search text
+ * @param htmlContent The HTML content to style
+ * @return The styled HTML content
+ */
 private fun getStyledHTML(
     isDark: Boolean,
     searchViewModel: SearchViewModel,
@@ -333,7 +347,8 @@ private fun getStyledHTML(
             // https://developer.mozilla.org/en-US/docs/Web/API/Window/load_event
             window.onload = () => {
                 highlightText("$searchText");
-                setTimeout(scrollToSnippet, 1000);
+                // Wait a bit to avoid any possible side effects
+                setTimeout(scrollToOccurrence, 500);
             };
             function highlightText(text) {
                 // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
@@ -347,100 +362,39 @@ private fun getStyledHTML(
                     element.innerHTML = highlightedText;
                 });
             }
-            function scrollToSnippet() {
-                const snippet = "${searchViewModel.selectedSnippet}".trim();
-                if (!snippet) return;
-            
-                const match = findTextAcrossNodes(snippet.toLowerCase());
-                if (!match) return;
-            
-                const { startNode, startOffset, endNode, endOffset } = match;
-                
-                // https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
-                const range = document.createRange();
-                range.setStart(startNode, startOffset);
-                range.setEnd(endNode, endOffset);
-            
-                // https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
-                const sel = window.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(range);
-            
-                centerRangeOnScreen(range);
-            }
-            
-            function getAllTextNodes(root = document.body) {
-                // https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
-                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-                const nodes = [];
-                let n;
-                // Go through all text nodes in the document
-                while ((n = walker.nextNode())) nodes.push(n);
-                return nodes;
-            }
-            
-            function findTextAcrossNodes(snippetLower) {
-                const nodes = getAllTextNodes();
-                const len = snippetLower.length;
-            
-                let buffer = "";
-                let startNode = null, startOffset = 0;
-                let endNode = null, endOffset = 0;
-            
-                // Loop through every text node in the document
-                for (let n of nodes) {
-                    const text = n.textContent;
-                    const lower = text.toLowerCase();
-                    
-                    // Loop through each character in the current text node
-                    for (let i = 0; i < text.length; i++) {
-                        // Add current char to buffer and keep only last chars of length len
-                        buffer = (buffer + lower[i]).slice(-len);
-                        
-                        // Check if buffer matches the snippet
-                        if (buffer === snippetLower) {
-                            endNode = n;
-                            endOffset = i + 1;
-                            // Determine the start node and offset of the match
-                            let remaining = len - 1;
-                            let tempNode = n;
-                            let tempOffset = i;
-                            // Walk backwards through nodes to locate start of match
-                            for (let j = nodes.indexOf(n); j >= 0; j--) {
-                                const node = nodes[j];
-                                const nodeLen = node.textContent.length;
-                                
-                                // If remaining characters fit in current node
-                                if (tempOffset - remaining >= 0) {
-                                    startNode = node;
-                                    startOffset = tempOffset - remaining;
-                                    // Return start and end info for the match
-                                    return { startNode, startOffset, endNode, endOffset };
-                                }
-                                // Reduce remaining chars by current node length + offset
-                                remaining -= (tempOffset + 1);
-                                tempNode = nodes[j - 1];
-                                tempOffset = tempNode ? tempNode.textContent.length - 1 : 0;
-                            }
-                        }
+            function scrollToOccurrence() {
+                const index = ${searchViewModel.selectedSnippetIdx ?: "null"};
+                const text = "$searchText".trim();
+                if (index === null || index === undefined) return;
+
+                // find all occurrences
+                const elements = [];
+                document.querySelectorAll("p").forEach(p => {
+                    let match;
+                    const regex = new RegExp(text, "gi");
+                    // go through all matches
+                    while ((match = regex.exec(p.textContent)) !== null) {
+                        elements.push({element: p, start: match.index});
                     }
-                }
-                // If not found, return null
-                return null;
-            }
-            
-            function centerRangeOnScreen(range) {
+                });
+
+                if (elements.length === 0) return;
+
+                // pick the one at the saved index
+                const target = elements[Math.min(index, elements.length - 1)];
                 // https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
-                const rect = range.getBoundingClientRect();
+                const rect = target.element.getBoundingClientRect();
                 // https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
                 window.scrollTo({
-                    top: window.scrollY + rect.top - window.innerHeight / 2,
+                    top: window.scrollY + rect.top - (window.innerHeight / 2) + (rect.height / 2),
                     behavior: "smooth"
                 });
             }
         </script>
         $htmlContent
     """.trimIndent()
+    // Clears to avoid any possible side effects
+    searchViewModel.clear()
     return styledHTML
 }
 
