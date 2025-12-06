@@ -73,9 +73,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.model.Chapter
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.SearchViewModel
 import com.example.mobile_dev_project.ui.TtsViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
@@ -86,11 +88,6 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material3.Icon
-import com.example.mobile_dev_project.data.model.Chapter
-import com.example.mobile_dev_project.ui.SearchViewModel
-import kotlin.math.round
 
 
 @AndroidEntryPoint
@@ -168,7 +165,7 @@ fun AdaptiveScaffold(
         )
     }, bottomBar = {
         if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
-            BottomNavigationBar(navController = navController)
+            BottomNavigationBar(navController = navController, ttsViewModel = ttsViewModel)
         }
     }) { paddingValues ->
         AdaptiveNavigationLayout(
@@ -200,27 +197,48 @@ fun AdaptiveNavigationLayout(
             AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER -> {
                 if (!isImmersive) {
                     PermanentNavigationDrawerComponent(
-                        navController = navController,
-                        bookViewModel = bookViewModel
+                        navController = navController, ttsViewModel = ttsViewModel
                     ) {
                         AppNavHostContainer(
-                            navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive
+                            navController,
+                            bookViewModel,
+                            searchViewModel,
+                            ttsViewModel,
+                            toggleImmersive
                         )
                     }
                 } else {
-                    AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
+                    AppNavHostContainer(
+                        navController,
+                        bookViewModel,
+                        searchViewModel,
+                        ttsViewModel,
+                        toggleImmersive
+                    )
                 }
             }
 
             AdaptiveNavigationType.NAVIGATION_RAIL -> {
                 Row {
-                    if (!isImmersive) NavigationRailComponent(navController)
-                    AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
+                    if (!isImmersive) NavigationRailComponent(navController, ttsViewModel)
+                    AppNavHostContainer(
+                        navController,
+                        bookViewModel,
+                        searchViewModel,
+                        ttsViewModel,
+                        toggleImmersive
+                    )
                 }
             }
 
             AdaptiveNavigationType.BOTTOM_NAVIGATION -> {
-                AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
+                AppNavHostContainer(
+                    navController,
+                    bookViewModel,
+                    searchViewModel,
+                    ttsViewModel,
+                    toggleImmersive
+                )
             }
         }
     }
@@ -237,8 +255,7 @@ private fun AppNavHostContainer(
     Box(Modifier.fillMaxSize()) {
         // Source: Navigation Compose official docs
         NavHost(
-            navController = navController,
-            startDestination = NavRoutes.Home.route
+            navController = navController, startDestination = NavRoutes.Home.route
         ) {
             composable(NavRoutes.Home.route) {
                 HomeScreen(
@@ -257,8 +274,7 @@ private fun AppNavHostContainer(
                         bookViewModel.setCurrentChapter(chapter)
                         navController.popBackStack()
                         navController.navigate(NavRoutes.Reading.route)
-                    }
-                )
+                    })
             }
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
@@ -270,12 +286,10 @@ private fun AppNavHostContainer(
             }
             composable(NavRoutes.TableOfContents.route) {
                 TableOfContentsScreen(
-                    bookViewModel = bookViewModel,
-                    onChapterSelected = { index ->
+                    bookViewModel = bookViewModel, onChapterSelected = { index ->
                         bookViewModel.setCurrentChapter(index)
                         navController.navigate(NavRoutes.Reading.route)
-                    },
-                    onToggleImmersive = toggleImmersive
+                    }, onToggleImmersive = toggleImmersive
                 )
             }
         }
@@ -284,9 +298,7 @@ private fun AppNavHostContainer(
 
 @Composable
 fun TopBar(
-    navController: NavHostController,
-    bookViewModel: BookViewModel,
-    ttsViewModel: TtsViewModel
+    navController: NavHostController, bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
 ) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
@@ -295,59 +307,60 @@ fun TopBar(
 
     TopAppBar(
         title = {
-        if (currentRoute == NavRoutes.Home.route) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
+            if (currentRoute == NavRoutes.Home.route) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
             }
-        }
-    }, navigationIcon = {
-        if (currentRoute != NavRoutes.Home.route) {
-            IconButton(
-                onClick = {
-                    navController.popBackStack()
-                    if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
-                        ttsViewModel.ttsColor.value == Color(0xFFFFB182)
-                        )
-                    ttsViewModel.stop()
-                }, modifier = Modifier.testTag("backButton")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.navigate_back)
-                )
+        }, navigationIcon = {
+            if (currentRoute != NavRoutes.Home.route) {
+                IconButton(
+                    onClick = {
+                        navController.popBackStack()
+                        if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                            ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        ) {
+                            ttsViewModel.stop()
+                        }
+                    }, modifier = Modifier.testTag("backButton")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.navigate_back)
+                    )
+                }
             }
-        }
-    }, actions = {
-        if (currentRoute == NavRoutes.Reading.route || currentRoute == NavRoutes.TableOfContents.route) {
-            if (currentRoute == NavRoutes.Reading.route) {
-                TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
-            }
+        }, actions = {
+            if (currentRoute == NavRoutes.Reading.route || currentRoute == NavRoutes.TableOfContents.route) {
+                if (currentRoute == NavRoutes.Reading.route) {
+                    TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+                }
 
-            Button(
-                onClick = { navController.navigate(NavRoutes.Search.route) },
-                modifier = Modifier.testTag("searchButton")
-            ) {
-                Text(
-                    text = stringResource(R.string.search),
-                    style = MaterialTheme.typography.titleSmall
-                )
-                Icon(
-                    // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
-                    imageVector = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.search_icon),
-                )
+                Button(
+                    onClick = { navController.navigate(NavRoutes.Search.route) },
+                    modifier = Modifier.testTag("searchButton")
+                ) {
+                    Text(
+                        text = stringResource(R.string.search),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Icon(
+                        // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.search_icon),
+                    )
+                }
             }
-        }
-    }, colors = TopAppBarDefaults.topAppBarColors()
+        }, colors = TopAppBarDefaults.topAppBarColors()
     )
 }
 
@@ -420,8 +433,7 @@ private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
 @Composable
 private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Text(
-        text = stringResource(R.string.rate_slider),
-        modifier = Modifier.testTag("tts_rate_text")
+        text = stringResource(R.string.rate_slider), modifier = Modifier.testTag("tts_rate_text")
 
     )
     Slider(
@@ -435,8 +447,7 @@ private fun TTSSliders(ttsViewModel: TtsViewModel) {
         modifier = Modifier.testTag("tts_rate_value")
     )
     Text(
-        text = stringResource(R.string.pitch_slider),
-        modifier = Modifier.testTag("tts_pitch_text")
+        text = stringResource(R.string.pitch_slider), modifier = Modifier.testTag("tts_pitch_text")
     )
     Slider(
         value = ttsViewModel.pitchSlider.floatValue,
@@ -451,7 +462,7 @@ private fun TTSSliders(ttsViewModel: TtsViewModel) {
 }
 
 @Composable
-fun BottomNavigationBar(navController: NavHostController) {
+fun BottomNavigationBar(navController: NavHostController, ttsViewModel: TtsViewModel) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -461,6 +472,11 @@ fun BottomNavigationBar(navController: NavHostController) {
                 selected = currentRoute == navItem.route,
                 onClick = {
                     if (currentRoute != navItem.route) {
+                        if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                            ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        ) {
+                            ttsViewModel.stop()
+                        }
                         navController.navigate(navItem.route)
                     }
                 },
@@ -473,7 +489,7 @@ fun BottomNavigationBar(navController: NavHostController) {
 }
 
 @Composable
-fun NavigationRailComponent(navController: NavHostController) {
+fun NavigationRailComponent(navController: NavHostController, ttsViewModel: TtsViewModel) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -483,6 +499,11 @@ fun NavigationRailComponent(navController: NavHostController) {
                 selected = currentRoute == navItem.route,
                 onClick = {
                     if (currentRoute != navItem.route) {
+                        if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                            ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        ) {
+                            ttsViewModel.stop()
+                        }
                         navController.navigate(navItem.route)
                     }
                 },
@@ -496,7 +517,9 @@ fun NavigationRailComponent(navController: NavHostController) {
 
 @Composable
 fun PermanentNavigationDrawerComponent(
-    navController: NavHostController, bookViewModel: BookViewModel, content: @Composable () -> Unit
+    navController: NavHostController,
+    ttsViewModel: TtsViewModel,
+    content: @Composable () -> Unit
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -513,6 +536,11 @@ fun PermanentNavigationDrawerComponent(
                             selected = currentRoute == navItem.route,
                             onClick = {
                                 if (currentRoute != navItem.route) {
+                                    if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                                        ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                                    ) {
+                                        ttsViewModel.stop()
+                                    }
                                     navController.navigate(navItem.route)
                                 }
                             },
@@ -583,8 +611,7 @@ private fun NavHostContainer(
                         bookViewModel.setCurrentChapter(chapter)
                         navController.popBackStack()
                         navController.navigate(NavRoutes.Reading.route)
-                    }
-                )
+                    })
             }
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
