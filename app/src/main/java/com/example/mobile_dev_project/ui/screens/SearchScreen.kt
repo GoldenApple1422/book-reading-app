@@ -116,7 +116,7 @@ fun SearchBar(
                         onClick =
                             {
                                 bookViewModel.searchText = ""
-                                searchViewModel.searchResults.clear()
+                                searchViewModel.clear()
                             },
                         modifier = Modifier.testTag("searchClearIconButton")
                     ) {
@@ -173,45 +173,42 @@ fun SearchResultsSection(
             .verticalScroll(rememberScrollState())
     ) {
         // https://kotlinlang.org/docs/control-flow.html#when-expressions-and-statements
-        when {
-            searchViewModel.isLoading -> {
-                LoadingText()
-            }
+        val statusText: String? = when {
+            searchViewModel.isLoading ->
+                stringResource(R.string.search_status)
 
-            searchViewModel.searchResults.isEmpty() -> {
-                NoResultsText()
-            }
+            searchViewModel.isClearing ->
+                stringResource(R.string.search_clear)
 
-            else -> {
-                SearchResults(bookViewModel, searchViewModel, onChapterSelected)
-            }
+            searchViewModel.searchResults.isEmpty() ->
+                stringResource(R.string.no_results)
+
+            else -> null
+        }
+
+        if (statusText != null) {
+            StatusText(statusText)
+        } else {
+            SearchResults(
+                bookViewModel = bookViewModel,
+                searchViewModel = searchViewModel,
+                onChapterSelected = onChapterSelected
+            )
         }
     }
 }
 
+
 @Composable
-fun LoadingText() {
+fun StatusText(text: String) {
     Text(
-        text = stringResource(R.string.search_status),
+        text = text,
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier
             .padding(top = 24.dp, bottom = 8.dp)
             .fillMaxWidth(),
         textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.primary
-    )
-}
-
-
-@Composable
-fun NoResultsText() {
-    Text(
-        text = stringResource(R.string.no_results),
-        style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier
-            .padding(top = 24.dp, bottom = 8.dp)
-            .fillMaxWidth(),
-        textAlign = TextAlign.Center
     )
 }
 

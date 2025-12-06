@@ -41,7 +41,8 @@
     <string name="search_button">Chercher dans le livre</string>
     <string name="clear">URL du livre</string>
     <string name="no_results">Aucun résultat trouvé</string>
-    <string name="status">Recherche en cours…</string>
+    <string name="search_status">Recherche en cours…</string>
+    <string name="search_clear">Effacement…</string>
 
     <!-- Download Screen -->
     <string name="download_a_new_book_title">Télécharger un nouveau livre</string>

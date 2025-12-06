@@ -18,6 +18,7 @@ class SearchViewModel @Inject constructor(
 ) : ViewModel() {
 
     var isLoading by mutableStateOf(false)
+    var isClearing by mutableStateOf(false)
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
     var searchResults by mutableStateOf(mutableMapOf<Chapter, List<String>>())
 
@@ -33,6 +34,15 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             searchResults = searchRepository.searchBook(chapters, query)
             isLoading = false
+        }
+    }
+
+    fun clear() {
+        isClearing = true
+
+        viewModelScope.launch(Dispatchers.IO) {
+            searchResults.clear()
+            isClearing = false
         }
     }
 

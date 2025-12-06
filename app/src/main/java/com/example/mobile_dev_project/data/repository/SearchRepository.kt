@@ -21,6 +21,7 @@ class SearchRepository @Inject constructor() {
     fun searchBook(chapters: List<Chapter>, query: String): MutableMap<Chapter, List<String>> {
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
         val substringsMap = mutableMapOf<Chapter, List<String>>()
+        if(query.trim().isEmpty()) return substringsMap
         for(chapter in chapters) {
             // https://developer.android.com/reference/java/io/File
             val file = File(chapter.htmlPath)
