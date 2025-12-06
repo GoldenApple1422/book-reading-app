@@ -41,6 +41,9 @@
     <string name="search_label">Enter text to search</string>
     <string name="search_button">Find in Book</string>
     <string name="clear">Clear Query</string>
+    <string name="no_results">No Results Found</string>
+    <string name="search_status">Searching…</string>
+    <string name="search_clear">Clearing…</string>
 
     <!-- Download Screen -->
     <string name="download_a_new_book_title">Download a New Book</string>

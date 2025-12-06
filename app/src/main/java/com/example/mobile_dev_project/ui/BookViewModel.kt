@@ -71,6 +71,12 @@ open class BookViewModel @Inject constructor(
     private val _chapterSizes = MutableStateFlow<Map<Int, Int>>(emptyMap())
     val chapterSizes: StateFlow<Map<Int, Int>> = _chapterSizes.asStateFlow()
 
+    var ttsMenuExpanded = mutableStateOf(false)
+    var ttsPlaying = mutableStateOf(false)
+    var ttsPaused = mutableStateOf(false)
+    var rateSlider = mutableFloatStateOf(0f)
+    var pitchSlider = mutableFloatStateOf(0f)
+
     /**
      * Sets the read position for a chapter
      * @param posY [Int] of the y position to set
@@ -182,6 +188,14 @@ open class BookViewModel @Inject constructor(
         if (newChapterIndex >= 0 && newChapterIndex < _allChapters.value.size) {
             currentChapterIndex = newChapterIndex
         }
+    }
+
+    /**
+     * Sets the current chapter using a chapter object
+     * @param chapter [Chapter] of the new chapter to display
+     */
+    fun setCurrentChapter(chapter: Chapter) {
+        currentChapterIndex = _allChapters.value.indexOf(chapter)
     }
 
     /**
@@ -480,5 +494,4 @@ open class BookViewModel @Inject constructor(
             Log.d(TAG, "Finished downloading initial books")
         }
     }
-
 }

@@ -4,12 +4,13 @@ import android.util.Log
 import com.example.mobile_dev_project.data.model.Chapter
 import org.jsoup.Jsoup
 import java.io.File
+import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
 private const val TAG = "SearchRepo"
 
-class SearchRepository {
+open class SearchRepository @Inject constructor() {
 
     /**
      * Searches in the chapters of the displayed book to retrieves substrings containing the search query
@@ -17,9 +18,10 @@ class SearchRepository {
      * @param query The query to search for
      * @return A map of chapters to the results of the search query
      */
-    fun searchBook(chapters: List<Chapter>, query: String): Map<Chapter, List<String>> {
+    open fun searchBook(chapters: List<Chapter>, query: String): MutableMap<Chapter, List<String>> {
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
         val substringsMap = mutableMapOf<Chapter, List<String>>()
+        if(query.trim().isEmpty()) return substringsMap
         for(chapter in chapters) {
             // https://developer.android.com/reference/java/io/File
             val file = File(chapter.htmlPath)
@@ -30,10 +32,8 @@ class SearchRepository {
             if(chapterIndices.isEmpty()) continue
             substringsMap[chapter] = chapterIndices
         }
-        // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-map.html
-        val results = substringsMap.toMap()
-        Log.d(TAG, "Search results: $results")
-        return results
+        Log.d(TAG, "Search results: $substringsMap")
+        return substringsMap
     }
 
     /**
@@ -46,7 +46,7 @@ class SearchRepository {
         val substrings = mutableListOf<String>()
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/trim.html
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/index-of.html
-        var index = textContent.indexOf(query, ignoreCase = false)
+        var index = textContent.indexOf(query, ignoreCase = true)
         val range = 50
         while (index != -1) {
             // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/max.html
@@ -56,7 +56,7 @@ class SearchRepository {
             // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/substring.html
             val substring = textContent.substring(start, end)
             substrings.add(substring)
-            index = textContent.indexOf(query, index + 1, ignoreCase = false)
+            index = textContent.indexOf(query, index + 1, ignoreCase = true)
         }
         // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-list.html
         return substrings.toList()
