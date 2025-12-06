@@ -229,7 +229,7 @@ fun SearchResults(
                 }
         )
         snippets.forEach { snippet ->
-            HighlightedSnippet(bookViewModel, snippet, chapter, onChapterSelected)
+            HighlightedSnippet(bookViewModel, searchViewModel, snippet, chapter, onChapterSelected)
         }
     }
 }
@@ -242,6 +242,7 @@ fun SearchResults(
 @Composable
 fun HighlightedSnippet(
     bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
     snippet: String,
     chapter: Chapter,
     onChapterSelected: (Chapter) -> Unit
@@ -253,6 +254,7 @@ fun HighlightedSnippet(
             .padding(vertical = 4.dp)
             .clickable {
                 onChapterSelected(chapter)
+                searchViewModel.selectedSnippet = snippet
             }
     ) {
         Text(

@@ -19,6 +19,7 @@ class SearchViewModel @Inject constructor(
 
     var isLoading by mutableStateOf(false)
     var isClearing by mutableStateOf(false)
+    var selectedSnippet: String? = null
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html
     var searchResults by mutableStateOf(mutableMapOf<Chapter, List<String>>())
 

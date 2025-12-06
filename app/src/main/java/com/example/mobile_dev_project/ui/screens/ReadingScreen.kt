@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
+import com.example.mobile_dev_project.ui.SearchViewModel
 import java.io.File
 
 private const val TAG = "ReadingScreen"
@@ -43,7 +44,10 @@ private const val TAG = "ReadingScreen"
  */
 @Composable
 fun ReadingScreen(
-    bookViewModel: BookViewModel, onToggleImmersive: () -> Unit, modifier: Modifier = Modifier
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    onToggleImmersive: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
     // https://developer.android.com/topic/libraries/architecture/compose#run-code
@@ -62,7 +66,7 @@ fun ReadingScreen(
             .fillMaxSize()
             .testTag("mainColumn")) {
         BookInfoBar(bookViewModel = bookViewModel, onToggleImmersive = onToggleImmersive)
-        BookTextSection(bookViewModel = bookViewModel)
+        BookTextSection(searchViewModel = searchViewModel, bookViewModel = bookViewModel)
     }
 }
 
@@ -132,6 +136,7 @@ fun BookInfoBar(bookViewModel: BookViewModel, onToggleImmersive: () -> Unit) {
  */
 @Composable
 fun BookTextSection(
+    searchViewModel: SearchViewModel,
     bookViewModel: BookViewModel,
 ) {
 
@@ -162,7 +167,7 @@ fun BookTextSection(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
-            TextView(page, bookViewModel)
+            TextView(page, searchViewModel, bookViewModel)
         }
     }
 
@@ -175,9 +180,8 @@ fun BookTextSection(
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
  */
 @Composable
-fun TextView(page: Int, bookViewModel: BookViewModel) {
+fun TextView(page: Int, searchViewModel: SearchViewModel, bookViewModel: BookViewModel) {
     val isDark = isSystemInDarkTheme()
-    // TODO: CHANGE IF DOWNLOAD LOCATION IS MOVED
 
     // https://medium.com/@kevinnzou/using-webview-in-jetpack-compose-bbf5991cfd14
     AndroidView(
@@ -211,11 +215,15 @@ fun TextView(page: Int, bookViewModel: BookViewModel) {
                     // https://developer.android.com/reference/android/webkit/WebViewClient#onPageFinished(android.webkit.WebView,%20java.lang.String)
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
+
+                        // If there is a snippet selected, we skip restoring scroll position
+                        if (!searchViewModel.selectedSnippet.isNullOrBlank()) {
+                            return
+                        }
+
                         val savedY = bookViewModel.getScrollPosition() ?: 0
-                        Log.d(TAG, "onPageFinished: savedY = $savedY | page = $page")
                         if (savedY > 0) {
-                            // https://stackoverflow.com/questions/49541871/whats-the-postdelayed-uses-in-kotlin
-                            view?.postDelayed({ view.scrollTo(0, savedY) }, 1000)
+                            view?.postDelayed({ view.scrollTo(0, savedY) }, 800)
                         }
                     }
                 }
@@ -227,18 +235,27 @@ fun TextView(page: Int, bookViewModel: BookViewModel) {
                 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/read-text.html
                 val htmlContent = file.readText()
                 val baseUrl = "file://${file.parent}/"
-                val styledHtml = getStyledHTML(isDark, bookViewModel.searchText, htmlContent)
+                val styledHtml = getStyledHTML(isDark, searchViewModel,bookViewModel.searchText, htmlContent)
                 // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
                 loadDataWithBaseURL(
                     baseUrl, styledHtml, "text/html", "utf-8", null
                 )
+                // Clear to avoid any bugs
+                searchViewModel.clear()
+                searchViewModel.selectedSnippet = null
+                bookViewModel.searchText = ""
             }
             webView
         })
 }
 
-private fun getStyledHTML(isDark: Boolean, searchText: String, htmlContent: String): String {
-    return """
+private fun getStyledHTML(
+    isDark: Boolean,
+    searchViewModel: SearchViewModel,
+    searchText: String,
+    htmlContent: String
+): String {
+    val styledHTML = """
         <style>
             body {
                 color: ${if (isDark) "white" else "black"};
@@ -257,9 +274,11 @@ private fun getStyledHTML(isDark: Boolean, searchText: String, htmlContent: Stri
             }
         </style>
         <script>
-            addEventListener("DOMContentLoaded", () => {
+            // https://developer.mozilla.org/en-US/docs/Web/API/Window/load_event
+            window.onload = () => {
                 highlightText("$searchText");
-            });
+                setTimeout(scrollToSnippet, 1000);
+            };
             function highlightText(text) {
                 // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
                 const regex = new RegExp(text, "gi");
@@ -272,9 +291,101 @@ private fun getStyledHTML(isDark: Boolean, searchText: String, htmlContent: Stri
                     element.innerHTML = highlightedText;
                 });
             }
+            function scrollToSnippet() {
+                const snippet = "${searchViewModel.selectedSnippet}".trim();
+                if (!snippet) return;
+            
+                const match = findTextAcrossNodes(snippet.toLowerCase());
+                if (!match) return;
+            
+                const { startNode, startOffset, endNode, endOffset } = match;
+                
+                // https://developer.mozilla.org/en-US/docs/Web/API/Document/createRange
+                const range = document.createRange();
+                range.setStart(startNode, startOffset);
+                range.setEnd(endNode, endOffset);
+            
+                // https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            
+                centerRangeOnScreen(range);
+            }
+            
+            function getAllTextNodes(root = document.body) {
+                // https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                const nodes = [];
+                let n;
+                // Go through all text nodes in the document
+                while ((n = walker.nextNode())) nodes.push(n);
+                return nodes;
+            }
+            
+            function findTextAcrossNodes(snippetLower) {
+                const nodes = getAllTextNodes();
+                const len = snippetLower.length;
+            
+                let buffer = "";
+                let startNode = null, startOffset = 0;
+                let endNode = null, endOffset = 0;
+            
+                // Loop through every text node in the document
+                for (let n of nodes) {
+                    const text = n.textContent;
+                    const lower = text.toLowerCase();
+                    
+                    // Loop through each character in the current text node
+                    for (let i = 0; i < text.length; i++) {
+                        // Add current char to buffer and keep only last chars of length len
+                        buffer = (buffer + lower[i]).slice(-len);
+                        
+                        // Check if buffer matches the snippet
+                        if (buffer === snippetLower) {
+                            endNode = n;
+                            endOffset = i + 1;
+                            // Determine the start node and offset of the match
+                            let remaining = len - 1;
+                            let tempNode = n;
+                            let tempOffset = i;
+                            // Walk backwards through nodes to locate start of match
+                            for (let j = nodes.indexOf(n); j >= 0; j--) {
+                                const node = nodes[j];
+                                const nodeLen = node.textContent.length;
+                                
+                                // If remaining characters fit in current node
+                                if (tempOffset - remaining >= 0) {
+                                    startNode = node;
+                                    startOffset = tempOffset - remaining;
+                                    // Return start and end info for the match
+                                    return { startNode, startOffset, endNode, endOffset };
+                                }
+                                // Reduce remaining chars by current node length + offset
+                                remaining -= (tempOffset + 1);
+                                tempNode = nodes[j - 1];
+                                tempOffset = tempNode ? tempNode.textContent.length - 1 : 0;
+                            }
+                        }
+                    }
+                }
+                // If not found, return null
+                return null;
+            }
+            
+            function centerRangeOnScreen(range) {
+                // https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
+                const rect = range.getBoundingClientRect();
+                // https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
+                window.scrollTo({
+                    top: window.scrollY + rect.top - window.innerHeight / 2,
+                    behavior: "smooth"
+                });
+            }
         </script>
         $htmlContent
     """.trimIndent()
+    return styledHTML
 }
 
 

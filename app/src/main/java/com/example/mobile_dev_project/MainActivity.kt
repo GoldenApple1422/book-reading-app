@@ -262,6 +262,7 @@ private fun AppNavHostContainer(
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    searchViewModel = searchViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
@@ -579,6 +580,7 @@ private fun NavHostContainer(
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    searchViewModel = searchViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
