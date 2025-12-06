@@ -45,6 +45,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.BookViewModel
+import com.example.mobile_dev_project.ui.SearchViewModel
 import com.example.mobile_dev_project.ui.TtsViewModel
 import java.io.File
 
@@ -54,12 +55,15 @@ private const val TAG = "ReadingScreen"
  * The Reading Screen that enables the user to read their book.
  *
  * @param bookViewModel The [BookViewModel] the manages the state values.
+ * @param searchViewModel The [SearchViewModel] the manages the search state values.
+ * @param ttsViewModel The [TtsViewModel] the manages the text-to-speech state values.
  * @param onToggleImmersive The callback that enables toggling immersive mode.
  * @param modifier Used for instrumentation testing.
  */
 @Composable
 fun ReadingScreen(
     bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
     ttsViewModel: TtsViewModel,
     onToggleImmersive: () -> Unit,
     modifier: Modifier = Modifier
@@ -80,7 +84,7 @@ fun ReadingScreen(
         .fillMaxSize()
         .testTag("mainColumn")) {
         BookInfoBar(bookViewModel = bookViewModel, onToggleImmersive = onToggleImmersive)
-        BookTextSection(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+        BookTextSection(bookViewModel = bookViewModel, searchViewModel = searchViewModel, ttsViewModel = ttsViewModel)
     }
 }
 
@@ -88,6 +92,7 @@ fun ReadingScreen(
  * Information about the user's current position in the book
  *
  * @param bookViewModel The [BookViewModel] used to get the reading state.
+ * @param onToggleImmersive The callback that enables toggling immersive mode.
  */
 @Composable
 fun BookInfoBar(bookViewModel: BookViewModel, onToggleImmersive: () -> Unit) {
@@ -147,10 +152,14 @@ fun BookInfoBar(bookViewModel: BookViewModel, onToggleImmersive: () -> Unit) {
  * The text of the current chapter with vertical and horizontal scrolling.
  *
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
+ * @param searchViewModel The [SearchViewModel] used to get the search results.
+ * @param ttsViewModel The [TtsViewModel] used to get the text-to-speech state.
  */
 @Composable
 fun BookTextSection(
-    bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    ttsViewModel: TtsViewModel
 ) {
 
     // https://developer.android.com/develop/ui/compose/layouts/pager#horizontalpager
@@ -181,7 +190,7 @@ fun BookTextSection(
                 .padding(dimensionResource(R.dimen.spacing_medium))
                 .testTag("bookTextSection")
         ) {
-            TextView(page, bookViewModel)
+            TextView(page, searchViewModel, bookViewModel)
         }
     }
 
@@ -191,10 +200,11 @@ fun BookTextSection(
  * The display of the html file of the current chapter.
  *
  * @param chapter The current chapter.
+ * @param searchViewModel The [SearchViewModel] used to get the search results.
  * @param bookViewModel The [BookViewModel] used to get the current reading state.
  */
 @Composable
-fun TextView(chapter: Int, bookViewModel: BookViewModel) {
+fun TextView(chapter: Int, searchViewModel: SearchViewModel, bookViewModel: BookViewModel) {
     val isDark = isSystemInDarkTheme()
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
@@ -250,26 +260,7 @@ fun TextView(chapter: Int, bookViewModel: BookViewModel) {
                     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/read-text.html
                     val htmlContent = file.readText()
                     val baseUrl = "file://${file.parent}/"
-                    val styledHtml = """
-                                <style>
-                                    body {
-                                        color: ${if (isDark) "white" else "black"};
-                                    }
-                                    img {
-                                        max-width: 100%;
-                                        height: auto;
-                                        margin: 0 auto;
-                                    }
-                                    table {
-                                        max-width: 100%;
-                                        word-wrap: break-word;
-                                    }
-                                    p {
-                                        line-height: 1.5em;
-                                    }
-                                </style>
-                                $htmlContent
-                            """.trimIndent()
+                    val styledHtml = getStyledHTML(isDark, searchViewModel, bookViewModel.searchText, htmlContent)
                     // https://developer.android.com/develop/ui/views/layout/webapps/load-local-content#loadDataWithBaseUrl
                     loadDataWithBaseURL(
                         baseUrl, styledHtml, "text/html", "utf-8", null
@@ -318,6 +309,93 @@ fun TextView(chapter: Int, bookViewModel: BookViewModel) {
             }
         }
     }
+}
+
+/**
+ * Styles the HTML content to be displayed in the WebView and applies js
+ * @param isDark Whether the theme is dark
+ * @param searchViewModel The SearchViewModel
+ * @param searchText The search text
+ * @param htmlContent The HTML content to style
+ * @return The styled HTML content
+ */
+private fun getStyledHTML(
+    isDark: Boolean,
+    searchViewModel: SearchViewModel,
+    searchText: String,
+    htmlContent: String
+): String {
+    val styledHTML = """
+        <style>
+            body {
+                color: ${if (isDark) "white" else "black"};
+            }
+            img {
+                max-width: 100%;
+                height: auto;
+                margin: 0 auto;
+            }
+            table {
+                max-width: 100%;
+                word-wrap: break-word;
+            }
+            p {
+                line-height: 1.5em;
+            }
+        </style>
+        <script>
+            // https://developer.mozilla.org/en-US/docs/Web/API/Window/load_event
+            window.onload = () => {
+                highlightText("$searchText");
+                // Wait a bit to avoid any possible side effects
+                setTimeout(scrollToOccurrence, 500);
+            };
+            function highlightText(text) {
+                // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
+                const regex = new RegExp(text, "gi");
+                const elements = document.querySelectorAll("p");
+                elements.forEach(element => {
+                    const text = element.textContent;
+                    const highlightedText = text.replace(regex, match => {
+                        return '<span style="background-color: yellow">' + match + '</span>';
+                    });
+                    element.innerHTML = highlightedText;
+                });
+            }
+            function scrollToOccurrence() {
+                const index = ${searchViewModel.selectedSnippetIdx ?: "null"};
+                const text = "$searchText".trim();
+                if (index === null || index === undefined) return;
+
+                // find all occurrences
+                const elements = [];
+                document.querySelectorAll("p").forEach(p => {
+                    let match;
+                    const regex = new RegExp(text, "gi");
+                    // go through all matches
+                    while ((match = regex.exec(p.textContent)) !== null) {
+                        elements.push({element: p, start: match.index});
+                    }
+                });
+
+                if (elements.length === 0) return;
+
+                // pick the one at the saved index
+                const target = elements[Math.min(index, elements.length - 1)];
+                // https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
+                const rect = target.element.getBoundingClientRect();
+                // https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo
+                window.scrollTo({
+                    top: window.scrollY + rect.top - (window.innerHeight / 2) + (rect.height / 2),
+                    behavior: "smooth"
+                });
+            }
+        </script>
+        $htmlContent
+    """.trimIndent()
+    // Clears to avoid any possible side effects
+    searchViewModel.clear()
+    return styledHTML
 }
 
 

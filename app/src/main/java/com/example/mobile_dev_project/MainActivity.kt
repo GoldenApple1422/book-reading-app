@@ -86,6 +86,11 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.utils.AdaptiveNavigationType
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material3.Icon
+import com.example.mobile_dev_project.data.model.Chapter
+import com.example.mobile_dev_project.ui.SearchViewModel
+import kotlin.math.round
 
 
 @AndroidEntryPoint
@@ -126,6 +131,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
     val navController = rememberNavController()
     val bookViewModel: BookViewModel = hiltViewModel()
     val ttsViewModel: TtsViewModel = hiltViewModel()
+    val searchViewModel: SearchViewModel = hiltViewModel()
     val (isImmersive, toggleImmersive) = rememberImmersiveController()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
@@ -137,6 +143,7 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
         navController = navController,
         bookViewModel = bookViewModel,
         ttsViewModel = ttsViewModel,
+        searchViewModel = searchViewModel,
         adaptiveNavigationType = adaptiveNavigationType,
         isImmersive = isImmersive,
         toggleImmersive = toggleImmersive,
@@ -149,6 +156,7 @@ fun AdaptiveScaffold(
     navController: NavHostController,
     bookViewModel: BookViewModel,
     ttsViewModel: TtsViewModel,
+    searchViewModel: SearchViewModel,
     adaptiveNavigationType: AdaptiveNavigationType,
     isImmersive: Boolean,
     toggleImmersive: () -> Unit,
@@ -166,6 +174,7 @@ fun AdaptiveScaffold(
         AdaptiveNavigationLayout(
             navController = navController,
             bookViewModel = bookViewModel,
+            searchViewModel = searchViewModel,
             ttsViewModel = ttsViewModel,
             adaptiveNavigationType = adaptiveNavigationType,
             isImmersive = isImmersive,
@@ -179,6 +188,7 @@ fun AdaptiveScaffold(
 fun AdaptiveNavigationLayout(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
     ttsViewModel: TtsViewModel,
     adaptiveNavigationType: AdaptiveNavigationType,
     isImmersive: Boolean,
@@ -190,26 +200,27 @@ fun AdaptiveNavigationLayout(
             AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER -> {
                 if (!isImmersive) {
                     PermanentNavigationDrawerComponent(
-                        navController = navController, bookViewModel = bookViewModel
+                        navController = navController,
+                        bookViewModel = bookViewModel
                     ) {
                         AppNavHostContainer(
-                            navController, bookViewModel, ttsViewModel, toggleImmersive
+                            navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive
                         )
                     }
                 } else {
-                    AppNavHostContainer(navController, bookViewModel, ttsViewModel, toggleImmersive)
+                    AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
                 }
             }
 
             AdaptiveNavigationType.NAVIGATION_RAIL -> {
                 Row {
                     if (!isImmersive) NavigationRailComponent(navController)
-                    AppNavHostContainer(navController, bookViewModel, ttsViewModel, toggleImmersive)
+                    AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
                 }
             }
 
             AdaptiveNavigationType.BOTTOM_NAVIGATION -> {
-                AppNavHostContainer(navController, bookViewModel, ttsViewModel, toggleImmersive)
+                AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
             }
         }
     }
@@ -219,13 +230,15 @@ fun AdaptiveNavigationLayout(
 private fun AppNavHostContainer(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
     ttsViewModel: TtsViewModel,
     toggleImmersive: () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         // Source: Navigation Compose official docs
         NavHost(
-            navController = navController, startDestination = NavRoutes.Home.route
+            navController = navController,
+            startDestination = NavRoutes.Home.route
         ) {
             composable(NavRoutes.Home.route) {
                 HomeScreen(
@@ -239,25 +252,30 @@ private fun AppNavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-//                    onSearch = { // query ->
-//                        // TODO: ADD SEARCH FUNCTIONALITY
-//                        navController.navigate(NavRoutes.Reading.route)
-//                    }
+                    searchViewModel = searchViewModel,
+                    onChapterSelected = { chapter: Chapter ->
+                        bookViewModel.setCurrentChapter(chapter)
+                        navController.popBackStack()
+                        navController.navigate(NavRoutes.Reading.route)
+                    }
                 )
             }
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    searchViewModel = searchViewModel,
                     ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
             composable(NavRoutes.TableOfContents.route) {
                 TableOfContentsScreen(
-                    bookViewModel = bookViewModel, onChapterSelected = { index ->
+                    bookViewModel = bookViewModel,
+                    onChapterSelected = { index ->
                         bookViewModel.setCurrentChapter(index)
                         navController.navigate(NavRoutes.Reading.route)
-                    }, onToggleImmersive = toggleImmersive
+                    },
+                    onToggleImmersive = toggleImmersive
                 )
             }
         }
@@ -266,7 +284,9 @@ private fun AppNavHostContainer(
 
 @Composable
 fun TopBar(
-    navController: NavHostController, bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel
 ) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
@@ -400,7 +420,8 @@ private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
 @Composable
 private fun TTSSliders(ttsViewModel: TtsViewModel) {
     Text(
-        text = stringResource(R.string.rate_slider), modifier = Modifier.testTag("tts_rate_text")
+        text = stringResource(R.string.rate_slider),
+        modifier = Modifier.testTag("tts_rate_text")
 
     )
     Slider(
@@ -414,7 +435,8 @@ private fun TTSSliders(ttsViewModel: TtsViewModel) {
         modifier = Modifier.testTag("tts_rate_value")
     )
     Text(
-        text = stringResource(R.string.pitch_slider), modifier = Modifier.testTag("tts_pitch_text")
+        text = stringResource(R.string.pitch_slider),
+        modifier = Modifier.testTag("tts_pitch_text")
     )
     Slider(
         value = ttsViewModel.pitchSlider.floatValue,
@@ -536,6 +558,7 @@ fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
 private fun NavHostContainer(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
     ttsViewModel: TtsViewModel,
     toggleImmersive: () -> Unit
 ) {
@@ -555,15 +578,18 @@ private fun NavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-//                    onSearch = { query ->
-//                        // TODO: ADD SEARCH FUNCTIONALITY
-//                        navController.navigate(NavRoutes.Reading.route)
-//                    }
+                    searchViewModel = searchViewModel,
+                    onChapterSelected = { chapter: Chapter ->
+                        bookViewModel.setCurrentChapter(chapter)
+                        navController.popBackStack()
+                        navController.navigate(NavRoutes.Reading.route)
+                    }
                 )
             }
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    searchViewModel = searchViewModel,
                     ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
