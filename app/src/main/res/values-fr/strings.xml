@@ -33,6 +33,8 @@
     <string name="rate_slider">Changé le Taux</string>
     <string name="pitch_slider">Changé le Pas</string>
     <string name="stop">Arrêt</string>
+    <string name="continue_reading">Continuer la lecture</string>
+    <string name="dismiss">Fermer</string>
 
     <!-- Search Screen -->
     <string name="search_title">Recherche dans %s</string>

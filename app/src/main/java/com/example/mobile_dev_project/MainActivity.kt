@@ -162,24 +162,20 @@ fun AdaptiveScaffold(
     toggleImmersive: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-        topBar = {
-            if (!isImmersive) TopBar(
-                navController,
-                bookViewModel = bookViewModel,
-                ttsViewModel = ttsViewModel
-            )
-        },
-        bottomBar = {
-            if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
-                BottomNavigationBar(navController = navController)
-            }
+    Scaffold(topBar = {
+        if (!isImmersive) TopBar(
+            navController, bookViewModel = bookViewModel, ttsViewModel = ttsViewModel
+        )
+    }, bottomBar = {
+        if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
+            BottomNavigationBar(navController = navController)
         }
-    ) { paddingValues ->
+    }) { paddingValues ->
         AdaptiveNavigationLayout(
             navController = navController,
             bookViewModel = bookViewModel,
             searchViewModel = searchViewModel,
+            ttsViewModel = ttsViewModel,
             adaptiveNavigationType = adaptiveNavigationType,
             isImmersive = isImmersive,
             toggleImmersive = toggleImmersive,
@@ -193,6 +189,7 @@ fun AdaptiveNavigationLayout(
     navController: NavHostController,
     bookViewModel: BookViewModel,
     searchViewModel: SearchViewModel,
+    ttsViewModel: TtsViewModel,
     adaptiveNavigationType: AdaptiveNavigationType,
     isImmersive: Boolean,
     toggleImmersive: () -> Unit,
@@ -206,22 +203,24 @@ fun AdaptiveNavigationLayout(
                         navController = navController,
                         bookViewModel = bookViewModel
                     ) {
-                        AppNavHostContainer(navController, bookViewModel, searchViewModel, toggleImmersive)
+                        AppNavHostContainer(
+                            navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive
+                        )
                     }
                 } else {
-                    AppNavHostContainer(navController, bookViewModel, searchViewModel, toggleImmersive)
+                    AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
                 }
             }
 
             AdaptiveNavigationType.NAVIGATION_RAIL -> {
                 Row {
                     if (!isImmersive) NavigationRailComponent(navController)
-                    AppNavHostContainer(navController, bookViewModel, searchViewModel, toggleImmersive)
+                    AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
                 }
             }
 
             AdaptiveNavigationType.BOTTOM_NAVIGATION -> {
-                AppNavHostContainer(navController, bookViewModel, searchViewModel, toggleImmersive)
+                AppNavHostContainer(navController, bookViewModel, searchViewModel, ttsViewModel, toggleImmersive)
             }
         }
     }
@@ -232,6 +231,7 @@ private fun AppNavHostContainer(
     navController: NavHostController,
     bookViewModel: BookViewModel,
     searchViewModel: SearchViewModel,
+    ttsViewModel: TtsViewModel,
     toggleImmersive: () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -263,6 +263,7 @@ private fun AppNavHostContainer(
                 ReadingScreen(
                     bookViewModel = bookViewModel,
                     searchViewModel = searchViewModel,
+                    ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
@@ -293,56 +294,64 @@ fun TopBar(
 
     TopAppBar(
         title = {
-            if (currentRoute == NavRoutes.Home.route) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
+        if (currentRoute == NavRoutes.Home.route) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
             }
-        },
-        navigationIcon = {
-            if (currentRoute != NavRoutes.Home.route) {
-                IconButton(
-                    onClick = { navController.popBackStack() },
-                    modifier = Modifier.testTag("backButton")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.navigate_back)
-                    )
-                }
+        }
+    }, navigationIcon = {
+        if (currentRoute != NavRoutes.Home.route) {
+            IconButton(
+                onClick = {
+                    if(currentRoute == NavRoutes.Reading.route) {
+                        // Avoids infinite loop of back button
+                        navController.navigate(NavRoutes.TableOfContents.route)
+                    } else {
+                        navController.popBackStack()
+                    }
+                    if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                        ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        )
+                    ttsViewModel.stop()
+                }, modifier = Modifier.testTag("backButton")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.navigate_back)
+                )
             }
-        },
-        actions = {
-            // Search button only appears on reading screen
+        }
+    }, actions = {
+        if (currentRoute == NavRoutes.Reading.route || currentRoute == NavRoutes.TableOfContents.route) {
             if (currentRoute == NavRoutes.Reading.route) {
                 TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
-
-                Button(
-                    onClick = { navController.navigate(NavRoutes.Search.route) },
-                    modifier = Modifier.testTag("searchButton")
-                ) {
-                    Text(
-                        text = stringResource(R.string.search),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Icon(
-                        // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
-                        imageVector = Icons.Filled.Search,
-                        contentDescription = stringResource(R.string.search_icon),
-                    )
-                }
             }
-        },
-        colors = TopAppBarDefaults.topAppBarColors()
+
+            Button(
+                onClick = { navController.navigate(NavRoutes.Search.route) },
+                modifier = Modifier.testTag("searchButton")
+            ) {
+                Text(
+                    text = stringResource(R.string.search),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Icon(
+                    // https://developer.android.com/reference/kotlin/androidx/compose/material/icons/Icons.Filled
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = stringResource(R.string.search_icon),
+                )
+            }
+        }
+    }, colors = TopAppBarDefaults.topAppBarColors()
     )
 }
 
@@ -371,8 +380,7 @@ private fun TTSDropDown(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
         Column(
             modifier = Modifier
                 .padding(dimensionResource(R.dimen.spacing_large))
-                .testTag("tts_column"),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .testTag("tts_column"), horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TTSControls(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
             HorizontalDivider(
@@ -552,7 +560,11 @@ fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
 
 @Composable
 private fun NavHostContainer(
-    navController: NavHostController, bookViewModel: BookViewModel, searchViewModel: SearchViewModel, toggleImmersive: () -> Unit
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    ttsViewModel: TtsViewModel,
+    toggleImmersive: () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         NavHost(
@@ -581,6 +593,7 @@ private fun NavHostContainer(
                 ReadingScreen(
                     bookViewModel = bookViewModel,
                     searchViewModel = searchViewModel,
+                    ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
