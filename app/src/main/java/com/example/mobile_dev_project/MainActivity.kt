@@ -480,8 +480,8 @@ fun BottomNavigationBar(navController: NavHostController, ttsViewModel: TtsViewM
                         navController.navigate(navItem.route)
                     }
                 },
-                icon = { Icon(imageVector = navItem.image, contentDescription = navItem.title) },
-                label = { Text(text = navItem.title) },
+                icon = { Icon(imageVector = navItem.image, contentDescription = stringResource(navItem.titleResId)) },
+                label = { Text(text = stringResource(navItem.titleResId)) },
                 modifier = Modifier.testTag(navItem.testTag)
             )
         }
@@ -507,8 +507,8 @@ fun NavigationRailComponent(navController: NavHostController, ttsViewModel: TtsV
                         navController.navigate(navItem.route)
                     }
                 },
-                icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                label = { Text(text = navItem.title) },
+                icon = { Icon(navItem.image, contentDescription = stringResource(navItem.titleResId)) },
+                label = { Text(text = stringResource(navItem.titleResId)) },
                 modifier = Modifier.testTag(navItem.testTag)
             )
         }
@@ -544,8 +544,8 @@ fun PermanentNavigationDrawerComponent(
                                     navController.navigate(navItem.route)
                                 }
                             },
-                            icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                            label = { Text(text = navItem.title) },
+                            icon = { Icon(navItem.image, contentDescription = stringResource(navItem.titleResId)) },
+                            label = { Text(text = stringResource(navItem.titleResId)) },
                             modifier = Modifier.testTag(navItem.testTag)
                         )
                     }
