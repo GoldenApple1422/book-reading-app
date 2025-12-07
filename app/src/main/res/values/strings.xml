@@ -57,6 +57,10 @@
     <string name="bookshelf">Your Books</string>
     <string name="home">Home</string>
     <string name="app_information">Welcome to the Readroid App. Download books and enjoy reading!</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_download">Download</string>
     <string name="not_accessed">Not Read Yet</string>
     <string name="last_read">Last read at: </string>
     <string name="number_of_chapters">Number of Chapters: </string>
