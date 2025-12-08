@@ -34,7 +34,9 @@
     <string name="stop">Stop</string>
     <string name="continue_reading">Continue Reading</string>
     <string name="dismiss">Dismiss</string>
-
+    <string name="tts_playing">Playing</string>
+    <string name="tts_paused">Paused</string>
+    <string name="tts_stop">Stopped</string>
     <!-- Search Screen -->
     <string name="search_title">Search Within %s</string>
     <string name="search_subtitle">Find Words, Phrases, or Topics</string>

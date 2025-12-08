@@ -35,7 +35,9 @@
     <string name="stop">Arrêt</string>
     <string name="continue_reading">Continuer la lecture</string>
     <string name="dismiss">Fermer</string>
-
+    <string name="tts_playing">En jeu</string>
+    <string name="tts_paused">En Pause</string>
+    <string name="tts_stop">En Arrêt</string>
     <!-- Search Screen -->
     <string name="search_title">Recherche dans %s</string>
     <string name="search_subtitle">Trouver mots, phrases ou sujets</string>
