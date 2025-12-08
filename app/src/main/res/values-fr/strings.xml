@@ -27,13 +27,26 @@
     <string name="search">Recherche</string>
     <string name="search_icon">Icône de recherche</string>
     <string name="tap_indication">Appuyez ici pour basculer le mode immersif</string>
-
+    <string name="tts_icon">Icône de TTS</string>
+    <string name="pause">Pauser</string>
+    <string name="play">Jouer</string>
+    <string name="rate_slider">Changé le Taux</string>
+    <string name="pitch_slider">Changé le Pas</string>
+    <string name="stop">Arrêt</string>
+    <string name="continue_reading">Continuer la lecture</string>
+    <string name="dismiss">Fermer</string>
+    <string name="tts_playing">En jeu</string>
+    <string name="tts_paused">En Pause</string>
+    <string name="tts_stop">En Arrêt</string>
     <!-- Search Screen -->
     <string name="search_title">Recherche dans %s</string>
     <string name="search_subtitle">Trouver mots, phrases ou sujets</string>
     <string name="search_label">Entrez le texte à rechercher</string>
     <string name="search_button">Chercher dans le livre</string>
-    <string name="clear">URL du livre</string>
+    <string name="clear">Effacer la requête</string>
+    <string name="no_results">Aucun résultat trouvé</string>
+    <string name="search_status">Recherche en cours…</string>
+    <string name="search_clear">Effacement…</string>
 
     <!-- Download Screen -->
     <string name="download_a_new_book_title">Télécharger un nouveau livre</string>
@@ -46,7 +59,12 @@
     <!-- Home Screen  -->
     <string name="bookshelf">Vos livres</string>
     <string name="home">Accueil</string>
-    <string name="app_information">Bienvenue dans l’application Readroid. Téléchargez des livres et profitez de la lecture !</string>
+    <string name="app_information">Bienvenue dans l\'application Readroid. Téléchargez des livres et profitez de la lecture !</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_download">Télécharger</string>
+
     <string name="not_accessed">Pas encore lu</string>
     <string name="last_read">Dernière lecture : </string>
     <string name="number_of_chapters">Nombre de chapitres : </string>

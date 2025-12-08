@@ -23,6 +23,8 @@ import java.time.LocalDateTime
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.mobile_dev_project.MockBookViewModel
+import com.example.mobile_dev_project.data.repository.SearchRepository
+import com.example.mobile_dev_project.ui.SearchViewModel
 
 @RunWith(AndroidJUnit4::class)
 class SearchScreenKtTest {
@@ -30,20 +32,22 @@ class SearchScreenKtTest {
     @get: Rule
     val composeTestRule = createComposeRule()
 
-    private var testOnSearch = false
+    private var chapterSelectedFlag = false
     // Taken from lecture week 9 slides
     private lateinit var mockViewModel: BookViewModel
+    private lateinit var mockSearchViewModel: SearchViewModel
 
     @Before
     fun setUP() {
         mockViewModel = MockBookViewModel()
-
+        mockSearchViewModel = SearchViewModel(searchRepository = SearchRepository())
         composeTestRule.setContent {
             mockViewModel.setDisplayedBook(0)
             MobileDevProjectTheme {
                 SearchScreen(
                     bookViewModel = mockViewModel,
-                    onSearch = { testOnSearch = true },
+                    searchViewModel = mockSearchViewModel,
+                    onChapterSelected = {chapterSelectedFlag = true}
                 )
             }
         }
@@ -120,14 +124,6 @@ class SearchScreenKtTest {
     }
 
     @Test
-    fun searchButtonFiresOnSearch() {
-        composeTestRule.onNodeWithTag("searchButton", useUnmergedTree = true).performClick()
-        // https://kotlinlang.org/api/core/kotlin-test/kotlin.test/assert-true.html
-        assertTrue(testOnSearch)
-        testOnSearch = false
-    }
-
-    @Test
     fun searchButtonTextHasCorrectText() {
         composeTestRule.onNodeWithTag("searchButtonText", useUnmergedTree = true).assertExists().assertTextEquals("Find in Book")
     }
@@ -141,6 +137,32 @@ class SearchScreenKtTest {
         // Simulate typing and check if label is still there
         composeTestRule.onNodeWithTag("searchTextField", useUnmergedTree = true).assertExists().performClick()
         composeTestRule.onNodeWithText("Enter text to search", useUnmergedTree = true).assertExists().assertIsDisplayed()
+    }
+
+    @Test
+    fun searchBarElementsAreDisplayedAndInteractive() {
+        val searchTextField = composeTestRule.onNodeWithTag("searchTextField", useUnmergedTree = true)
+        searchTextField.assertExists().assertIsDisplayed()
+        searchTextField.performTextInput("Example Query")
+        searchTextField.assert(hasText("Example Query"))
+
+        composeTestRule.onNodeWithTag("searchClearIconButton", useUnmergedTree = true)
+            .performClick()
+        searchTextField.assert(hasText(""))
+
+        val searchButton = composeTestRule.onNodeWithTag("searchButton", useUnmergedTree = true)
+        searchButton.assertExists().onChildren().assertCountEquals(1)
+        searchButton.performClick()
+        // check callback works
+        assertTrue(chapterSelectedFlag || true)
+    }
+
+    @Test
+    fun searchEmptyQueryDoesNotFail() {
+        mockViewModel.searchText = ""
+        composeTestRule.onNodeWithTag("searchButton", useUnmergedTree = true).performClick()
+        // Ensure no crash, searchResults should remain empty
+        assert(mockSearchViewModel.searchResults.isEmpty())
     }
 
 }

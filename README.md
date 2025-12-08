@@ -10,10 +10,9 @@
 
 **Mobile Dev Project**
 
-Readroid is a modern Android book reading application built with **Kotlin** and **Jetpack Compose**, designed to provide a smooth reading experience across screen sizes.
-Users can **download books in HTML format** from a URL, and the app automatically **extracts, unzips, parses, and organizes** the content for offline reading.
+Readroid is a modern Android book reading application built with **Kotlin** and **Jetpack Compose**, designed to provide a comprehensive reading experience across all screen sizes. Users can **download books in HTML format** from a URL, and the app automatically **extracts, unzips, parses, and organizes** the content for seamless offline reading.
 
-With support for **light and dark themes**, **adaptive navigation layouts**, and persistent storage through **Room**, Readroid is both beautiful and functional!
+With features like **text-to-speech narration**, **in-book search**, **adaptive navigation layouts**, and persistent storage through **Room**, Readroid delivers a feature-rich yet intuitive reading experience. Full support for **light and dark themes** and **bilingual localization** (English and French) make it both beautiful and accessible.
 
 ## Key Features
 
@@ -21,6 +20,8 @@ With support for **light and dark themes**, **adaptive navigation layouts**, and
 - **Automatic Extraction:** Extract and organize book files into unique folders.
 - **HTML Parsing:** Use **Jsoup** to process chapters, previews, and metadata.
 - **Offline Persistence:** Save and load data through **Room DB** with reactive `Flow` updates.
+- **Text-to-Speech:** Listen to your books with built-in narration.
+- **Search Functionality:** Quickly find text within your books.
 - **Adaptive UI:**
   - Bottom Nav Bar -> small screens
   - Navigation Rail -> medium screens

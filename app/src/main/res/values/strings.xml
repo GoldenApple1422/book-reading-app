@@ -26,13 +26,26 @@
     <string name="search">Search</string>
     <string name="search_icon">Search Icon</string>
     <string name="tap_indication">Tap here to toggle immersive mode</string>
-
+    <string name="tts_icon">TTS Icon</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="rate_slider">Change Rate</string>
+    <string name="pitch_slider">Change Pitch</string>
+    <string name="stop">Stop</string>
+    <string name="continue_reading">Continue Reading</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="tts_playing">Playing</string>
+    <string name="tts_paused">Paused</string>
+    <string name="tts_stop">Stopped</string>
     <!-- Search Screen -->
     <string name="search_title">Search Within %s</string>
     <string name="search_subtitle">Find Words, Phrases, or Topics</string>
     <string name="search_label">Enter text to search</string>
     <string name="search_button">Find in Book</string>
     <string name="clear">Clear Query</string>
+    <string name="no_results">No Results Found</string>
+    <string name="search_status">Searching…</string>
+    <string name="search_clear">Clearing…</string>
 
     <!-- Download Screen -->
     <string name="download_a_new_book_title">Download a New Book</string>
@@ -46,6 +59,10 @@
     <string name="bookshelf">Your Books</string>
     <string name="home">Home</string>
     <string name="app_information">Welcome to the Readroid App. Download books and enjoy reading!</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_download">Download</string>
     <string name="not_accessed">Not Read Yet</string>
     <string name="last_read">Last read at: </string>
     <string name="number_of_chapters">Number of Chapters: </string>

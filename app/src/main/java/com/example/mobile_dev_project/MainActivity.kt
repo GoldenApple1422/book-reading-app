@@ -4,8 +4,6 @@ package com.example.mobile_dev_project
 
 import android.app.Activity
 import android.os.Bundle
-import android.os.Environment
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,9 +19,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +38,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -51,7 +55,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -68,11 +73,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.mobile_dev_project.data.model.Book
-import com.example.mobile_dev_project.data.repository.FileRepository
+import com.example.mobile_dev_project.data.model.Chapter
 import com.example.mobile_dev_project.ui.BookViewModel
 import com.example.mobile_dev_project.ui.NavBarItems
 import com.example.mobile_dev_project.ui.NavRoutes
+import com.example.mobile_dev_project.ui.SearchViewModel
+import com.example.mobile_dev_project.ui.TtsViewModel
 import com.example.mobile_dev_project.ui.screens.DownloadScreen
 import com.example.mobile_dev_project.ui.screens.HomeScreen
 import com.example.mobile_dev_project.ui.screens.ReadingScreen
@@ -121,6 +127,8 @@ fun AdaptiveAppPreview() {
 fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modifier) {
     val navController = rememberNavController()
     val bookViewModel: BookViewModel = hiltViewModel()
+    val ttsViewModel: TtsViewModel = hiltViewModel()
+    val searchViewModel: SearchViewModel = hiltViewModel()
     val (isImmersive, toggleImmersive) = rememberImmersiveController()
     val adaptiveNavigationType = when (windowSizeClass) {
         Compact -> AdaptiveNavigationType.BOTTOM_NAVIGATION
@@ -131,6 +139,8 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
     AdaptiveScaffold(
         navController = navController,
         bookViewModel = bookViewModel,
+        ttsViewModel = ttsViewModel,
+        searchViewModel = searchViewModel,
         adaptiveNavigationType = adaptiveNavigationType,
         isImmersive = isImmersive,
         toggleImmersive = toggleImmersive,
@@ -142,24 +152,27 @@ fun AdaptiveNavigationApp(windowSizeClass: WindowWidthSizeClass, modifier: Modif
 fun AdaptiveScaffold(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    ttsViewModel: TtsViewModel,
+    searchViewModel: SearchViewModel,
     adaptiveNavigationType: AdaptiveNavigationType,
     isImmersive: Boolean,
     toggleImmersive: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-        topBar = {
-            if (!isImmersive) TopBar(navController)
-        },
-        bottomBar = {
-            if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
-                BottomNavigationBar(navController = navController)
-            }
+    Scaffold(topBar = {
+        if (!isImmersive) TopBar(
+            navController, bookViewModel = bookViewModel, ttsViewModel = ttsViewModel
+        )
+    }, bottomBar = {
+        if (!isImmersive && adaptiveNavigationType == AdaptiveNavigationType.BOTTOM_NAVIGATION) {
+            BottomNavigationBar(navController = navController, ttsViewModel = ttsViewModel)
         }
-    ) { paddingValues ->
+    }) { paddingValues ->
         AdaptiveNavigationLayout(
             navController = navController,
             bookViewModel = bookViewModel,
+            searchViewModel = searchViewModel,
+            ttsViewModel = ttsViewModel,
             adaptiveNavigationType = adaptiveNavigationType,
             isImmersive = isImmersive,
             toggleImmersive = toggleImmersive,
@@ -172,6 +185,8 @@ fun AdaptiveScaffold(
 fun AdaptiveNavigationLayout(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    ttsViewModel: TtsViewModel,
     adaptiveNavigationType: AdaptiveNavigationType,
     isImmersive: Boolean,
     toggleImmersive: () -> Unit,
@@ -182,25 +197,48 @@ fun AdaptiveNavigationLayout(
             AdaptiveNavigationType.PERMANENT_NAVIGATION_DRAWER -> {
                 if (!isImmersive) {
                     PermanentNavigationDrawerComponent(
-                        navController = navController,
-                        bookViewModel = bookViewModel
+                        navController = navController, ttsViewModel = ttsViewModel
                     ) {
-                        AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                        AppNavHostContainer(
+                            navController,
+                            bookViewModel,
+                            searchViewModel,
+                            ttsViewModel,
+                            toggleImmersive
+                        )
                     }
                 } else {
-                    AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                    AppNavHostContainer(
+                        navController,
+                        bookViewModel,
+                        searchViewModel,
+                        ttsViewModel,
+                        toggleImmersive
+                    )
                 }
             }
 
             AdaptiveNavigationType.NAVIGATION_RAIL -> {
                 Row {
-                    if (!isImmersive) NavigationRailComponent(navController)
-                    AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                    if (!isImmersive) NavigationRailComponent(navController, ttsViewModel)
+                    AppNavHostContainer(
+                        navController,
+                        bookViewModel,
+                        searchViewModel,
+                        ttsViewModel,
+                        toggleImmersive
+                    )
                 }
             }
 
             AdaptiveNavigationType.BOTTOM_NAVIGATION -> {
-                AppNavHostContainer(navController, bookViewModel, toggleImmersive)
+                AppNavHostContainer(
+                    navController,
+                    bookViewModel,
+                    searchViewModel,
+                    ttsViewModel,
+                    toggleImmersive
+                )
             }
         }
     }
@@ -210,13 +248,14 @@ fun AdaptiveNavigationLayout(
 private fun AppNavHostContainer(
     navController: NavHostController,
     bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    ttsViewModel: TtsViewModel,
     toggleImmersive: () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         // Source: Navigation Compose official docs
         NavHost(
-            navController = navController,
-            startDestination = NavRoutes.Home.route
+            navController = navController, startDestination = NavRoutes.Home.route
         ) {
             composable(NavRoutes.Home.route) {
                 HomeScreen(
@@ -230,26 +269,27 @@ private fun AppNavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-                    onSearch = { query ->
-                        // TODO: ADD SEARCH FUNCTIONALITY
+                    searchViewModel = searchViewModel,
+                    onChapterSelected = { chapter: Chapter ->
+                        bookViewModel.setCurrentChapter(chapter)
+                        navController.popBackStack()
                         navController.navigate(NavRoutes.Reading.route)
-                    }
-                )
+                    })
             }
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    searchViewModel = searchViewModel,
+                    ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
             composable(NavRoutes.TableOfContents.route) {
                 TableOfContentsScreen(
-                    bookViewModel = bookViewModel,
-                    onChapterSelected = { index ->
+                    bookViewModel = bookViewModel, onChapterSelected = { index ->
                         bookViewModel.setCurrentChapter(index)
                         navController.navigate(NavRoutes.Reading.route)
-                    },
-                    onToggleImmersive = toggleImmersive
+                    }, onToggleImmersive = toggleImmersive
                 )
             }
         }
@@ -257,7 +297,9 @@ private fun AppNavHostContainer(
 }
 
 @Composable
-fun TopBar(navController: NavHostController) {
+fun TopBar(
+    navController: NavHostController, bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
+) {
     // Source Stackoverflow:
     // https://stackoverflow.com/questions/66493551/jetpack-compose-navigation-get-route-of-current-destination-as-string
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -279,12 +321,17 @@ fun TopBar(navController: NavHostController) {
                     )
                 }
             }
-        },
-        navigationIcon = {
+        }, navigationIcon = {
             if (currentRoute != NavRoutes.Home.route) {
                 IconButton(
-                    onClick = { navController.popBackStack() },
-                    modifier = Modifier.testTag("backButton")
+                    onClick = {
+                        navController.popBackStack()
+                        if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                            ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        ) {
+                            ttsViewModel.stop()
+                        }
+                    }, modifier = Modifier.testTag("backButton")
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -292,10 +339,12 @@ fun TopBar(navController: NavHostController) {
                     )
                 }
             }
-        },
-        actions = {
-            // Search button only appears on reading screen
-            if (currentRoute == NavRoutes.Reading.route) {
+        }, actions = {
+            if (currentRoute == NavRoutes.Reading.route || currentRoute == NavRoutes.TableOfContents.route) {
+                if (currentRoute == NavRoutes.Reading.route) {
+                    TTSDropDown(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+                }
+
                 Button(
                     onClick = { navController.navigate(NavRoutes.Search.route) },
                     modifier = Modifier.testTag("searchButton")
@@ -311,13 +360,123 @@ fun TopBar(navController: NavHostController) {
                     )
                 }
             }
-        },
-        colors = TopAppBarDefaults.topAppBarColors()
+        }, colors = TopAppBarDefaults.topAppBarColors()
     )
 }
 
 @Composable
-fun BottomNavigationBar(navController: NavHostController) {
+private fun TTSDropDown(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel) {
+//https://developer.android.com/develop/ui/compose/components/menu
+    Button(
+        onClick = { ttsViewModel.ttsMenuExpanded.value = !ttsViewModel.ttsMenuExpanded.value },
+        modifier = Modifier
+            .padding(dimensionResource(R.dimen.spacing_small))
+            .testTag("tts_expand_btn")
+    ) {
+        Icon(
+            imageVector = Icons.Filled.PlayArrow,
+            contentDescription = stringResource(R.string.tts_icon),
+            modifier = Modifier.testTag("tts_expand_icon")
+        )
+    }
+    DropdownMenu(
+        expanded = ttsViewModel.ttsMenuExpanded.value,
+        onDismissRequest = { ttsViewModel.ttsMenuExpanded.value = false },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("tts_dropdown_menu")
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(dimensionResource(R.dimen.spacing_large))
+                .testTag("tts_column"), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            TTSControls(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
+            val ttsText = when(ttsViewModel.ttsColor.value) {
+                Color(0xFFFFB182)-> stringResource(R.string.tts_paused)
+                Color(0xFF84D6C3) -> stringResource(R.string.tts_playing)
+                else -> stringResource(R.string.tts_stop)
+            }
+            Column(modifier = Modifier.padding(
+                top = dimensionResource(R.dimen.spacing_small), bottom = dimensionResource(R.dimen.spacing_small) )
+                , horizontalAlignment = Alignment.CenterHorizontally){
+
+                Text(
+                    text = ttsText
+                )
+                HorizontalDivider(
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small),
+                    color = ttsViewModel.ttsColor.value,
+                    thickness = dimensionResource(R.dimen.spacing_medium)
+                )
+            }
+
+
+            TTSSliders(ttsViewModel = ttsViewModel)
+        }
+
+    }
+}
+
+@Composable
+private fun TTSControls(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel) {
+    Row(
+        modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        Button(onClick = {
+            val chapterHtml = File(bookViewModel.getCurrentChapter()).readText()
+            ttsViewModel.play(bookViewModel.currentChapterIndex, chapterHtml)
+        }, modifier = Modifier.testTag("tts_play_btn")) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play))
+        }
+        Button(onClick = {
+            ttsViewModel.pause()
+        }, modifier = Modifier.testTag("tts_pause_btn")) {
+            Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.pause))
+        }
+
+        Button(onClick = {
+            ttsViewModel.stop()
+        }, modifier = Modifier.testTag("tts_stop_btn")) {
+            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.stop))
+        }
+    }
+}
+
+@Composable
+private fun TTSSliders(ttsViewModel: TtsViewModel) {
+    Text(
+        text = stringResource(R.string.rate_slider), modifier = Modifier.testTag("tts_rate_text")
+
+    )
+    Slider(
+        value = ttsViewModel.rateSlider.floatValue,
+        onValueChange = { ttsViewModel.updateRate(it) },
+        valueRange = 0.5f..1.5f,
+        modifier = Modifier.testTag("tts_rate_slider")
+    )
+    Text(
+        text = ((ttsViewModel.rateSlider.floatValue - 0.5) * 100).toInt().toString(),
+        modifier = Modifier.testTag("tts_rate_value")
+    )
+    Text(
+        text = stringResource(R.string.pitch_slider), modifier = Modifier.testTag("tts_pitch_text")
+    )
+    Slider(
+        value = ttsViewModel.pitchSlider.floatValue,
+        onValueChange = { ttsViewModel.updatePitch(it) },
+        valueRange = 0.5f..1.5f,
+        modifier = Modifier.testTag("tts_pitch_slider")
+    )
+    Text(
+        text = ((ttsViewModel.pitchSlider.floatValue - 0.5) * 100).toInt().toString(),
+        modifier = Modifier.testTag("tts_pitch_value")
+    )
+}
+
+@Composable
+fun BottomNavigationBar(navController: NavHostController, ttsViewModel: TtsViewModel) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -327,11 +486,16 @@ fun BottomNavigationBar(navController: NavHostController) {
                 selected = currentRoute == navItem.route,
                 onClick = {
                     if (currentRoute != navItem.route) {
+                        if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                            ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        ) {
+                            ttsViewModel.stop()
+                        }
                         navController.navigate(navItem.route)
                     }
                 },
-                icon = { Icon(imageVector = navItem.image, contentDescription = navItem.title) },
-                label = { Text(text = navItem.title) },
+                icon = { Icon(imageVector = navItem.image, contentDescription = stringResource(navItem.titleResId)) },
+                label = { Text(text = stringResource(navItem.titleResId)) },
                 modifier = Modifier.testTag(navItem.testTag)
             )
         }
@@ -339,7 +503,7 @@ fun BottomNavigationBar(navController: NavHostController) {
 }
 
 @Composable
-fun NavigationRailComponent(navController: NavHostController) {
+fun NavigationRailComponent(navController: NavHostController, ttsViewModel: TtsViewModel) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -349,11 +513,16 @@ fun NavigationRailComponent(navController: NavHostController) {
                 selected = currentRoute == navItem.route,
                 onClick = {
                     if (currentRoute != navItem.route) {
+                        if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                            ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                        ) {
+                            ttsViewModel.stop()
+                        }
                         navController.navigate(navItem.route)
                     }
                 },
-                icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                label = { Text(text = navItem.title) },
+                icon = { Icon(navItem.image, contentDescription = stringResource(navItem.titleResId)) },
+                label = { Text(text = stringResource(navItem.titleResId)) },
                 modifier = Modifier.testTag(navItem.testTag)
             )
         }
@@ -362,7 +531,9 @@ fun NavigationRailComponent(navController: NavHostController) {
 
 @Composable
 fun PermanentNavigationDrawerComponent(
-    navController: NavHostController, bookViewModel: BookViewModel, content: @Composable () -> Unit
+    navController: NavHostController,
+    ttsViewModel: TtsViewModel,
+    content: @Composable () -> Unit
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -379,11 +550,16 @@ fun PermanentNavigationDrawerComponent(
                             selected = currentRoute == navItem.route,
                             onClick = {
                                 if (currentRoute != navItem.route) {
+                                    if (ttsViewModel.ttsColor.value == Color(0xFF84D6C3) ||
+                                        ttsViewModel.ttsColor.value == Color(0xFFFFB182)
+                                    ) {
+                                        ttsViewModel.stop()
+                                    }
                                     navController.navigate(navItem.route)
                                 }
                             },
-                            icon = { Icon(navItem.image, contentDescription = navItem.title) },
-                            label = { Text(text = navItem.title) },
+                            icon = { Icon(navItem.image, contentDescription = stringResource(navItem.titleResId)) },
+                            label = { Text(text = stringResource(navItem.titleResId)) },
                             modifier = Modifier.testTag(navItem.testTag)
                         )
                     }
@@ -422,7 +598,11 @@ fun rememberImmersiveController(): Pair<Boolean, () -> Unit> {
 
 @Composable
 private fun NavHostContainer(
-    navController: NavHostController, bookViewModel: BookViewModel, toggleImmersive: () -> Unit
+    navController: NavHostController,
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
+    ttsViewModel: TtsViewModel,
+    toggleImmersive: () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         NavHost(
@@ -440,15 +620,18 @@ private fun NavHostContainer(
             composable(NavRoutes.Search.route) {
                 SearchScreen(
                     bookViewModel = bookViewModel,
-                    onSearch = { query ->
-                        // TODO: ADD SEARCH FUNCTIONALITY
+                    searchViewModel = searchViewModel,
+                    onChapterSelected = { chapter: Chapter ->
+                        bookViewModel.setCurrentChapter(chapter)
+                        navController.popBackStack()
                         navController.navigate(NavRoutes.Reading.route)
-                    }
-                )
+                    })
             }
             composable(NavRoutes.Reading.route) {
                 ReadingScreen(
                     bookViewModel = bookViewModel,
+                    searchViewModel = searchViewModel,
+                    ttsViewModel = ttsViewModel,
                     onToggleImmersive = toggleImmersive
                 )
             }
