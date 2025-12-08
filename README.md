@@ -1,93 +1,114 @@
-# Mobile-Dev-Project
+# Readroid App
 
+## Collaborators
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/dawson-cst-cohort-2026/511/section3/Abdullah-Tin-Talon/mobile-dev-project.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/dawson-cst-cohort-2026/511/section3/Abdullah-Tin-Talon/mobile-dev-project/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
+- Tin Tran
+- Abdullah Mian
+- Talon Dunbar
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+**Mobile Dev Project**
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Readroid is a modern Android book reading application built with **Kotlin** and **Jetpack Compose**, designed to provide a comprehensive reading experience across all screen sizes. Users can **download books in HTML format** from a URL, and the app automatically **extracts, unzips, parses, and organizes** the content for seamless offline reading.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+With features like **text-to-speech narration**, **in-book search**, **adaptive navigation layouts**, and persistent storage through **Room**, Readroid delivers a feature-rich yet intuitive reading experience. Full support for **light and dark themes** and **bilingual localization** (English and French) make it both beautiful and accessible.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Key Features
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- **Book Downloads:** Download and store ZIP files of HTML books using **OkHttp**.
+- **Automatic Extraction:** Extract and organize book files into unique folders.
+- **HTML Parsing:** Use **Jsoup** to process chapters, previews, and metadata.
+- **Offline Persistence:** Save and load data through **Room DB** with reactive `Flow` updates.
+- **Text-to-Speech:** Listen to your books with built-in narration.
+- **Search Functionality:** Quickly find text within your books.
+- **Adaptive UI:**
+  - Bottom Nav Bar -> small screens
+  - Navigation Rail -> medium screens
+  - Navigation Drawer -> large screens
+- **Localization:** English and French language support.
+- **Dark Mode Support:** Fully themed light and dark UIs.
+- **Testing:** Unit and instrumentation testing for data and UI layers.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Technologies Used
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- **Language:** Kotlin
+- **Framework:** Jetpack Compose
+- **Database:** Room Persistence Library
+- **Networking:** OkHttp
+- **Parsing:** Jsoup
+- **Dependency Injection:** Hilt
+- **Coroutines:** Asynchronous tasks and background I/O
+- **Testing:** JUnit + Compose UI Instrumentation Tests
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Database Design
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Readroid uses a **Room database** to persist books, chapters, and metadata for offline reading.
 
-## License
-For open source projects, say how it is licensed.
+### ERD Diagram
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+<img src="screenImages/ReadroidERD.png" alt="ERD for Readroid App" width="550"/>
+
+---
+
+**Why this design?**
+Each entity has a *clear responsibility* and *relationship* to the others.
+
+- A **Book** has many **Chapters** and **Metadata** entries.
+- Storing chapter HTML paths instead of full text keeps the database lightweight.
+- This structure allows efficient updates and queries as the library grows.
+- **Book:** Stores general information such as title, author, file paths, and download status.
+- **Chapter:** Linked to a book, contains chapter-specific details including preview text, HTML path, and last read position.
+- **Metadata:** Stores key/value pairs like “Subject” or “Rights” for flexibility.
+
+Each entity is implemented with its own **DAO** connected to the `BookRepository`, following the
+single-source-of-truth principle. Reactive `Flow` queries ensure automatic UI updates
+whenever the database changes, keeping the bookshelf synchronized in real time.
+
+## App Screens
+
+### Home Screen
+
+<img src="screenImages/image-1.png" alt="Home screen light mode" width="200"/>
+<img src="screenImages/image-6.png" alt="Home screen dark mode" width="200"/>
+
+### Download Screen
+
+<img src="screenImages/image-2.png" alt="Download screen light mode" width="200"/>
+<img src="screenImages/image-7.png" alt="Download screen dark mode" width="200"/>
+
+### Table of Contents Screen
+
+<img src="screenImages/image-3.png" alt="Table of contents light mode" width="200"/>
+<img src="screenImages/image-8.png" alt="Table of contents dark mode" width="200"/>
+
+### Reading Screen
+
+<img src="screenImages/image-4.png" alt="Reading light mode" width="200"/>
+<img src="screenImages/image-9.png" alt="Reading dark mode" width="200"/>
+
+### Search Screen
+
+<img src="screenImages/image-5.png" alt="Search light mode" width="200"/>
+<img src="screenImages/image-10.png" alt="Search dark mode" width="200"/>
+
+## How to Run
+
+**1. Clone the repository**
+
+```
+git clone https://gitlab.com/dawson-cst-cohort-2026/511/section3/Abdullah-Tin-Talon/mobile-dev-project.git
+```
+
+**2. Open the project inside Android Studio**
+
+**3. Run `MainActivity.kt`**
+
+
+## References
+
+* **Logo Image:** [Unsplash – Green Leafed Plant](https://unsplash.com/photos/green-leafed-plant-2zDw14yCYqk)
+* **Project Gutenberg:** [https://www.gutenberg.org](https://www.gutenberg.org)
+* **HTML Parser:** [Jsoup Library](https://jsoup.org)
+* **Zip Utility:** Based on Nitin Prakash’s public [unzipping Gist](https://gist.github.com/NitinPraksash9911/dea21ec4b8ae7df068f8f891187b6d1e).

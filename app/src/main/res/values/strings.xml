@@ -1,3 +1,117 @@
 <resources>
-    <string name="app_name">Mobile-Dev-Project</string>
+    <string name="app_name">Readroid App</string>
+
+
+    <string name="book1">Book 1</string>
+    <string name="book2">Book 2</string>
+    <string name="book3">Book 3</string>
+    <string-array name="chapters">
+        <item>Chapter 1</item>
+        <item>Chapter 2</item>
+        <item>Chapter 3</item>
+        <item>Chapter 4</item>
+        <item>Chapter 5</item>
+        <item>Chapter 6</item>
+        <item>Chapter 7</item>
+        <item>Chapter 8</item>
+        <item>Chapter 9</item>
+        <item>Chapter 10</item>
+        <item>Chapter 11</item>
+    </string-array>
+    <string name="chapter_text_placeholder">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</string>
+
+    <!-- Reading Screen -->
+    <string name="no_book_found">No Book Found</string>
+    <string name="no_chapter_found">No Chapter Found</string>
+    <string name="search">Search</string>
+    <string name="search_icon">Search Icon</string>
+    <string name="tap_indication">Tap here to toggle immersive mode</string>
+    <string name="tts_icon">TTS Icon</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="rate_slider">Change Rate</string>
+    <string name="pitch_slider">Change Pitch</string>
+    <string name="stop">Stop</string>
+    <string name="continue_reading">Continue Reading</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="tts_playing">Playing</string>
+    <string name="tts_paused">Paused</string>
+    <string name="tts_stop">Stopped</string>
+    <!-- Search Screen -->
+    <string name="search_title">Search Within %s</string>
+    <string name="search_subtitle">Find Words, Phrases, or Topics</string>
+    <string name="search_label">Enter text to search</string>
+    <string name="search_button">Find in Book</string>
+    <string name="clear">Clear Query</string>
+    <string name="no_results">No Results Found</string>
+    <string name="search_status">Searching…</string>
+    <string name="search_clear">Clearing…</string>
+
+    <!-- Download Screen -->
+    <string name="download_a_new_book_title">Download a New Book</string>
+    <string name="download_screen_help_text">Paste the URL of an HTML book in the text field above to add it to your library.</string>
+    <string name="downloading">Downloading…</string>
+    <string name="download_book">Download Book</string>
+    <string name="supported_formats">Supported formats: HTML</string>
+    <string name="book_url">Book URL</string>
+
+    <!-- Home Screen  -->
+    <string name="bookshelf">Your Books</string>
+    <string name="home">Home</string>
+    <string name="app_information">Welcome to the Readroid App. Download books and enjoy reading!</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_download">Download</string>
+    <string name="not_accessed">Not Read Yet</string>
+    <string name="last_read">Last read at: </string>
+    <string name="number_of_chapters">Number of Chapters: </string>
+    <string name="added_at">Added at: </string>
+    <string name="rights">Rights: </string>
+    <string name="subject">Subject: </string>
+    <string name="no_books">No Books</string>
+    <!-- Table of Contents Screen -->
+    <string name="table_of_contents_label">Table of Contents</string>
+    <string name="no_book_selected">No book selected</string>
+
+    <!-- Image Descriptions -->
+    <string name="navigate_forward">Navigate forward</string>
+    <string name="navigate_back">Navigate back</string>
+    <string name="cover">Cover</string>
+    <string name="logo">Logo</string>
+
+    <!-- Status Descriptions -->
+    <string name="download_success">Book downloaded successfully!</string>
+    <string name="book_already_exists">Book already exists!</string>
+    <string name="download_failed">Failed to download book</string>
+    <string name="downloading_files">Downloading files…</string>
+    <string name="unzipping">Unzipping files…</string>
+    <string name="parsing">Parsing files…</string>
+    <string name="populating">Populating the database…</string>
+
+
+    <!-- Book Titles -->
+    <string-array name="book_names">
+        <item name="pride_and_prejudice">Pride and Prejudice</item>
+        <item name="frankenstein">Frankenstein</item>
+        <item name="natural_philosophy">Science for the School and Family, Part I: Natural Philosophy</item>
+        <item name="boys_new_inventions">The Boy\'s Book of New Inventions</item>
+    </string-array>
+
+    <!-- Book URLs -->
+    <string-array name="book_urls">
+        <item name="pp_url">https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
+        <item name="frank_url">https://www.gutenberg.org/cache/epub/84/pg84-h.zip</item>
+        <item name="nat_phil_url">https://www.gutenberg.org/cache/epub/52921/pg52921-h.zip</item>
+    </string-array>
+    <string name="boys_new_url">https://gutenberg.org/cache/epub/46232/pg46232-h.zip</string>
+
+    <!-- Book Images -->
+    <!--  https://stackoverflow.com/questions/22504970/get-array-of-id-drawable-resources  -->
+    <string-array name="image_array">
+        <item>@drawable/pride_and_prejudice</item>
+        <item>@drawable/frankenstein</item>
+        <item>@drawable/natural_philosophy</item>
+        <item>@drawable/boys_new_inventions</item>
+    </string-array>
 </resources>
