@@ -392,13 +392,27 @@ private fun TTSDropDown(bookViewModel: BookViewModel, ttsViewModel: TtsViewModel
                 .testTag("tts_column"), horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TTSControls(bookViewModel = bookViewModel, ttsViewModel = ttsViewModel)
-            HorizontalDivider(
-                modifier = Modifier
-                    .padding(dimensionResource(R.dimen.spacing_large))
-                    .clip(MaterialTheme.shapes.small),
-                color = ttsViewModel.ttsColor.value,
-                thickness = dimensionResource(R.dimen.spacing_medium)
-            )
+            val ttsText = when(ttsViewModel.ttsColor.value) {
+                Color(0xFFFFB182)-> stringResource(R.string.tts_paused)
+                Color(0xFF84D6C3) -> stringResource(R.string.tts_playing)
+                else -> stringResource(R.string.tts_stop)
+            }
+            Column(modifier = Modifier.padding(
+                top = dimensionResource(R.dimen.spacing_small), bottom = dimensionResource(R.dimen.spacing_small) )
+                , horizontalAlignment = Alignment.CenterHorizontally){
+
+                Text(
+                    text = ttsText
+                )
+                HorizontalDivider(
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small),
+                    color = ttsViewModel.ttsColor.value,
+                    thickness = dimensionResource(R.dimen.spacing_medium)
+                )
+            }
+
+
             TTSSliders(ttsViewModel = ttsViewModel)
         }
 
